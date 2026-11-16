@@ -85,3 +85,26 @@ export type {
   ToggleSlashCommandItem,
 } from "./toggle";
 export type { SlashCommandItem } from "./core/types";
+export {
+  AI_SYSTEM_PROMPT,
+  Ai,
+  DEFAULT_AI_PRESETS,
+  aiPluginKey,
+  buildAiPrompt,
+  createFetchTransport,
+  getAiState,
+  parseAiResult,
+  readAiStream,
+} from "./ai";
+export type {
+  AiMode,
+  AiOptions,
+  AiPreset,
+  AiRequest,
+  AiState,
+  AiStatus,
+  AiStreamSource,
+  AiSubmitOptions,
+  AiTransport,
+  FetchTransportOptions,
+} from "./ai";
