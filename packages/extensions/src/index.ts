@@ -13,6 +13,7 @@ export type {
 } from "./callout";
 export { CalloutToolbar } from "./callout/toolbar";
 export { CodeBlock, CODE_BLOCK_LANGUAGES } from "./code-block";
+export { File } from "./file";
 export {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,

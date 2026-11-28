@@ -6,7 +6,7 @@ import {
   AttachmentDescription,
   AttachmentMedia,
   AttachmentTitle,
-} from "@editorcn/ui/components/attachment";
+} from "../ui/attachment";
 
 import { type FileAttributes } from "./types";
 
