@@ -2,7 +2,7 @@ import { mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer, Node as _Node } from "@tiptap/react";
 
 import { NodeView } from "./node-view";
-import { type EmbedAttributes } from "./types";
+import type { EmbedAttributes } from "./types";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -13,22 +13,13 @@ declare module "@tiptap/core" {
 }
 
 export const Node = _Node.create({
-  name: "embed",
-  group: "block",
-  atom: true,
-  addOptions() {
-    return {
-      HTMLAttributes: {},
-      // TODO: types: ['audio', 'image', 'video', 'youtube']
-    };
-  },
   addAttributes() {
     return {
       type: {
-        isRequired: true,
         default: null,
+        isRequired: true,
         parseHTML: (element) => {
-          const value = element.getAttribute("data-type");
+          const value = element.getAttribute("data-node");
 
           return value || null;
         },
@@ -37,13 +28,13 @@ export const Node = _Node.create({
             return {};
           }
 
-          return { "data-type": type };
+          return { "data-node": type };
         },
       },
       uri: {
         default: null,
         parseHTML: (element) => {
-          const value = element.getAttribute("data-uri");
+          const value = element.dataset.uri;
 
           return value || null;
         },
@@ -57,10 +48,33 @@ export const Node = _Node.create({
       },
     };
   },
+  addCommands() {
+    return {
+      setEmbed:
+        (type) =>
+        ({ commands }) =>
+          commands.insertContent({
+            attrs: {
+              type,
+            },
+            type: this.name,
+          }),
+    };
+  },
+  addNodeView: () => ReactNodeViewRenderer(NodeView),
+  addOptions() {
+    return {
+      HTMLAttributes: {},
+      // TODO: types: ['audio', 'image', 'video', 'youtube']
+    };
+  },
+  atom: true,
+  group: "block",
+  name: "embed",
   parseHTML() {
     return [
       {
-        tag: 'div[data-slot="media-placeholder"]',
+        tag: 'div[data-type="media-placeholder"]',
       },
     ];
   },
@@ -68,22 +82,8 @@ export const Node = _Node.create({
     return [
       "div",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-        "data-slot": "embed",
+        "data-type": "embed",
       }),
     ];
-  },
-  addNodeView: () => ReactNodeViewRenderer(NodeView),
-  addCommands() {
-    return {
-      setEmbed:
-        (type) =>
-        ({ commands }) =>
-          commands.insertContent({
-            type: this.name,
-            attrs: {
-              type,
-            },
-          }),
-    };
   },
 });
