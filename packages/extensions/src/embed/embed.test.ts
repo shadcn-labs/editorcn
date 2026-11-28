@@ -27,7 +27,7 @@ describe("embed", () => {
       '<div data-type="media-placeholder" data-node="youtube" data-uri="https://youtu.be/example"></div>'
     );
     expect(target.getJSON().content?.[0]).toMatchObject({
-      attrs: { type: "youtube", uri: "https://youtu.be/example" },
+      attrs: { node: "youtube", uri: "https://youtu.be/example" },
       type: "embed",
     });
   });
@@ -37,7 +37,7 @@ describe("embed", () => {
       '<div data-type="embed" data-node="image" data-uri="https://example.com/image.png"></div>'
     );
     expect(target.getJSON().content?.[0]).toMatchObject({
-      attrs: { type: "image", uri: "https://example.com/image.png" },
+      attrs: { node: "image", uri: "https://example.com/image.png" },
       type: "embed",
     });
   });
@@ -46,6 +46,7 @@ describe("embed", () => {
     const target = create("<p>Before</p>");
     target.commands.setEmbed("audio");
     expect(target.getHTML()).toContain('data-type="embed"');
+    expect(target.getHTML()).not.toContain('data-type="media-placeholder"');
     expect(target.getHTML()).toContain('data-node="audio"');
   });
 

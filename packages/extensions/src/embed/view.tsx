@@ -62,7 +62,7 @@ export const EmbedView = ({
   const [error, setError] = useState<string | null>(null);
 
   const config = useMemo(() => {
-    switch (attrs.type) {
+    switch (attrs.node) {
       case "audio": {
         return {
           Icon: AudioLinesIcon,
@@ -104,7 +104,7 @@ export const EmbedView = ({
         };
       }
     }
-  }, [attrs.type]);
+  }, [attrs.node]);
 
   const handleDelete = useCallback(() => {
     setOpen(false);
@@ -138,7 +138,7 @@ export const EmbedView = ({
       return null;
     }
 
-    switch (attrs.type) {
+    switch (attrs.node) {
       case "audio": {
         return <audio className="w-full" controls src={attrs.uri} />;
       }
@@ -229,7 +229,7 @@ export const EmbedView = ({
   if (!editor.isEditable) {
     return media ? (
       <NodeViewWrapper
-        data-node={attrs.type}
+        data-node={attrs.node}
         data-type="embed"
         data-uri={attrs.uri}
       >
@@ -242,8 +242,8 @@ export const EmbedView = ({
 
   return (
     <NodeViewWrapper
-      data-node={attrs.type}
-      data-type={attrs.uri ? "embed" : "media-placeholder"}
+      data-node={attrs.node}
+      data-type="embed"
       data-uri={attrs.uri}
     >
       {media ? (

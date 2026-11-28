@@ -1,5 +1,5 @@
 export interface EmbedAttributes {
-  type: "audio" | "image" | "youtube" | "video";
+  node: "audio" | "image" | "youtube" | "video";
   uri: string | null;
 }
 
