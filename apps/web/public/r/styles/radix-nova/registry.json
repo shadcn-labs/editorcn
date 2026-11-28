@@ -684,16 +684,12 @@
     {
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
-        "@tiptap/extension-file-handler@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "class-variance-authority@^0.7.1",
         "clsx@^2.1.1",
-        "filesize@^10.0.0",
         "lucide-react@>=0.400.0 <2.0.0",
-        "react-dropzone@^14.0.0",
-        "tailwind-merge@^3.0.0",
-        "uuid@^9.0.0",
-        "zod@^3.0.0"
+        "tailwind-merge@^3.0.0"
       ],
       "description": "A file attachment block with upload progress, metadata and download. Insert one from the slash menu.",
       "files": [
@@ -730,15 +726,7 @@
           "type": "registry:component"
         },
         {
-          "path": "extensions/file/node-mapping.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/file/node-view.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/file/node.tsx",
+          "path": "extensions/file/preview.tsx",
           "type": "registry:component"
         },
         {
@@ -747,6 +735,14 @@
         },
         {
           "path": "extensions/file/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/utils.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/view.tsx",
           "type": "registry:component"
         },
         {

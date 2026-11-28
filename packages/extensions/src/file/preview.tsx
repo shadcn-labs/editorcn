@@ -7,10 +7,11 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "../ui/attachment";
+import type { FileAttributes } from "./types";
 
-import { type FileAttributes } from "./types";
-
-export const NodeMapping = (attrs: FileAttributes & { getUrl: string | undefined }) => {
+export const FilePreview = (
+  attrs: FileAttributes & { getUrl: string | undefined }
+) => {
   //
 
   if (attrs.type?.startsWith("audio/")) {
