@@ -686,7 +686,6 @@
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
-        "class-variance-authority@^0.7.1",
         "clsx@^2.1.1",
         "lucide-react@>=0.400.0 <2.0.0",
         "tailwind-merge@^3.0.0"
