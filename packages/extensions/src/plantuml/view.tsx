@@ -1,10 +1,3 @@
-import { Button } from "../ui/button";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "../ui/tabs";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {
@@ -18,7 +11,9 @@ import {
 import { useCallback, useState } from "react";
 
 import { useEditable } from "../core/editor-state";
-import { NodeMapping } from "./node-mapping";
+import { Button } from "../ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { PlantUMLPreview } from "./preview";
 import type { PlantUMLAttributes } from "./types";
 
 // Shown as the empty-state placeholder of the code textarea. Never inserted
@@ -29,7 +24,7 @@ return ok
 @enduml
 `;
 
-export const NodeView = ({
+export const PlantUMLView = ({
   node,
   editor,
   updateAttributes,
@@ -38,10 +33,9 @@ export const NodeView = ({
   const attrs = (node?.attrs ?? {}) as PlantUMLAttributes;
   const editable = useEditable(editor ?? null);
   const [copied, setCopied] = useState(false);
+  const { value } = attrs;
 
   const handleCopy = useCallback(async () => {
-    const { value } = attrs;
-
     if (!value) {
       return;
     }
@@ -56,7 +50,7 @@ export const NodeView = ({
     } catch {
       setCopied(false);
     }
-  }, [attrs.value]);
+  }, [value]);
 
   return (
     <NodeViewWrapper data-type="plantuml" data-value={attrs.value}>
@@ -116,7 +110,7 @@ export const NodeView = ({
               {editable && deleteNode ? (
                 <Button
                   type="button"
-                    size="icon-sm"
+                  size="icon-sm"
                   className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={deleteNode}
                   title="Remove diagram"
@@ -131,7 +125,7 @@ export const NodeView = ({
             value="preview"
             className="m-0 min-h-[260px] bg-card p-0"
           >
-            <NodeMapping {...attrs} />
+            <PlantUMLPreview {...attrs} />
           </TabsContent>
 
           <TabsContent value="code" className="m-0 p-0">

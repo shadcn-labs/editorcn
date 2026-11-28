@@ -36,7 +36,13 @@ const renderDiagram = (source: string, dark: boolean) => {
             reject(message);
             return;
           }
-          reject(new Error(typeof message === "string" ? message : "Failed to compile PlantUML diagram"));
+          reject(
+            new Error(
+              typeof message === "string"
+                ? message
+                : "Failed to compile PlantUML diagram"
+            )
+          );
         },
         { dark }
       );

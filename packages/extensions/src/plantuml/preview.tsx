@@ -1,5 +1,5 @@
 import { AlertCircleIcon, GhostIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Spinner } from "../ui/spinner";
 import { renderCached, usePlantUMLTheme } from "./render";
@@ -14,53 +14,52 @@ type RenderState =
   | { kind: "error"; key: string; error: string; svg?: string };
 
 /** Effect-based PlantUML renderer: no react-query / next-themes required. */
-export const NodeMapping = (attrs: PlantUMLAttributes) => {
+export const PlantUMLPreview = (attrs: PlantUMLAttributes) => {
   const source = attrs.value?.trim() ?? "";
   const theme = usePlantUMLTheme();
   const dark = theme === "dark";
   const key = `${dark}\n${source}`;
 
-  const [state, setState] = useState<RenderState>(() => ({ kind: "idle", key }));
-  const rendered = useRef(Boolean(source));
-
+  const [state, setState] = useState<RenderState>(() => ({
+    key,
+    kind: "idle",
+  }));
   useEffect(() => {
     if (!source) {
-      setState({ kind: "idle", key });
       return;
     }
 
-    rendered.current = false;
     let cancelled = false;
 
-    const timer = setTimeout(() => {
+    const render = async () => {
       setState((previous) => ({
-        kind: "loading",
         key,
+        kind: "loading",
         svg: previous.svg,
       }));
 
-      renderCached(source, dark)
-        .then((svg) => {
-          if (cancelled) {
-            return;
-          }
-          rendered.current = true;
-          setState({ kind: "ready", key, svg });
-        })
-        .catch((error: unknown) => {
-          if (cancelled) {
-            return;
-          }
+      try {
+        const svg = await renderCached(source, dark);
+        if (!cancelled) {
+          setState({ key, kind: "ready", svg });
+        }
+      } catch (error: unknown) {
+        if (!cancelled) {
           setState((previous) => ({
-            kind: "error",
-            key,
             error:
               error instanceof Error
                 ? error.message
                 : "Failed to compile PlantUML diagram",
+            key,
+            kind: "error",
             svg: previous.svg,
           }));
-        });
+        }
+      }
+    };
+
+    const timer = setTimeout(() => {
+      void render();
     }, RENDER_DELAY);
 
     return () => {
@@ -81,8 +80,9 @@ export const NodeMapping = (attrs: PlantUMLAttributes) => {
   }
 
   const svg = state.svg ?? "";
-  const showSpinner = state.kind === "loading" && !rendered.current;
-  const showSource = !svg && (state.kind === "idle" || state.kind === "loading");
+  const showSpinner = state.kind === "loading" && !svg;
+  const showSource =
+    !svg && (state.kind === "idle" || state.kind === "loading");
 
   if (showSpinner) {
     return (
@@ -94,9 +94,9 @@ export const NodeMapping = (attrs: PlantUMLAttributes) => {
 
   return (
     <div className="relative flex size-full min-h-[220px] items-center justify-center overflow-auto p-4">
-      <div role="status" aria-live="polite" className="sr-only">
+      <output className="sr-only">
         {state.kind === "error" ? state.error : null}
-      </div>
+      </output>
 
       {state.kind === "loading" && svg ? (
         <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 rounded-full border bg-background/80 px-2 py-0.5 text-[10px] text-muted-foreground shadow-xs backdrop-blur">

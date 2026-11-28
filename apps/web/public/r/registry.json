@@ -1195,15 +1195,7 @@
           "type": "registry:component"
         },
         {
-          "path": "extensions/plantuml/node-mapping.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/plantuml/node-view.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/plantuml/node.tsx",
+          "path": "extensions/plantuml/preview.tsx",
           "type": "registry:component"
         },
         {
@@ -1216,6 +1208,10 @@
         },
         {
           "path": "extensions/plantuml/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/view.tsx",
           "type": "registry:component"
         },
         {

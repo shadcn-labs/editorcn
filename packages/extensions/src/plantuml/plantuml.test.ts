@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { PlantUML } from ".";
 
-const HeadlessPlantUML = PlantUML.Node.extend({ addNodeView: () => null });
+const HeadlessPlantUML = PlantUML.extend({ addNodeView: () => null });
 
 let editor: Editor | null = null;
 
