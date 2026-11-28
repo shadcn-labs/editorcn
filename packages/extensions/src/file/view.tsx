@@ -113,7 +113,11 @@ const UploadCard = ({
 
       {uploadIsError ? null : (
         <div className="space-y-1">
-          <Progress className="h-1.5 w-full" value={progress} />
+          <Progress
+            aria-label={`Uploading ${attrs.name ?? file.name}`}
+            className="h-1.5 w-full"
+            value={progress}
+          />
           <div className="flex justify-between text-[11px] text-muted-foreground">
             <span>Uploading file...</span>
             <span className="font-medium tabular-nums">
@@ -202,6 +206,11 @@ const EmptyDropzone = ({
 
   const handleDrop = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
+      // ProseMirror may already have consumed this drop by inserting file nodes.
+      if (event.nativeEvent.defaultPrevented) {
+        return;
+      }
+
       event.preventDefault();
       setDragging(false);
       handleFiles(event.dataTransfer.files);
@@ -311,6 +320,9 @@ export const FileView = ({
     status: "idle" | "pending" | "error";
   }>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
+  const uploadUuid = useRef<string | null>(null);
+  const currentUuid = useRef(attrs.uuid);
+  currentUuid.current = attrs.uuid;
 
   const handleFile = useCallback(
     (targetFile: UploadFile) => {
@@ -352,7 +364,9 @@ export const FileView = ({
 
   const uploadMutate = useCallback(
     (target: UploadFile) => {
+      const { uuid } = attrs;
       controller.current = new AbortController();
+      uploadUuid.current = uuid;
       const { signal } = controller.current;
 
       setProgress(0);
@@ -362,13 +376,25 @@ export const FileView = ({
         try {
           const value = await options.onSubmit(target, signal, setProgress);
 
-          if (attrs.uuid) {
-            storage.queue.delete(attrs.uuid);
+          if (signal.aborted) {
+            return;
+          }
+
+          if (uuid && storage.queue.get(uuid) === target) {
+            storage.queue.delete(uuid);
+          }
+
+          if (currentUuid.current !== uuid) {
+            return;
           }
 
           updateAttributes({ ...value, uuid: null });
           setUploadState({ status: "idle" });
         } catch (error: unknown) {
+          if (signal.aborted || currentUuid.current !== uuid) {
+            return;
+          }
+
           options.onError(target, error as Error);
           setUploadState({ error: error as Error, status: "error" });
         }
@@ -393,14 +419,47 @@ export const FileView = ({
   }, [attrs.uuid, deleteNode, storage.queue]);
 
   const file = attrs.uuid === null ? undefined : storage.queue.get(attrs.uuid);
+  const isEmpty = attrs.id === null || attrs.id.trim().length === 0;
 
-  const started = useRef(false);
+  // A retry keeps the same UUID, so track started uploads by UUID rather than
+  // by component lifetime.
+  const started = useRef<string | null>(null);
   useEffect(() => {
-    if (attrs.id === null && file && !started.current) {
-      started.current = true;
+    if (isEmpty && file && attrs.uuid && started.current !== attrs.uuid) {
+      started.current = attrs.uuid;
       uploadMutate(file);
     }
-  }, [attrs.id, file, uploadMutate]);
+  }, [attrs.uuid, file, isEmpty, uploadMutate]);
+
+  // Abandon an in-flight upload when the node is removed, while tolerating
+  // StrictMode's simulated unmount/remount cycle.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+
+    return () => {
+      mounted.current = false;
+      const pending = controller.current;
+      const pendingUuid = uploadUuid.current;
+
+      if (!pending) {
+        return;
+      }
+
+      queueMicrotask(() => {
+        if (!mounted.current && controller.current === pending) {
+          pending.abort();
+
+          if (pendingUuid && storage.queue.get(pendingUuid)) {
+            storage.queue.delete(pendingUuid);
+          }
+
+          controller.current = null;
+          uploadUuid.current = null;
+        }
+      });
+    };
+  }, [storage.queue]);
 
   const children = useMemo(() => {
     if (file) {
@@ -418,7 +477,7 @@ export const FileView = ({
       );
     }
 
-    if (attrs.id === null || attrs.id.trim().length === 0) {
+    if (isEmpty) {
       return (
         <EmptyDropzone
           accept={options.accept}
@@ -435,6 +494,7 @@ export const FileView = ({
     attrs,
     file,
     handleFiles,
+    isEmpty,
     options,
     progress,
     remove,

@@ -30,6 +30,7 @@ const ProgressIndicator = ({
 );
 
 const Progress = ({
+  children,
   className,
   value = 0,
   ...props
@@ -46,6 +47,7 @@ const Progress = ({
       className={cn("flex flex-wrap gap-3", className)}
       {...props}
     >
+      {children}
       <ProgressTrack>
         <ProgressIndicator style={{ width: `${percent}%` }} />
       </ProgressTrack>
