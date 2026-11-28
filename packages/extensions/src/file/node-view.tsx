@@ -8,9 +8,9 @@ import { useDropzone } from "react-dropzone";
 import { v7 } from "uuid";
 import { z } from "zod";
 
-import { Button } from "@editorcn/ui/components/button";
-import { Progress } from "@editorcn/ui/components/progress";
-import { cn } from "@editorcn/ui/lib/utils";
+import { Button } from "../ui/button";
+import { Progress } from "../ui/progress";
+import { cn } from "../ui/utils";
 
 import { NodeMapping } from "./node-mapping";
 import { type FileAttributes, type FileOptions, type FileStorage } from "./types";

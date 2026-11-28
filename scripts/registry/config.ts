@@ -61,6 +61,8 @@ export const aliases: Record<string, AliasTarget> = {
     "@/components/extensions/table/table-hover-overlay",
   "@editorcn/static-renderer": "@/components/static-renderer",
   "@editorcn/static-renderer/*": "@/components/static-renderer/*",
+  "@editorcn/ui": "@/components/ui",
+  "@editorcn/ui/*": "@/components/ui/*",
 };
 
 export const scaffoldImports = [
