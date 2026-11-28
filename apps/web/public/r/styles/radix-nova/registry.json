@@ -1469,6 +1469,10 @@
         {
           "path": "extensions/video/node.tsx",
           "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/slash-command-item.ts",
+          "type": "registry:component"
         }
       ],
       "name": "video",
