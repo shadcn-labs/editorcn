@@ -2,6 +2,5 @@
   "name": "embed",
   "type": "registry:component",
   "title": "Embed",
-  "description": "An embed block for audio, image, video and YouTube media, with a placeholder and link entry. Insert one from the slash menu.",
-  "dependencies": ["zod@^3.0.0"]
+  "description": "An embed block for audio, image, video and YouTube media, with a placeholder and link entry. Insert one from the slash menu."
 }

@@ -77,6 +77,9 @@ export const Embed = Node.create<EmbedOptions>({
   parseHTML() {
     return [
       {
+        tag: 'div[data-type="embed"]',
+      },
+      {
         tag: 'div[data-type="media-placeholder"]',
       },
     ];
