@@ -57,6 +57,8 @@ const DEMO_CONTENT = `
 <p style="text-align: center;">Center aligned — great for headings or callouts.</p>
 <p style="text-align: right;">Right aligned — useful for captions or annotations.</p>
 <p style="text-align: justify;">Justified text stretches each line to fill the container width, creating clean edges on both sides. This works best for longer paragraphs where readability matters.</p>
+<h2>File Attachments</h2>
+<p>Use the <strong>File</strong> button in the toolbar, or drop a file into the editor, to upload it with progress. Once uploaded it becomes an attachment card with its name and size.</p>
 <h2>Embeds</h2>
 <p>Use the <strong>YouTube</strong> and <strong>Twitter</strong> buttons in the toolbar to paste a URL and embed content. Select an embed to see the resize handles — drag to resize. Embeds maintain their dimensions in the document and can be aligned left, center, or right.</p>
 <h2>Table</h2>

@@ -9,6 +9,7 @@ import {
 import type { RichTextEditorVariant } from "@editorcn/editor";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { File } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -86,6 +87,16 @@ const FullEditorInner = ({
       Placeholder.configure({ placeholder }),
       CharacterCount,
       CodeBlock,
+      File.configure({
+        getUrl: (attrs) => (attrs.id ? `/files/${attrs.id}` : undefined),
+        onSubmit: () =>
+          Promise.resolve({
+            id: "example-file",
+            name: "report.pdf",
+            size: 248_320,
+            type: "application/pdf",
+          }),
+      }),
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),

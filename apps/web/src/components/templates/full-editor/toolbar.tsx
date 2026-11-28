@@ -2,6 +2,7 @@
 
 import { RichTextEditor } from "@editorcn/editor";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
+import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import { ImagePlaceholderToolbar } from "@editorcn/extensions/image-placeholder-toolbar";
 import { MarkdownToolbar } from "@editorcn/extensions/markdown-toolbar";
 import { MermaidToolbar } from "@editorcn/extensions/mermaid-toolbar";
@@ -60,6 +61,7 @@ export const FullEditorToolbar = ({
     </RichTextEditor.ControlsGroup>
     <RichTextEditor.ControlsGroup>
       <CalloutToolbar editor={editor} />
+      <FileToolbar editor={editor} />
       <ImagePlaceholderToolbar editor={editor} />
       <TableToolbar editor={editor} />
       <MermaidToolbar editor={editor} />

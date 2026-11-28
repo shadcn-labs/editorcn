@@ -1,0 +1,184 @@
+---
+title: File
+seoTitle: "Tiptap File Extension: Uploads and Attachments for shadcn/ui"
+description: "A file attachment block for shadcn/ui and Tiptap with drag-and-drop upload, progress and retry actions, validation, download URLs, a toolbar button and a slash command."
+---
+
+The File extension adds an attachment block. Dropping or selecting a file starts an upload with a progress card; when the upload finishes, the block becomes an attachment with the file name, size and a download link.
+
+- Click **File** in the toolbar or type `/file` in the block editor to insert an empty block, then pick a file.
+- Drag a file straight into the editor to insert a new attachment block at the drop position.
+- The upload card shows progress and a cancel button. A failed upload shows the error with **Try again** and **Remove**.
+- `accept`, `minFileSize` and `maxFileSize` validate files before upload; invalid files are rejected with a message.
+- No upload library is bundled: you supply `onSubmit` and `getUrl`, so the block works with your own storage and auth.
+
+<ExtensionPreview slug="file" editor="toolbar" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/file.json"
+```
+
+This installs `extensions/file`, `extensions/core/` and `extensions/ui/`. The extension uses browser APIs only, so it adds no runtime dependencies.
+
+To install the files manually instead, copy the `file`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react clsx tailwind-merge
+```
+
+## Usage
+
+Add `File` to the extensions and `FileToolbar` to the toolbar. `onSubmit` receives the browser `File`, an abort signal and a progress callback, and resolves with the saved attributes. `getUrl` turns those attributes into a download URL.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { File } from "@/components/extensions/file";
+import { FileToolbar } from "@/components/extensions/file/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      File.configure({
+        accept: ["image/*", "application/pdf"],
+        maxFileSize: 10 * 1024 * 1024,
+        getUrl: (attrs) => (attrs.id ? `/api/files/${attrs.id}` : undefined),
+        onSubmit: async (file, signal, onProgress) => {
+          const body = new FormData();
+          body.append("file", file);
+          const response = await fetch("/api/files", {
+            body,
+            method: "POST",
+            signal,
+          });
+          if (!response.ok) {
+            throw new Error("Upload failed");
+          }
+          onProgress(100);
+          return (await response.json()) as {
+            id: string;
+            name: string;
+            size: number;
+            type: string;
+          };
+        },
+      }),
+    ],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <FileToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+Add the **File** item to the slash commands:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import { File, fileSlashCommandItem } from "@/components/extensions/file";
+
+import "@/components/block-editor/style.css";
+
+export function MyBlockEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      File,
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([fileSlashCommandItem]),
+      }),
+    ],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+<ExtensionPreview slug="file" editor="block" />
+
+## Commands
+
+```tsx
+editor.commands.setFile({
+  id: null,
+  name: "report.pdf",
+  size: 248320,
+  type: "application/pdf",
+});
+
+editor.commands.insertFile(file, position);
+```
+
+| Command      | Description                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `setFile`    | Inserts or updates an attachment from known attributes; `id: null` shows the empty dropzone.        |
+| `insertFile` | Validates a browser `File`, queues it for upload and inserts a new block, optionally at `position`. |
+
+## Settings
+
+### `accept`
+
+MIME types accepted by the picker and drop handler. An empty list accepts everything; `["image/*"]` works. Defaults to `[]`.
+
+### `minFileSize` / `maxFileSize`
+
+Size limits in bytes. Defaults to `0` and `Infinity`.
+
+### `onSubmit`
+
+`(file, signal, onProgress) => Promise<{ id, name, size, type }>`. Called when a file is selected. Use `signal` to cancel the upload and call `onProgress(0–100)` to update the card. Throwing shows the error with a retry action.
+
+### `getUrl`
+
+`(attrs) => string | undefined`. Resolves the download URL for a saved attachment. Returning `undefined` shows the attachment without a link.
+
+### `onError`
+
+`(file, error) => void`. Called for validation and upload failures. Defaults to `console.error`.
+
+### `HTMLAttributes`
+
+Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
+
+## Output
+
+```html
+<div
+  data-type="file"
+  data-id="report.pdf"
+  data-name="report.pdf"
+  data-size="248320"
+  data-mime="application/pdf"
+></div>
+```

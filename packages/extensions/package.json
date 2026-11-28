@@ -10,6 +10,7 @@
     "./code-block": "./src/code-block/index.ts",
     "./code-block/style.css": "./src/code-block/style.css",
     "./file": "./src/file/index.ts",
+    "./file-toolbar": "./src/file/toolbar.tsx",
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
     "./image-placeholder": "./src/image-placeholder/index.ts",

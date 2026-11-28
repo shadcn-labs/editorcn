@@ -12,6 +12,8 @@ import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
+import { File, fileSlashCommandItem } from "@editorcn/extensions/file";
+import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
@@ -66,6 +68,13 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
       '<p>Hover the code block to change its language, copy the code, add a caption, or open the actions menu. Set the language to Mermaid to see a live diagram.</p><pre><code class="language-typescript">type User = { id: string; name: string };\n\nexport const greet = (user: User) =&gt; {\n  return "Hello, " + user.name;\n};</code></pre><pre><code class="language-mermaid">graph LR\n  A[Write code] --&gt; B{Looks good?}\n  B --&gt;|Yes| C[Ship it]\n  B --&gt;|No| A</code></pre>',
     extensions: [StarterKit.configure({ codeBlock: false }), CodeBlock],
     toolbar: null,
+  },
+  file: {
+    content:
+      '<p>Click the File button in the toolbar, drop a file into the editor, or type <code>/file</code> in the block editor. Pick a file to upload it with progress; once uploaded it shows a downloadable attachment card.</p><div data-type="file" data-id="report.pdf" data-name="report.pdf" data-size="248320" data-mime="application/pdf"></div><p></p>',
+    extensions: [StarterKit, File],
+    slashItems: [fileSlashCommandItem],
+    toolbar: <FileToolbar />,
   },
   "image-placeholder": {
     content:
