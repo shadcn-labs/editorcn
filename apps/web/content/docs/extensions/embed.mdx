@@ -9,7 +9,7 @@ The Embed extension adds a media placeholder block. Choose a media kind, paste a
 - Pick **Embed** from the toolbar or type `/embed` in the block editor to insert a YouTube placeholder.
 - Click the placeholder to open the link form. Pick a different media kind from the menu if needed, paste a URL and submit.
 - An invalid URL shows an inline error; the placeholder stays until a valid URL is entered. Once saved, the block renders the media itself and offers **Change link** and **Remove** actions.
-- The node saves `type` as `data-node` and `uri` as `data-uri` on a `<div data-type="embed">`, so exported content keeps the media kind and source.
+- The node saves `node` as `data-node` and `uri` as `data-uri` on a `<div data-type="embed">`, so exported content keeps the media kind and source.
 
 <ExtensionPreview slug="embed" editor="toolbar" />
 
@@ -112,7 +112,7 @@ editor.commands.setEmbed("youtube");
 
 ## Settings
 
-### `type`
+### `node`
 
 The media kind saved on the node: `"audio" | "image" | "youtube" | "video"`. It is required and renders as `data-node`.
 
