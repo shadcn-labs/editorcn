@@ -1,0 +1,17 @@
+---
+title: "November 28, 2026 - Media embeds"
+description: "A new Embed extension adds audio, image, video and YouTube placeholder blocks that swap in the concrete media node once you paste a URL."
+date: "2026-11-28"
+---
+
+The new [Embed extension](/docs/extensions/embed) adds a media placeholder block to the toolbar editor and block editor. Thanks to [Santos Vilanculos](https://github.com/SantosVilanculos) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/embed
+```
+
+## Highlights
+
+- **Placeholder first**: insert a placeholder, pick audio, image, video or YouTube, then paste a URL. An invalid URL shows an inline error and keeps the placeholder.
+- **Toolbar and slash command**: an `EmbedToolbar` button and an **Embed** slash item for the block editor.
+- **Portable output**: the saved node keeps its media kind in `data-node` and its source in `data-uri`, so the embed survives export.

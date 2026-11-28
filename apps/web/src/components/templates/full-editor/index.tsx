@@ -9,6 +9,7 @@ import {
 import type { RichTextEditorVariant } from "@editorcn/editor";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { Embed } from "@editorcn/extensions/embed";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -86,6 +87,7 @@ const FullEditorInner = ({
       Placeholder.configure({ placeholder }),
       CharacterCount,
       CodeBlock,
+      Embed,
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),

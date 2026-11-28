@@ -7,6 +7,7 @@ import {
 } from "@editorcn/block-editor";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { Embed } from "@editorcn/extensions/embed";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -79,6 +80,7 @@ const FullBlockEditorInner = ({
       TaskList,
       TaskItem.configure({ nested: true }),
       CodeBlock,
+      Embed,
       Callout,
       Toggle,
       Mermaid,
