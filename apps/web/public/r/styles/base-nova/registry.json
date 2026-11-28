@@ -720,19 +720,15 @@
           "type": "registry:component"
         },
         {
-          "path": "extensions/embed/node-view.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/embed/node.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "extensions/embed/slash-command-item.ts",
           "type": "registry:component"
         },
         {
           "path": "extensions/embed/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/embed/view.tsx",
           "type": "registry:component"
         },
         {

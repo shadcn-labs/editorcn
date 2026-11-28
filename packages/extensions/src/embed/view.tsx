@@ -1,14 +1,3 @@
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "../ui/popover";
-import { cn } from "../ui/utils";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {
@@ -22,20 +11,25 @@ import {
   XIcon,
 } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { z } from "zod";
 
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Popover } from "../ui/popover";
+import { cn } from "../ui/utils";
 import type { EmbedAttributes } from "./types";
 
 const urlSchema = z.string().trim().url("Enter a valid URL");
 
-export const NodeView = ({
+export const EmbedView = ({
   node,
   getPos,
   editor,
   updateAttributes,
   deleteNode,
 }: ReactNodeViewProps) => {
-  const attrs = node!.attrs as EmbedAttributes;
+  const attrs = node.attrs as EmbedAttributes;
 
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
@@ -56,11 +50,11 @@ export const NodeView = ({
         .focus()
         .insertContentAt(
           { from: pos, to: pos + node.nodeSize },
-          { attrs: { src }, type: attrs.type }
+          { attrs: { uri: src }, type: "embed" }
         )
         .run();
     },
-    [attrs.type, editor, getPos, node.nodeSize, updateAttributes]
+    [editor, getPos, node.nodeSize, updateAttributes]
   );
 
   const config = useMemo(() => {
@@ -109,7 +103,7 @@ export const NodeView = ({
   }, [attrs.type]);
 
   const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
+    (e: FormEvent) => {
       e.preventDefault();
 
       const result = urlSchema.safeParse(url);
@@ -135,13 +129,10 @@ export const NodeView = ({
 
   const handleDelete = useCallback(() => {
     setOpen(false);
-
-    if (deleteNode) {
-      deleteNode();
-    }
+    deleteNode();
   }, [deleteNode]);
 
-  if (editor.isEditable === false) {
+  if (!editor.isEditable) {
     return null;
   }
 
@@ -153,10 +144,17 @@ export const NodeView = ({
       data-node={attrs.type}
       data-uri={attrs.uri}
     >
-      <div className="p-px">
-        <Popover open={open} onOpenChange={setOpen}>
-          <div className="group relative flex w-full items-center justify-between rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/15 p-3 transition-all hover:border-primary/50 hover:bg-muted/30">
-            <PopoverTrigger className="flex flex-1 cursor-pointer items-center gap-3 text-left outline-none">
+      <div className="group relative flex w-full items-center justify-between rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/15 p-3 transition-all hover:border-primary/50 hover:bg-muted/30">
+        <Popover
+          align="start"
+          onOpenChange={setOpen}
+          open={open}
+          sideOffset={8}
+          trigger={
+            <button
+              type="button"
+              className="flex flex-1 cursor-pointer items-center gap-3 text-left outline-none"
+            >
               <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground transition-all group-hover:scale-105 group-hover:bg-primary/10 group-hover:text-primary">
                 <Icon className="size-5" />
               </div>
@@ -169,33 +167,17 @@ export const NodeView = ({
                   Click to enter the link
                 </span>
               </div>
-            </PopoverTrigger>
-
-            {deleteNode ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete();
-                }}
-                title="Cancel and remove block"
-              >
-                <XIcon className="size-4" />
-              </Button>
-            ) : null}
-          </div>
-
-          <PopoverContent align="start" sideOffset={8} className="w-88 sm:w-96">
-            <PopoverHeader>
-              <PopoverTitle className="flex items-center gap-2">
-                <Icon className="size-4 text-primary" />
-                <span>{config.title}</span>
-              </PopoverTitle>
-              <PopoverDescription>{config.description}</PopoverDescription>
-            </PopoverHeader>
+            </button>
+          }
+        >
+          <div className="w-88 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md sm:w-96">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Icon className="size-4 text-primary" />
+              <span>{config.title}</span>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {config.description}
+            </p>
 
             <form onSubmit={handleSubmit} className="mt-2 flex flex-col gap-3">
               <div className="space-y-1">
@@ -228,39 +210,37 @@ export const NodeView = ({
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                {deleteNode ? (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleDelete}
-                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    Remove
-                  </Button>
-                ) : (
-                  <div />
-                )}
+                <Button danger onClick={handleDelete} size="default">
+                  Remove
+                </Button>
 
                 <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleCancel}
-                  >
+                  <Button onClick={handleCancel} size="default">
                     Cancel
                   </Button>
 
-                  <Button type="submit" size="sm" className="gap-1.5">
+                  <Button type="submit" className="gap-1.5" size="default">
                     <LinkIcon className="size-3.5" />
                     Embed
                   </Button>
                 </div>
               </div>
             </form>
-          </PopoverContent>
+          </div>
         </Popover>
+
+        <Button
+          danger
+          className="text-muted-foreground hover:text-destructive"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleDelete();
+          }}
+          size="icon-sm"
+          title="Cancel and remove block"
+        >
+          <XIcon className="size-4" />
+        </Button>
       </div>
     </NodeViewWrapper>
   );
