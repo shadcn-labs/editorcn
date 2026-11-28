@@ -1,0 +1,15 @@
+import type { SlashCommandItem } from "../core/types";
+
+/** Slash command item for the `@editorcn/block-editor` menu. */
+export const videoSlashCommandItem: SlashCommandItem = {
+  command: ({ editor, range }) => {
+    if (!editor.can().setVideo("")) {
+      return;
+    }
+    editor.chain().focus().deleteRange(range).setVideo("").run();
+  },
+  description: "Insert a video with playback controls.",
+  id: "video",
+  keywords: ["video", "media", "playback", "mp4"],
+  title: "Video",
+};

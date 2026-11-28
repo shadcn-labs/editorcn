@@ -3,6 +3,14 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 
 import { NodeView } from "./node-view";
 
+declare module "@tiptap/core" {
+  interface Commands<ReturnType> {
+    video: {
+      setVideo: (src: string) => ReturnType;
+    };
+  }
+}
+
 export const Node = TiptapNode.create({
   name: "video",
   group: "block",
@@ -126,6 +134,17 @@ export const Node = TiptapNode.create({
         "data-type": "video",
       }),
     ];
+  },
+  addCommands() {
+    return {
+      setVideo:
+        (src) =>
+        ({ commands }) =>
+          commands.insertContent({
+            attrs: { src },
+            type: this.name,
+          }),
+    };
   },
   addNodeView: () => ReactNodeViewRenderer(NodeView),
 });
