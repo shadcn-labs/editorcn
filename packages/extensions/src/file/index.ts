@@ -5,3 +5,4 @@ export const File = {
   NodeMapping,
   Node,
 };
+export { fileSlashCommandItem } from "./slash-command-item";
