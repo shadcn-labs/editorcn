@@ -52,6 +52,8 @@ const DEMO_CONTENT = `
   B --&gt;|Yes| C[Apply]
   B --&gt;|No| D[Edit the source]
   D --&gt; B</code></pre></div>
+<p>Use the <strong>UML diagram</strong> button to add a PlantUML block, or switch the editor to split view to edit its source:</p>
+<div data-type="plantuml" data-value="@startuml&#10;Alice -> Bob: Hello&#10;@enduml"></div>
 <h2>Alignment</h2>
 <p style="text-align: left;">Left aligned — the default for most content.</p>
 <p style="text-align: center;">Center aligned — great for headings or callouts.</p>

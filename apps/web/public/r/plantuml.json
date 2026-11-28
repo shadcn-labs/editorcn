@@ -77,6 +77,12 @@
       "type": "registry:component"
     },
     {
+      "content": "\"use client\";\n\nimport { Workflow } from \"lucide-react\";\n\nimport { useToolbarEditor } from \"../core/context\";\nimport { extensionPresent } from \"../core/detection\";\nimport { useEditable, useEditorState } from \"../core/editor-state\";\nimport type { ToolbarComponentProps } from \"../core/types\";\nimport { Button } from \"../ui/button\";\n\nexport interface PlantUMLToolbarProps extends ToolbarComponentProps {\n  label?: string;\n}\n\nexport const PlantUMLToolbar = ({\n  className,\n  editor: editorProp,\n  label = \"UML diagram\",\n}: PlantUMLToolbarProps) => {\n  const editor = useToolbarEditor(editorProp);\n  const editable = useEditable(editor);\n\n  const unavailable =\n    useEditorState(\n      editor,\n      (edit) =>\n        edit.isDestroyed ||\n        !extensionPresent(edit, \"plantuml\") ||\n        !edit.can().setPlantUML({ value: null })\n    ) ?? true;\n  const disabled = unavailable || !editable;\n\n  return (\n    <Button\n      aria-label={label}\n      className={className}\n      size=\"icon-sm\"\n      disabled={disabled}\n      tooltip={label}\n      onClick={() => {\n        if (editor && !editor.isDestroyed && !disabled) {\n          editor\n            .chain()\n            .focus()\n            .setPlantUML({ value: \"@startuml\\nA -> B\\n@enduml\" })\n            .run();\n        }\n      }}\n    >\n      <Workflow />\n    </Button>\n  );\n};\n",
+      "path": "extensions/plantuml/toolbar.tsx",
+      "target": "@components/extensions/plantuml/toolbar.tsx",
+      "type": "registry:component"
+    },
+    {
       "content": "export interface PlantUMLAttributes {\n  value: string | null;\n}\n\nexport interface PlantUMLOptions {\n  HTMLAttributes: Record<string, unknown>;\n}\n",
       "path": "extensions/plantuml/types.ts",
       "target": "@components/extensions/plantuml/types.ts",

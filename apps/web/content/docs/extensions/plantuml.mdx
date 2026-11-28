@@ -1,0 +1,144 @@
+---
+title: PlantUML
+seoTitle: "Tiptap PlantUML Extension: UML Diagram Blocks for shadcn/ui"
+description: "A PlantUML diagram block for shadcn/ui and Tiptap with a split code and live preview editor, copy, edit and delete actions, light and dark rendering, a toolbar button, a slash command, and markdown round-trip as a fenced block."
+---
+
+The PlantUML extension adds a diagram block. The block renders the diagram; hover it to copy the source, switch to the code editor, or delete the block. The renderer is loaded on first use and cached, so it stays out of your initial bundle.
+
+- Pick **UML diagram** from the toolbar or type `/uml` in the block editor to insert a diagram with an example as its placeholder.
+- The editor shows the source next to a live preview. Switch between code, split and preview layouts from the header.
+- Click **Apply** or press <kbd>Cmd/Ctrl</kbd>+<kbd>Enter</kbd> to save, or **Cancel** / <kbd>Esc</kbd> to discard. Cancelling a new, empty diagram removes it.
+- The preview re-renders 300ms after you stop typing and follows the `dark` class on `<html>` for light and dark mode.
+- Syntax errors show above the last diagram that rendered, so a typo doesn't blank the block.
+- The source round-trips as a fenced `plantuml` block in markdown.
+
+<ExtensionPreview slug="plantuml" editor="toolbar" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/plantuml.json"
+```
+
+This installs `extensions/plantuml`, `extensions/core/` and `extensions/ui/`, plus the `@plantuml/core` package.
+
+To install the files manually instead, install these packages and copy the `plantuml`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm @plantuml/core lucide-react clsx tailwind-merge
+```
+
+## Usage
+
+Add `PlantUML` to the extensions and `PlantUMLToolbar` to the toolbar. The toolbar button inserts a new diagram and opens its editor. Its tooltip reads "UML diagram"; pass `label` to change it.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { PlantUML } from "@/components/extensions/plantuml";
+import { PlantUMLToolbar } from "@/components/extensions/plantuml/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, PlantUML],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <PlantUMLToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+Add the **UML diagram** item to the slash commands:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import {
+  PlantUML,
+  plantumlSlashCommandItem,
+} from "@/components/extensions/plantuml";
+
+import "@/components/block-editor/style.css";
+
+export function MyBlockEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      PlantUML,
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([plantumlSlashCommandItem]),
+      }),
+    ],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+<ExtensionPreview slug="plantuml" editor="block" />
+
+## Commands
+
+```tsx
+editor.commands.setPlantUML({
+  value: "@startuml\nAlice -> Bob: Hello\n@enduml",
+});
+```
+
+| Command       | Description                                                       |
+| ------------- | ----------------------------------------------------------------- |
+| `setPlantUML` | Inserts a diagram node with the given source (`value` attribute). |
+
+## Settings
+
+### `value`
+
+The PlantUML source. `null` for a new, empty diagram; the node view shows the example source as a placeholder until you apply a diagram.
+
+### `HTMLAttributes`
+
+Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
+
+## Output
+
+```html
+<div data-type="plantuml" data-value="@startuml Alice -> Bob @enduml"></div>
+```
+
+In markdown, the same node is a fenced block:
+
+````md
+```plantuml
+@startuml
+Alice -> Bob: Hello
+@enduml
+```
+````

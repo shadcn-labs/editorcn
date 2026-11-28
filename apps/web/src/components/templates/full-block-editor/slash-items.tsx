@@ -4,6 +4,7 @@ import { calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { imagePlaceholderSlashCommandItem } from "@editorcn/extensions/image-placeholder";
 import { getMarkdownSlashCommandItems } from "@editorcn/extensions/markdown";
 import { mermaidSlashCommandItem } from "@editorcn/extensions/mermaid";
+import { plantumlSlashCommandItem } from "@editorcn/extensions/plantuml";
 import { tableSlashCommandItem } from "@editorcn/extensions/table";
 import { toggleSlashCommandItem } from "@editorcn/extensions/toggle";
 
@@ -16,5 +17,6 @@ export const createSlashItems = (
   calloutSlashCommandItem,
   toggleSlashCommandItem,
   mermaidSlashCommandItem,
+  plantumlSlashCommandItem,
   ...getMarkdownSlashCommandItems(markdownFilename),
 ];

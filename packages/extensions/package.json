@@ -10,6 +10,7 @@
     "./code-block": "./src/code-block/index.ts",
     "./code-block/style.css": "./src/code-block/style.css",
     "./plantuml": "./src/plantuml/index.ts",
+    "./plantuml-toolbar": "./src/plantuml/toolbar.tsx",
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
     "./image-placeholder": "./src/image-placeholder/index.ts",
