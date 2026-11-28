@@ -5,7 +5,7 @@ export interface FileAttributes {
   id: string | null;
   name: string | null;
   size: number | null;
-  type: string | null;
+  mime: string | null;
   uuid: string | null;
 }
 

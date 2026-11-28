@@ -45,6 +45,14 @@ export const File = Node.create<FileOptions>({
           "data-id": id,
         }),
       },
+      mime: {
+        default: null,
+        isRequired: false,
+        parseHTML: (element) => element.dataset.mime,
+        renderHTML: ({ mime }) => ({
+          "data-mime": mime,
+        }),
+      },
       name: {
         default: null,
         isRequired: false,
@@ -63,14 +71,6 @@ export const File = Node.create<FileOptions>({
         },
         renderHTML: ({ size }) => ({
           "data-size": size,
-        }),
-      },
-      type: {
-        default: null,
-        isRequired: false,
-        parseHTML: (element) => element.dataset.mime,
-        renderHTML: ({ type }) => ({
-          "data-mime": type,
         }),
       },
       uuid: { default: null, rendered: false },
@@ -106,9 +106,9 @@ export const File = Node.create<FileOptions>({
           const fileNode = {
             attrs: {
               id: null,
+              mime: value.type,
               name: value.name,
               size: value.size,
-              type: value.type,
               uuid,
             },
             type: this.name,

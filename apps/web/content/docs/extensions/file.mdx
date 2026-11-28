@@ -69,7 +69,7 @@ export function MyEditor() {
             id: string;
             name: string;
             size: number;
-            type: string;
+            mime: string;
           };
         },
       }),
@@ -118,9 +118,9 @@ export function MyBlockEditor() {
         getUrl: (attrs) => attrs.id ?? undefined,
         onSubmit: async (file) => ({
           id: URL.createObjectURL(file),
+          mime: file.type,
           name: file.name,
           size: file.size,
-          type: file.type,
         }),
       }),
       SlashCommand.configure({
@@ -140,9 +140,9 @@ export function MyBlockEditor() {
 ```tsx
 editor.commands.setFile({
   id: null,
+  mime: "application/pdf",
   name: "report.pdf",
   size: 248320,
-  type: "application/pdf",
 });
 
 editor.commands.insertFile(file, position);
@@ -165,7 +165,7 @@ Size limits in bytes. Defaults to `0` and `Infinity`.
 
 ### `onSubmit`
 
-`(file, signal, onProgress) => Promise<{ id, name, size, type }>`. Called when a file is selected. Use `signal` to cancel the upload and call `onProgress(0–100)` to update the card. Throwing shows the error with a retry action.
+`(file, signal, onProgress) => Promise<{ id, name, size, mime }>`. Called when a file is selected. Use `signal` to cancel the upload and call `onProgress(0–100)` to update the card. Throwing shows the error with a retry action.
 
 ### `getUrl`
 
