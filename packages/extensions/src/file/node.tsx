@@ -57,9 +57,9 @@ export const Node = _Node.create<FileOptions>({
       type: {
         default: null,
         isRequired: false,
-        parseHTML: (element) => element.getAttribute("data-type"),
+        parseHTML: (element) => element.getAttribute("data-mime"),
         renderHTML: ({ type }) => ({
-          "data-type": type,
+          "data-mime": type,
         }),
       },
       size: {
@@ -79,7 +79,7 @@ export const Node = _Node.create<FileOptions>({
   parseHTML() {
     return [
       {
-        tag: 'div[data-slot="file"]',
+        tag: 'div[data-type="file"]',
       },
     ];
   },
@@ -87,7 +87,7 @@ export const Node = _Node.create<FileOptions>({
     return [
       "div",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-        "data-slot": "file",
+        "data-type": "file",
       }),
     ];
   },
