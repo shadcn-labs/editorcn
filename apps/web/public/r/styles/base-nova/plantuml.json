@@ -95,7 +95,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import { cn } from \"./utils\";\nimport { Loader2Icon } from \"lucide-react\";\nimport * as React from \"react\";\n\nconst Spinner = ({ className, ...props }: React.ComponentProps<\"svg\">) => (\n  <Loader2Icon\n    role=\"status\"\n    aria-label=\"Loading\"\n    className={cn(\"size-4 animate-spin\", className)}\n    {...props}\n  />\n);\n\nexport { Spinner };\n",
+      "content": "import { Loader2Icon } from \"lucide-react\";\nimport * as React from \"react\";\n\nimport { cn } from \"./utils\";\n\nconst Spinner = ({ className, ...props }: React.ComponentProps<\"svg\">) => (\n  <Loader2Icon\n    role=\"status\"\n    aria-label=\"Loading\"\n    className={cn(\"size-4 animate-spin\", className)}\n    {...props}\n  />\n);\n\nexport { Spinner };\n",
       "path": "extensions/ui/spinner.tsx",
       "target": "@components/extensions/ui/spinner.tsx",
       "type": "registry:component"
