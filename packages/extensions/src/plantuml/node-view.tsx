@@ -1,10 +1,10 @@
-import { Button } from "@editorcn/ui/components/button";
+import { Button } from "../ui/button";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@editorcn/ui/components/tabs";
+} from "../ui/tabs";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {

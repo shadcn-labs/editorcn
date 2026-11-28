@@ -1,4 +1,4 @@
-import { Spinner } from "@editorcn/ui/components/spinner";
+import { Spinner } from "../ui/spinner";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircleIcon, GhostIcon } from "lucide-react";
 import { useTheme } from "next-themes";
