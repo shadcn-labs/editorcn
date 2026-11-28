@@ -56,15 +56,15 @@ export const NodeView = ({
         .focus()
         .insertContentAt(
           { from: pos, to: pos + node.nodeSize },
-          { attrs: { src }, type: attrs.type }
+          { attrs: { src }, node: attrs.node }
         )
         .run();
     },
-    [attrs.type, editor, getPos, node.nodeSize, updateAttributes]
+    [attrs.node, editor, getPos, node.nodeSize, updateAttributes]
   );
 
   const config = useMemo(() => {
-    switch (attrs.type) {
+    switch (attrs.node) {
       case "audio": {
         return {
           Icon: AudioLinesIcon,
@@ -106,7 +106,7 @@ export const NodeView = ({
         };
       }
     }
-  }, [attrs.type]);
+  }, [attrs.node]);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
@@ -150,7 +150,7 @@ export const NodeView = ({
   return (
     <NodeViewWrapper
       data-type="media-placeholder"
-      data-node={attrs.type}
+      data-node={attrs.node}
       data-uri={attrs.uri}
     >
       <div className="p-px">
