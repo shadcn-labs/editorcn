@@ -14,6 +14,7 @@ export type {
 export { CalloutToolbar } from "./callout/toolbar";
 export { CodeBlock, CODE_BLOCK_LANGUAGES } from "./code-block";
 export { Embed, embedSlashCommandItem } from "./embed";
+export type { EmbedAttributes, EmbedOptions } from "./embed";
 export {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
