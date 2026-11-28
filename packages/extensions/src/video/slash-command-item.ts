@@ -8,7 +8,7 @@ export const videoSlashCommandItem: SlashCommandItem = {
     }
     editor.chain().focus().deleteRange(range).setVideo("").run();
   },
-  description: "Insert a video with playback controls.",
+  description: "Insert a video, then enter its source URL.",
   id: "video",
   keywords: ["video", "media", "playback", "mp4"],
   title: "Video",

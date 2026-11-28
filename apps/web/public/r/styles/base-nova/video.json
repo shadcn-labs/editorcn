@@ -7,7 +7,7 @@
     "lucide-react@>=0.400.0 <2.0.0",
     "tailwind-merge@^3.0.0"
   ],
-  "description": "A video block with upload, preview and playback. Insert one from the slash menu.",
+  "description": "A video block with a source field, preview and playback. Insert one from the slash menu.",
   "files": [
     {
       "content": "export { chainFocus, isValidUrl } from \"./commands\";\nexport { extensionPresent, nodeActive } from \"./detection\";\nexport { shallowEqual, useEditable, useEditorState } from \"./editor-state\";\nexport { DEFAULT_EXTENSION_LABELS } from \"./labels\";\nexport type { ExtensionLabelKey, ExtensionLabels } from \"./labels\";\nexport { ToolbarProvider, useToolbar, useToolbarEditor } from \"./context\";\nexport type { ToolbarContextValue, ToolbarProviderProps } from \"./context\";\nexport type { SlashCommandItem, ToolbarComponentProps } from \"./types\";\n",
@@ -88,7 +88,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import type { SlashCommandItem } from \"../core/types\";\n\n/** Slash command item for the `@editorcn/block-editor` menu. */\nexport const videoSlashCommandItem: SlashCommandItem = {\n  command: ({ editor, range }) => {\n    if (!editor.can().setVideo(\"\")) {\n      return;\n    }\n    editor.chain().focus().deleteRange(range).setVideo(\"\").run();\n  },\n  description: \"Insert a video with playback controls.\",\n  id: \"video\",\n  keywords: [\"video\", \"media\", \"playback\", \"mp4\"],\n  title: \"Video\",\n};\n",
+      "content": "import type { SlashCommandItem } from \"../core/types\";\n\n/** Slash command item for the `@editorcn/block-editor` menu. */\nexport const videoSlashCommandItem: SlashCommandItem = {\n  command: ({ editor, range }) => {\n    if (!editor.can().setVideo(\"\")) {\n      return;\n    }\n    editor.chain().focus().deleteRange(range).setVideo(\"\").run();\n  },\n  description: \"Insert a video, then enter its source URL.\",\n  id: \"video\",\n  keywords: [\"video\", \"media\", \"playback\", \"mp4\"],\n  title: \"Video\",\n};\n",
       "path": "extensions/video/slash-command-item.ts",
       "target": "@components/extensions/video/slash-command-item.ts",
       "type": "registry:component"
