@@ -37,6 +37,16 @@ describe("video", () => {
     });
   });
 
+  it("keeps controls enabled when the HTML omits data-controls", () => {
+    const target = create(
+      '<div data-type="video" data-src="https://example.com/video.mp4"></div>'
+    );
+    expect(target.getJSON().content?.[0]).toMatchObject({
+      attrs: { controls: true, src: "https://example.com/video.mp4" },
+      type: "video",
+    });
+  });
+
   it("defaults playback settings when only a source is given", () => {
     const target = create("<p>Before</p>");
     target.commands.setVideo("https://example.com/video.mp4");

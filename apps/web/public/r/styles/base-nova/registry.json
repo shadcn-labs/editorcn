@@ -1456,6 +1456,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/input.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },

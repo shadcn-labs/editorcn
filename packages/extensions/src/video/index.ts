@@ -25,7 +25,11 @@ export const Video = Node.create({
       },
       controls: {
         default: true,
-        parseHTML: (element) => element.dataset.controls === "true",
+        parseHTML: (element) => {
+          const value = element.dataset.controls;
+
+          return value === undefined ? undefined : value === "true";
+        },
         renderHTML: ({ controls }) => ({ "data-controls": controls }),
       },
       crossOrigin: {

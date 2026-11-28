@@ -120,7 +120,7 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   },
   video: {
     content:
-      '<p>Click the Video button in the toolbar to add a playable video block, or type <code>/video</code> in the block editor. Hover the block to change its source, poster and playback options.</p><div data-type="video" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-controls="true" data-preload="metadata"></div><p></p>',
+      '<p>Click the Video button in the toolbar to add a playable video block, or type <code>/video</code> in the block editor. Use the source field below the player to set or change the video URL.</p><div data-type="video" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-controls="true" data-preload="metadata"></div><p></p>',
     extensions: [StarterKit, Video],
     slashItems: [videoSlashCommandItem],
     toolbar: <VideoToolbar />,

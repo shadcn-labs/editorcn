@@ -1,11 +1,41 @@
+"use client";
+
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
+import { LinkIcon } from "lucide-react";
+import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
 
+import { useEditable } from "../core/editor-state";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { VideoPreview } from "./preview";
 import type { VideoAttributes } from "./types";
 
-export const VideoView = ({ node }: ReactNodeViewProps) => {
+export const VideoView = ({
+  editor,
+  node,
+  updateAttributes,
+}: ReactNodeViewProps<VideoAttributes>) => {
   const value = node.attrs as VideoAttributes;
+  const editable = useEditable(editor);
+  const [source, setSource] = useState(value.src ?? "");
+
+  const handleSubmit = useCallback(
+    (event: FormEvent) => {
+      event.preventDefault();
+
+      const src = source.trim();
+
+      if (!src) {
+        return;
+      }
+
+      setSource(src);
+      updateAttributes({ src });
+    },
+    [source, updateAttributes]
+  );
 
   return (
     <NodeViewWrapper
@@ -33,6 +63,30 @@ export const VideoView = ({ node }: ReactNodeViewProps) => {
           poster={value.poster || undefined}
         />
       </div>
+
+      {editable ? (
+        <form
+          className="flex items-center gap-2 px-px pt-2"
+          onSubmit={handleSubmit}
+        >
+          <Input
+            aria-label="Video URL"
+            onChange={(event) => setSource(event.target.value)}
+            placeholder="https://example.com/video.mp4"
+            type="url"
+            value={source}
+          />
+          <Button
+            className="gap-1.5"
+            disabled={!source.trim()}
+            size="default"
+            type="submit"
+          >
+            <LinkIcon className="size-3.5" />
+            Set source
+          </Button>
+        </form>
+      ) : null}
     </NodeViewWrapper>
   );
 };
