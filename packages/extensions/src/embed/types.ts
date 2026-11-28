@@ -1,5 +1,5 @@
 export type EmbedAttributes = {
-  node: "audio" | "image" | "youtube" | "video";
+  type: "audio" | "image" | "youtube" | "video";
   uri: string | null;
 };
 
