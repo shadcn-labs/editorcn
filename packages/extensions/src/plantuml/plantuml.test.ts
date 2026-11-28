@@ -28,7 +28,7 @@ describe("plantuml", () => {
 
   it("parses and renders a plantuml node from HTML", () => {
     const html =
-      '<div data-slot="plantuml" data-value="@startuml\nA->B\n@enduml"></div>';
+      '<div data-type="plantuml" data-value="@startuml\nA->B\n@enduml"></div>';
     const target = create(html);
     expect(target.getJSON().content?.[0]).toMatchObject({
       attrs: { value: "@startuml\nA->B\n@enduml" },

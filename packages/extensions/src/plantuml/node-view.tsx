@@ -59,7 +59,7 @@ export const NodeView = ({
   }, [attrs.value]);
 
   return (
-    <NodeViewWrapper data-slot="plantuml" data-value={attrs.value}>
+    <NodeViewWrapper data-type="plantuml" data-value={attrs.value}>
       <div className="p-px">
         <Tabs
           defaultValue="preview"

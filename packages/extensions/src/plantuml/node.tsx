@@ -106,7 +106,7 @@ export const Node = _Node.create<PlantUMLOptions>({
   parseHTML() {
     return [
       {
-        tag: 'div[data-slot="plantuml"]',
+        tag: 'div[data-type="plantuml"]',
       },
     ];
   },
@@ -125,7 +125,7 @@ export const Node = _Node.create<PlantUMLOptions>({
     return [
       "div",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-        "data-slot": "plantuml",
+        "data-type": "plantuml",
       }),
     ];
   },
