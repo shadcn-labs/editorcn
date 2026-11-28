@@ -53,7 +53,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import { Node } from \"./node\";\n\nexport const Embed = {\n  Node,\n};\n",
+      "content": "import { Node } from \"./node\";\n\nexport const Embed = {\n  Node,\n};\nexport { embedSlashCommandItem } from \"./slash-command-item\";\n",
       "path": "extensions/embed/index.ts",
       "target": "@components/extensions/embed/index.ts",
       "type": "registry:component"
@@ -68,6 +68,12 @@
       "content": "import { mergeAttributes } from \"@tiptap/core\";\nimport { ReactNodeViewRenderer, Node as _Node } from \"@tiptap/react\";\n\nimport { NodeView } from \"./node-view\";\nimport type { EmbedAttributes } from \"./types\";\n\ndeclare module \"@tiptap/core\" {\n  interface Commands<ReturnType> {\n    embed: {\n      setEmbed: (type: EmbedAttributes[\"type\"]) => ReturnType;\n    };\n  }\n}\n\nexport const Node = _Node.create({\n  addAttributes() {\n    return {\n      type: {\n        default: null,\n        isRequired: true,\n        parseHTML: (element) => {\n          const value = element.getAttribute(\"data-node\");\n\n          return value || null;\n        },\n        renderHTML: ({ type }) => {\n          if (!type) {\n            return {};\n          }\n\n          return { \"data-node\": type };\n        },\n      },\n      uri: {\n        default: null,\n        parseHTML: (element) => {\n          const value = element.dataset.uri;\n\n          return value || null;\n        },\n        renderHTML: ({ uri }) => {\n          if (!uri) {\n            return {};\n          }\n\n          return { \"data-uri\": uri };\n        },\n      },\n    };\n  },\n  addCommands() {\n    return {\n      setEmbed:\n        (type) =>\n        ({ commands }) =>\n          commands.insertContent({\n            attrs: {\n              type,\n            },\n            type: this.name,\n          }),\n    };\n  },\n  addNodeView: () => ReactNodeViewRenderer(NodeView),\n  addOptions() {\n    return {\n      HTMLAttributes: {},\n      // TODO: types: ['audio', 'image', 'video', 'youtube']\n    };\n  },\n  atom: true,\n  group: \"block\",\n  name: \"embed\",\n  parseHTML() {\n    return [\n      {\n        tag: 'div[data-type=\"media-placeholder\"]',\n      },\n    ];\n  },\n  renderHTML({ HTMLAttributes }) {\n    return [\n      \"div\",\n      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {\n        \"data-type\": \"embed\",\n      }),\n    ];\n  },\n});\n",
       "path": "extensions/embed/node.tsx",
       "target": "@components/extensions/embed/node.tsx",
+      "type": "registry:component"
+    },
+    {
+      "content": "import type { SlashCommandItem } from \"../core/types\";\n\n/** Slash command item for the `@editorcn/block-editor` menu. */\nexport const embedSlashCommandItem: SlashCommandItem = {\n  command: ({ editor, range }) => {\n    if (!editor.can().setEmbed(\"youtube\")) {\n      return;\n    }\n    editor.chain().focus().deleteRange(range).setEmbed(\"youtube\").run();\n  },\n  description: \"Embed audio, video, YouTube or an image.\",\n  id: \"embed\",\n  keywords: [\"embed\", \"youtube\", \"video\", \"audio\", \"image\", \"media\"],\n  title: \"Embed\",\n};\n",
+      "path": "extensions/embed/slash-command-item.ts",
+      "target": "@components/extensions/embed/slash-command-item.ts",
       "type": "registry:component"
     },
     {
