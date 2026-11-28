@@ -8,7 +8,7 @@ The Embed extension adds a media placeholder block. Choose a media kind, paste a
 
 - Pick **Embed** from the toolbar or type `/embed` in the block editor to insert a YouTube placeholder.
 - Click the placeholder to open the link form. Pick a different media kind from the menu if needed, paste a URL and submit.
-- An invalid URL shows an inline error; the placeholder stays until a valid URL is entered.
+- An invalid URL shows an inline error; the placeholder stays until a valid URL is entered. Once saved, the block renders the media itself and offers **Change link** and **Remove** actions.
 - The node saves `type` as `data-node` and `uri` as `data-uri` on a `<div data-type="embed">`, so exported content keeps the media kind and source.
 
 <ExtensionPreview slug="embed" editor="toolbar" />
@@ -19,12 +19,12 @@ The Embed extension adds a media placeholder block. Choose a media kind, paste a
 npx shadcn@latest add "https://www.rtecn.space/r/embed.json"
 ```
 
-This installs `extensions/embed`, `extensions/core/` and `extensions/ui/`, plus `zod` for URL validation.
+This installs `extensions/embed`, `extensions/core/` and `extensions/ui/`. URL validation uses browser APIs, so no extra dependency is needed.
 
 To install the files manually instead, install these packages and copy the `embed`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
 
 ```bash
-npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react zod
+npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react
 ```
 
 ## Usage

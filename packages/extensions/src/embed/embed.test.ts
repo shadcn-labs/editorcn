@@ -32,6 +32,16 @@ describe("embed", () => {
     });
   });
 
+  it("parses the marker that renderHTML emits", () => {
+    const target = create(
+      '<div data-type="embed" data-node="image" data-uri="https://example.com/image.png"></div>'
+    );
+    expect(target.getJSON().content?.[0]).toMatchObject({
+      attrs: { type: "image", uri: "https://example.com/image.png" },
+      type: "embed",
+    });
+  });
+
   it("renders the media kind as data-node and the URL as data-uri", () => {
     const target = create("<p>Before</p>");
     target.commands.setEmbed("audio");
