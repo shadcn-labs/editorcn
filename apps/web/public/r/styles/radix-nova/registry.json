@@ -733,6 +733,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/file/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/file/types.ts",
           "type": "registry:component"
         },
@@ -785,7 +789,7 @@
         "@tiptap/react@>=3.0.0 <4",
         "@tiptap/starter-kit@>=3.0.0 <4"
       ],
-      "description": "The full block editor from the editorcn homepage: a slash menu and drag handles plus callouts, toggles, Mermaid diagrams, code blocks, tables, images, task lists, mentions, Markdown and paste cleanup.",
+      "description": "The full block editor from the editorcn homepage: a slash menu and drag handles plus callouts, toggles, Mermaid diagrams, code blocks, tables, file attachments, images, task lists, mentions, Markdown and paste cleanup.",
       "files": [
         {
           "path": "templates/full-block-editor/index.tsx",
@@ -816,7 +820,7 @@
         "@tiptap/react@>=3.0.0 <4",
         "@tiptap/starter-kit@>=3.0.0 <4"
       ],
-      "description": "The full toolbar editor from the editorcn homepage: every toolbar control plus callouts, Mermaid diagrams, code blocks, tables, images, embeds, mentions, Markdown and paste cleanup.",
+      "description": "The full toolbar editor from the editorcn homepage: every toolbar control plus callouts, Mermaid diagrams, code blocks, file attachments, tables, images, embeds, mentions, Markdown and paste cleanup.",
       "files": [
         {
           "path": "templates/full-editor/index.tsx",
