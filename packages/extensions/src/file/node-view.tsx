@@ -334,10 +334,10 @@ export const NodeView = ({
 
   return (
     <NodeViewWrapper
-      data-slot="file"
+      data-type="file"
       data-id={attrs.id}
       data-name={attrs.name}
-      data-type={attrs.type}
+      data-mime={attrs.type}
       data-size={attrs.size}
     >
       <div className="p-px">{children}</div>
