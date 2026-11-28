@@ -6,6 +6,7 @@ import { getMarkdownSlashCommandItems } from "@editorcn/extensions/markdown";
 import { mermaidSlashCommandItem } from "@editorcn/extensions/mermaid";
 import { tableSlashCommandItem } from "@editorcn/extensions/table";
 import { toggleSlashCommandItem } from "@editorcn/extensions/toggle";
+import { videoSlashCommandItem } from "@editorcn/extensions/video";
 
 export const createSlashItems = (
   markdownFilename: string
@@ -16,5 +17,6 @@ export const createSlashItems = (
   calloutSlashCommandItem,
   toggleSlashCommandItem,
   mermaidSlashCommandItem,
+  videoSlashCommandItem,
   ...getMarkdownSlashCommandItems(markdownFilename),
 ];

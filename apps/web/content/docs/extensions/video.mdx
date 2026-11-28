@@ -1,0 +1,138 @@
+---
+title: Video
+seoTitle: "Tiptap Video Extension: Playable Video Blocks for shadcn/ui"
+description: "A video block for shadcn/ui and Tiptap with playback controls, poster, autoplay, loop, preload and CORS settings, a toolbar button and a slash command."
+---
+
+The Video extension adds a playable video block. Set a source URL and the block renders a responsive 16:9 player with the playback options you choose.
+
+- Pick **Video** from the toolbar or type `/video` in the block editor to insert a player.
+- Hover a video to change its source, poster and playback settings in place.
+- `setVideo` inserts a video with just a source; all other options keep their defaults.
+- The node stores its settings as `data-*` attributes, so exported HTML keeps the player configuration.
+
+<ExtensionPreview slug="video" editor="toolbar" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/video.json"
+```
+
+This installs `extensions/video`, `extensions/core/` and `extensions/ui/`.
+
+To install the files manually instead, install these packages and copy the `video`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react clsx tailwind-merge
+```
+
+## Usage
+
+Add `Video` to the extensions and `VideoToolbar` to the toolbar. The toolbar button inserts a sample video so you can replace its source in the block. Pass `label` to change the tooltip.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { Video } from "@/components/extensions/video";
+import { VideoToolbar } from "@/components/extensions/video/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, Video],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <VideoToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+Add the **Video** item to the slash commands:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import { Video, videoSlashCommandItem } from "@/components/extensions/video";
+
+import "@/components/block-editor/style.css";
+
+export function MyBlockEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Video,
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([videoSlashCommandItem]),
+      }),
+    ],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+<ExtensionPreview slug="video" editor="block" />
+
+## Commands
+
+```tsx
+editor.commands.setVideo("https://example.com/video.mp4");
+```
+
+| Command    | Description                                 |
+| ---------- | ------------------------------------------- |
+| `setVideo` | Inserts a video block with the given `src`. |
+
+## Settings
+
+| Attribute     | Type                                       | Default      | Output attribute   |
+| ------------- | ------------------------------------------ | ------------ | ------------------ |
+| `src`         | `string \| null`                           | `null`       | `data-src`         |
+| `poster`      | `string \| null`                           | `null`       | `data-poster`      |
+| `controls`    | `boolean`                                  | `true`       | `data-controls`    |
+| `autoplay`    | `boolean`                                  | `false`      | `data-autoplay`    |
+| `loop`        | `boolean`                                  | `false`      | `data-loop`        |
+| `muted`       | `boolean`                                  | `false`      | `data-muted`       |
+| `playsinline` | `boolean`                                  | `false`      | `data-playsinline` |
+| `preload`     | `"metadata" \| "none" \| "auto"`           | `"metadata"` | `data-preload`     |
+| `crossOrigin` | `"anonymous" \| "use-credentials" \| null` | `null`       | `data-crossorigin` |
+
+The block also exports `VideoPreview` if you want to render the player outside the editor.
+
+## Output
+
+```html
+<div
+  data-type="video"
+  data-src="https://example.com/video.mp4"
+  data-controls="true"
+  data-preload="metadata"
+></div>
+```

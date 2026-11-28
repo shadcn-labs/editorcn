@@ -19,6 +19,7 @@ import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { Toggle } from "@editorcn/extensions/toggle";
+import { Video } from "@editorcn/extensions/video";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Link } from "@tiptap/extension-link";
@@ -89,6 +90,7 @@ const FullBlockEditorInner = ({
       }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Table.configure({ resizable: true }),
+      Video,
       ResizableImage,
       ImagePlaceholder,
       Markdown.configure({ pasteMarkdown: true }),

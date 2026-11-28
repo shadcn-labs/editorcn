@@ -52,6 +52,8 @@ const DEMO_CONTENT = `
   B --&gt;|Yes| C[Apply]
   B --&gt;|No| D[Edit the source]
   D --&gt; B</code></pre></div>
+<h2>Video</h2>
+<p>Use the <strong>Video</strong> button in the toolbar to add a playable video block with controls and a poster.</p>
 <h2>Alignment</h2>
 <p style="text-align: left;">Left aligned — the default for most content.</p>
 <p style="text-align: center;">Center aligned — great for headings or callouts.</p>

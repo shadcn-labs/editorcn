@@ -27,6 +27,8 @@ import { Table, tableSlashCommandItem } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { TableToolbar } from "@editorcn/extensions/table-toolbar";
 import { Toggle, toggleSlashCommandItem } from "@editorcn/extensions/toggle";
+import { Video, videoSlashCommandItem } from "@editorcn/extensions/video";
+import { VideoToolbar } from "@editorcn/extensions/video-toolbar";
 import type { AnyExtension } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
@@ -115,6 +117,13 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
     extensions: [StarterKit, Toggle],
     slashItems: [toggleSlashCommandItem],
     toolbar: null,
+  },
+  video: {
+    content:
+      '<p>Click the Video button in the toolbar to add a playable video block, or type <code>/video</code> in the block editor. Hover the block to change its source, poster and playback options.</p><div data-type="video" data-src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" data-controls="true" data-preload="metadata"></div><p></p>',
+    extensions: [StarterKit, Video],
+    slashItems: [videoSlashCommandItem],
+    toolbar: <VideoToolbar />,
   },
 };
 
