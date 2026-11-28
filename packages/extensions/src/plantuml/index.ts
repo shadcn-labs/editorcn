@@ -75,6 +75,11 @@ export const PlantUML = Node.create<PlantUMLOptions>({
       }
       const [fenceChar] = fence;
       const fenceLen = fence.length;
+      const indentation = openMatch[0].match(/^ */)?.[0].length ?? 0;
+      const dedent = (text: string) =>
+        indentation === 0
+          ? text
+          : text.replaceAll(new RegExp(`^ {1,${indentation}}`, "gm"), "");
       const afterOpen = src.slice(openMatch[0].length);
       const closePattern = new RegExp(
         `^ {0,3}${fenceChar === "`" ? "`" : "~"}{${fenceLen},}[ \\t]*$`,
@@ -103,7 +108,7 @@ export const PlantUML = Node.create<PlantUMLOptions>({
       return {
         lang: "plantuml",
         raw: src.slice(0, rawLength),
-        text: code,
+        text: dedent(code),
         type: "plantuml",
       };
     },

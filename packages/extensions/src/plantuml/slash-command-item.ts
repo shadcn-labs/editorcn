@@ -10,7 +10,7 @@ export const plantumlSlashCommandItem: SlashCommandItem = {
       .chain()
       .focus()
       .deleteRange(range)
-      .setPlantUML({ value: "@startuml\nA -> B\n@enduml" })
+      .setPlantUML({ value: null })
       .run();
   },
   description: "Draw a UML diagram with PlantUML.",

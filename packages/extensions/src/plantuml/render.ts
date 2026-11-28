@@ -22,9 +22,22 @@ const renderDiagram = (source: string, dark: boolean) => {
   const task = (async () => {
     await previous;
     // @ts-expect-error @plantuml/core ships no type declarations
-    const { renderToString } = await import("@plantuml/core");
+    const vizGlobal = await import("@plantuml/core/viz-global.js");
+    // Bundled hosts may expose Viz on the module instead of globalThis.
+    const globals = globalThis as typeof globalThis & {
+      PLANTUML_VIZ?: unknown;
+      Viz?: unknown;
+    };
+    const moduleExports = vizGlobal as {
+      Viz?: unknown;
+      default?: { Viz?: unknown };
+    };
+    const viz = moduleExports.Viz ?? moduleExports.default?.Viz ?? globals.Viz;
+    if (viz) {
+      globals.PLANTUML_VIZ = viz;
+    }
     // @ts-expect-error @plantuml/core ships no type declarations
-    await import("@plantuml/core/viz-global.js");
+    const { renderToString } = await import("@plantuml/core");
     renderCount += 1;
 
     return new Promise<string>((resolve, reject) => {
