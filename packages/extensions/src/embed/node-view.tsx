@@ -1,4 +1,15 @@
-import { type ReactNodeViewProps } from "@tiptap/react";
+import { Button } from "@editorcn/ui/components/button";
+import { Input } from "@editorcn/ui/components/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@editorcn/ui/components/popover";
+import { cn } from "@editorcn/ui/lib/utils";
+import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {
   AlertCircleIcon,
@@ -13,19 +24,7 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { z } from "zod";
 
-import { Button } from "@editorcn/ui/components/button";
-import { Input } from "@editorcn/ui/components/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@editorcn/ui/components/popover";
-import { cn } from "@editorcn/ui/lib/utils";
-
-import { type EmbedAttributes } from "./types";
+import type { EmbedAttributes } from "./types";
 
 const urlSchema = z.string().trim().url("Enter a valid URL");
 
@@ -57,50 +56,55 @@ export const NodeView = ({
         .focus()
         .insertContentAt(
           { from: pos, to: pos + node.nodeSize },
-          { attrs: { src }, type: attrs.type },
+          { attrs: { src }, type: attrs.type }
         )
         .run();
     },
-    [attrs.type, editor, getPos, node.nodeSize, updateAttributes],
+    [attrs.type, editor, getPos, node.nodeSize, updateAttributes]
   );
 
   const config = useMemo(() => {
     switch (attrs.type) {
-      case "audio":
+      case "audio": {
         return {
           Icon: AudioLinesIcon,
-          title: "Embed audio",
           description: "Enter the URL of the audio file to play.",
           placeholder: "https://example.com/audio.mp3",
+          title: "Embed audio",
         };
-      case "video":
+      }
+      case "video": {
         return {
           Icon: VideoIcon,
-          title: "Embed video",
           description: "Enter the URL of the video file.",
           placeholder: "https://example.com/video.mp4",
+          title: "Embed video",
         };
-      case "youtube":
+      }
+      case "youtube": {
         return {
           Icon: PlayIcon,
-          title: "Embed YouTube",
           description: "Enter the YouTube video link.",
           placeholder: "https://www.youtube.com/watch?v=...",
+          title: "Embed YouTube",
         };
-      case "image":
+      }
+      case "image": {
         return {
           Icon: ImageIcon,
-          title: "Embed image",
           description: "Enter the URL of the image on the web.",
           placeholder: "https://example.com/image.png",
+          title: "Embed image",
         };
-      default:
+      }
+      default: {
         return {
           Icon: FileIcon,
-          title: "Embed link",
           description: "Enter the URL to embed content.",
           placeholder: "https://...",
+          title: "Embed link",
         };
+      }
     }
   }, [attrs.type]);
 
@@ -120,7 +124,7 @@ export const NodeView = ({
       setOpen(false);
       replace(result.data);
     },
-    [replace, url],
+    [replace, url]
   );
 
   const handleCancel = useCallback(() => {
@@ -144,7 +148,11 @@ export const NodeView = ({
   const { Icon } = config;
 
   return (
-    <NodeViewWrapper data-slot="media-placeholder" data-type={attrs.type} data-uri={attrs.uri}>
+    <NodeViewWrapper
+      data-type="media-placeholder"
+      data-node={attrs.type}
+      data-uri={attrs.uri}
+    >
       <div className="p-px">
         <Popover open={open} onOpenChange={setOpen}>
           <div className="group relative flex w-full items-center justify-between rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/15 p-3 transition-all hover:border-primary/50 hover:bg-muted/30">
@@ -154,8 +162,12 @@ export const NodeView = ({
               </div>
 
               <div className="flex min-w-0 flex-col">
-                <span className="text-sm font-medium text-foreground">{config.title}</span>
-                <span className="text-xs text-muted-foreground">Click to enter the link</span>
+                <span className="text-sm font-medium text-foreground">
+                  {config.title}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  Click to enter the link
+                </span>
               </div>
             </PopoverTrigger>
 
@@ -200,7 +212,10 @@ export const NodeView = ({
                   }}
                   placeholder={config.placeholder}
                   autoFocus
-                  className={cn(error && "border-destructive focus-visible:ring-destructive/30")}
+                  className={cn(
+                    error &&
+                      "border-destructive focus-visible:ring-destructive/30"
+                  )}
                   aria-invalid={Boolean(error)}
                 />
 
@@ -228,7 +243,12 @@ export const NodeView = ({
                 )}
 
                 <div className="flex items-center gap-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={handleCancel}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleCancel}
+                  >
                     Cancel
                   </Button>
 
