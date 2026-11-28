@@ -1,0 +1,18 @@
+---
+title: "November 28, 2026 - File attachments"
+description: "A new File extension adds attachment blocks with drag-and-drop upload, progress and retry actions, validation and download URLs."
+date: "2026-11-28"
+---
+
+The new [File extension](/docs/extensions/file) adds file attachment blocks to the toolbar editor and block editor. Thanks to [Santos Vilanculos](https://github.com/SantosVilanculos) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/file
+```
+
+## Highlights
+
+- **Upload UI**: drop a file into the editor or pick one from the block. The upload card shows progress, cancel, and a retry action on failure; the finished block is an attachment with its name, size and download link.
+- **Your own storage**: supply `onSubmit` for the upload and `getUrl` for downloads. Validation (`accept`, `minFileSize`, `maxFileSize`) happens before an upload starts.
+- **No new dependencies**: the block uses browser APIs only, so the registry item adds no packages beyond the shared Tiptap and UI files.
+- **Toolbar and slash command**: a `FileToolbar` button and a **File** slash item.

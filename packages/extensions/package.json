@@ -9,6 +9,8 @@
     "./callout/style.css": "./src/callout/style.css",
     "./code-block": "./src/code-block/index.ts",
     "./code-block/style.css": "./src/code-block/style.css",
+    "./file": "./src/file/index.ts",
+    "./file-toolbar": "./src/file/toolbar.tsx",
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
     "./image-placeholder": "./src/image-placeholder/index.ts",
@@ -38,6 +40,8 @@
   },
   "dependencies": {
     "@tiptap/extension-details": "^3.33.0",
+    "@tiptap/extension-file-handler": "3.30.5",
+    "@tiptap/extension-text-style": "3.30.5",
     "clsx": "^2.1.1",
     "lucide-react": "catalog:",
     "tailwind-merge": "^3.0.0"

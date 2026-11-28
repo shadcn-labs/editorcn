@@ -1,0 +1,10 @@
+{
+  "name": "file",
+  "type": "registry:component",
+  "title": "File",
+  "description": "A file attachment block with upload progress, metadata and download. Insert one from the slash menu.",
+  "dependencies": [
+    "@tiptap/extension-file-handler@>=3.30.5 <4",
+    "@tiptap/extension-text-style@>=3.30.5 <4"
+  ]
+}

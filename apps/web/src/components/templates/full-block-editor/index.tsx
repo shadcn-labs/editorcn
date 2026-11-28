@@ -7,6 +7,8 @@ import {
 } from "@editorcn/block-editor";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { File } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -45,11 +47,24 @@ import "@editorcn/extensions/mention/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/toggle/style.css";
 
+const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
+  getUrl: (attrs) => attrs.id ?? undefined,
+  onSubmit: (file) =>
+    Promise.resolve({
+      id: URL.createObjectURL(file),
+      mime: file.type,
+      name: file.name,
+      size: file.size,
+    }),
+};
+
 export interface FullBlockEditorProps {
   className?: string;
   content?: Content;
+  getFileUrl?: FileOptions["getUrl"];
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
+  onFileSubmit?: FileOptions["onSubmit"];
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
 }
@@ -57,8 +72,10 @@ export interface FullBlockEditorProps {
 const FullBlockEditorInner = ({
   className,
   content,
+  getFileUrl = demoFileOptions.getUrl,
   markdownFilename = "document.md",
   onChange,
+  onFileSubmit = demoFileOptions.onSubmit,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
 }: FullBlockEditorProps) => {
@@ -79,6 +96,10 @@ const FullBlockEditorInner = ({
       TaskList,
       TaskItem.configure({ nested: true }),
       CodeBlock,
+      File.configure({
+        getUrl: getFileUrl,
+        onSubmit: onFileSubmit,
+      }),
       Callout,
       Toggle,
       Mermaid,

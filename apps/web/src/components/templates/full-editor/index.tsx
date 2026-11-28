@@ -9,6 +9,8 @@ import {
 import type { RichTextEditorVariant } from "@editorcn/editor";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { File } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -45,11 +47,24 @@ import "@editorcn/extensions/image-placeholder/style.css";
 import "@editorcn/extensions/mention/style.css";
 import "@editorcn/extensions/table/style.css";
 
+const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
+  getUrl: (attrs) => attrs.id ?? undefined,
+  onSubmit: (file) =>
+    Promise.resolve({
+      id: URL.createObjectURL(file),
+      mime: file.type,
+      name: file.name,
+      size: file.size,
+    }),
+};
+
 export interface FullEditorProps {
   className?: string;
   content?: Content;
+  getFileUrl?: FileOptions["getUrl"];
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
+  onFileSubmit?: FileOptions["onSubmit"];
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
   variant?: RichTextEditorVariant;
@@ -58,8 +73,10 @@ export interface FullEditorProps {
 const FullEditorInner = ({
   className,
   content,
+  getFileUrl = demoFileOptions.getUrl,
   markdownFilename = "document.md",
   onChange,
+  onFileSubmit = demoFileOptions.onSubmit,
   placeholder = "Start typing...",
   searchUsers = () => [],
   variant = "default",
@@ -86,6 +103,10 @@ const FullEditorInner = ({
       Placeholder.configure({ placeholder }),
       CharacterCount,
       CodeBlock,
+      File.configure({
+        getUrl: getFileUrl,
+        onSubmit: onFileSubmit,
+      }),
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),
