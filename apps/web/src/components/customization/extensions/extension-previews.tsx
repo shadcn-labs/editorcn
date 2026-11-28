@@ -13,6 +13,7 @@ import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
 import { File, fileSlashCommandItem } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import {
   ImagePlaceholder,
@@ -49,6 +50,17 @@ import "@editorcn/extensions/toggle/style.css";
 /* Table alignment + resize handle styling ships with
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
 
+const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
+  getUrl: (attrs) => attrs.id ?? undefined,
+  onSubmit: (file) =>
+    Promise.resolve({
+      id: URL.createObjectURL(file),
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    }),
+};
+
 interface PreviewConfig {
   content: string;
   extensions: AnyExtension[];
@@ -71,8 +83,8 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   },
   file: {
     content:
-      '<p>Click the File button in the toolbar, drop a file into the editor, or type <code>/file</code> in the block editor. Pick a file to upload it with progress; once uploaded it shows a downloadable attachment card.</p><div data-type="file" data-id="report.pdf" data-name="report.pdf" data-size="248320" data-mime="application/pdf"></div><p></p>',
-    extensions: [StarterKit, File],
+      '<p>Click the File button in the toolbar, drop a file into the editor, or type <code>/file</code> in the block editor. Pick a file to preview it locally; it then shows an attachment card you can download.</p><div data-type="file" data-id="report.pdf" data-name="report.pdf" data-size="248320" data-mime="application/pdf"></div><p></p>',
+    extensions: [StarterKit, File.configure(demoFileOptions)],
     slashItems: [fileSlashCommandItem],
     toolbar: <FileToolbar />,
   },

@@ -114,7 +114,15 @@ export function MyBlockEditor() {
     immediatelyRender: false,
     extensions: [
       StarterKit,
-      File,
+      File.configure({
+        getUrl: (attrs) => attrs.id ?? undefined,
+        onSubmit: async (file) => ({
+          id: URL.createObjectURL(file),
+          name: file.name,
+          size: file.size,
+          type: file.type,
+        }),
+      }),
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion([fileSlashCommandItem]),
       }),
