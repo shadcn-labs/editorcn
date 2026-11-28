@@ -18,7 +18,7 @@ export const NodeView = ({ node }: ReactNodeViewProps) => {
 
   return (
     <NodeViewWrapper
-      data-slot="video"
+      data-type="video"
       data-src={value.src}
       data-autoplay={value.autoplay}
       data-controls={value.controls}

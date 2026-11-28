@@ -115,7 +115,7 @@ export const Node = TiptapNode.create({
   parseHTML() {
     return [
       {
-        tag: 'div[data-slot="video"]',
+        tag: 'div[data-type="video"]',
       },
     ];
   },
@@ -123,7 +123,7 @@ export const Node = TiptapNode.create({
     return [
       "div",
       mergeAttributes(HTMLAttributes, {
-        "data-slot": "video",
+        "data-type": "video",
       }),
     ];
   },

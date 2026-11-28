@@ -25,7 +25,7 @@ export const NodeMapping = ({
   //
 
   return (
-    <NodeViewWrapper data-slot="video">
+    <NodeViewWrapper data-type="video">
       <div className="relative isolate w-full overflow-hidden bg-black">
         <video
           className="aspect-video w-full"
