@@ -1,9 +1,10 @@
+import { extensionPresent } from "../core/detection";
 import type { SlashCommandItem } from "../core/types";
 
 /** Slash command item for the `@editorcn/block-editor` menu. */
 export const videoSlashCommandItem: SlashCommandItem = {
   command: ({ editor, range }) => {
-    if (!editor.can().setVideo("")) {
+    if (!extensionPresent(editor, "video") || !editor.can().setVideo("")) {
       return;
     }
     editor.chain().focus().deleteRange(range).setVideo("").run();

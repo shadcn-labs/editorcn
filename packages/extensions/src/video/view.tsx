@@ -3,7 +3,7 @@
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import { LinkIcon } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 import { useEditable } from "../core/editor-state";
@@ -20,6 +20,10 @@ export const VideoView = ({
   const value = node.attrs as VideoAttributes;
   const editable = useEditable(editor);
   const [source, setSource] = useState(value.src ?? "");
+
+  useEffect(() => {
+    setSource(value.src ?? "");
+  }, [value.src]);
 
   const handleSubmit = useCallback(
     (event: FormEvent) => {
@@ -72,8 +76,9 @@ export const VideoView = ({
           <Input
             aria-label="Video URL"
             onChange={(event) => setSource(event.target.value)}
-            placeholder="https://example.com/video.mp4"
-            type="url"
+            inputMode="url"
+            placeholder="/media/video.mp4 or https://example.com/video.mp4"
+            type="text"
             value={source}
           />
           <Button
