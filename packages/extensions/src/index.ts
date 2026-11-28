@@ -13,7 +13,13 @@ export type {
 } from "./callout";
 export { CalloutToolbar } from "./callout/toolbar";
 export { CodeBlock, CODE_BLOCK_LANGUAGES } from "./code-block";
-export { File, fileSlashCommandItem } from "./file";
+export { File, FilePreview, fileSlashCommandItem } from "./file";
+export type {
+  FileAttributes,
+  FileOptions,
+  FileStorage,
+  UploadFile,
+} from "./file";
 export {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,

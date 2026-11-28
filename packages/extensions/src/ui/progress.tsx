@@ -4,11 +4,36 @@ import * as React from "react";
 
 import { cn } from "./utils";
 
-function Progress({
+const ProgressTrack = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
+  <div
+    data-slot="progress-track"
+    className={cn(
+      "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
+      className
+    )}
+    {...props}
+  />
+);
+
+const ProgressIndicator = ({
+  className,
+  ...props
+}: React.ComponentProps<"div">) => (
+  <div
+    data-slot="progress-indicator"
+    className={cn("h-full bg-primary transition-all", className)}
+    {...props}
+  />
+);
+
+const Progress = ({
   className,
   value = 0,
   ...props
-}: React.ComponentProps<"div"> & { value?: number | null }) {
+}: React.ComponentProps<"div"> & { value?: number | null }) => {
   const percent = Math.max(0, Math.min(100, value ?? 0));
 
   return (
@@ -26,65 +51,32 @@ function Progress({
       </ProgressTrack>
     </div>
   );
-}
+};
 
-function ProgressTrack({
+const ProgressLabel = ({
   className,
   ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="progress-track"
-      className={cn(
-        "relative flex h-1 w-full items-center overflow-x-hidden rounded-full bg-muted",
-        className
-      )}
-      {...props}
-    />
-  );
-}
+}: React.ComponentProps<"span">) => (
+  <span
+    className={cn("text-sm font-medium", className)}
+    data-slot="progress-label"
+    {...props}
+  />
+);
 
-function ProgressIndicator({
+const ProgressValue = ({
   className,
   ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="progress-indicator"
-      className={cn("h-full bg-primary transition-all", className)}
-      {...props}
-    />
-  );
-}
-
-function ProgressLabel({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn("text-sm font-medium", className)}
-      data-slot="progress-label"
-      {...props}
-    />
-  );
-}
-
-function ProgressValue({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn(
-        "ml-auto text-sm text-muted-foreground tabular-nums",
-        className
-      )}
-      data-slot="progress-value"
-      {...props}
-    />
-  );
-}
+}: React.ComponentProps<"span">) => (
+  <span
+    className={cn(
+      "ml-auto text-sm text-muted-foreground tabular-nums",
+      className
+    )}
+    data-slot="progress-value"
+    {...props}
+  />
+);
 
 export {
   Progress,
