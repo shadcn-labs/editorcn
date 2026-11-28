@@ -65,6 +65,12 @@
       "type": "registry:component"
     },
     {
+      "content": "\"use client\";\n\nimport { LinkIcon } from \"lucide-react\";\n\nimport { useToolbarEditor } from \"../core/context\";\nimport { extensionPresent } from \"../core/detection\";\nimport { useEditable, useEditorState } from \"../core/editor-state\";\nimport type { ToolbarComponentProps } from \"../core/types\";\nimport { Button } from \"../ui/button\";\n\nexport interface EmbedToolbarProps extends ToolbarComponentProps {\n  label?: string;\n}\n\nexport const EmbedToolbar = ({\n  className,\n  editor: editorProp,\n  label = \"Embed\",\n}: EmbedToolbarProps) => {\n  const editor = useToolbarEditor(editorProp);\n  const editable = useEditable(editor);\n\n  const unavailable =\n    useEditorState(\n      editor,\n      (edit) =>\n        edit.isDestroyed ||\n        !extensionPresent(edit, \"embed\") ||\n        !edit.can().setEmbed(\"youtube\")\n    ) ?? true;\n  const disabled = unavailable || !editable;\n\n  return (\n    <Button\n      aria-label={label}\n      className={className}\n      size=\"icon-sm\"\n      disabled={disabled}\n      tooltip={label}\n      onClick={() => {\n        if (editor && !editor.isDestroyed && !disabled) {\n          editor.chain().focus().setEmbed(\"youtube\").run();\n        }\n      }}\n    >\n      <LinkIcon />\n    </Button>\n  );\n};\n",
+      "path": "extensions/embed/toolbar.tsx",
+      "target": "@components/extensions/embed/toolbar.tsx",
+      "type": "registry:component"
+    },
+    {
       "content": "export interface EmbedAttributes {\n  type: \"audio\" | \"image\" | \"youtube\" | \"video\";\n  uri: string | null;\n}\n\nexport interface EmbedOptions {\n  HTMLAttributes: Record<string, unknown>;\n  // Supported kinds: audio, image, video and YouTube.\n}\n",
       "path": "extensions/embed/types.ts",
       "target": "@components/extensions/embed/types.ts",

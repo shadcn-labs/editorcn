@@ -12,6 +12,8 @@ import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
+import { Embed, embedSlashCommandItem } from "@editorcn/extensions/embed";
+import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
 import {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
@@ -66,6 +68,13 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
       '<p>Hover the code block to change its language, copy the code, add a caption, or open the actions menu. Set the language to Mermaid to see a live diagram.</p><pre><code class="language-typescript">type User = { id: string; name: string };\n\nexport const greet = (user: User) =&gt; {\n  return "Hello, " + user.name;\n};</code></pre><pre><code class="language-mermaid">graph LR\n  A[Write code] --&gt; B{Looks good?}\n  B --&gt;|Yes| C[Ship it]\n  B --&gt;|No| A</code></pre>',
     extensions: [StarterKit.configure({ codeBlock: false }), CodeBlock],
     toolbar: null,
+  },
+  embed: {
+    content:
+      '<p>Click the Embed button in the toolbar to add a media placeholder, then paste a URL to turn it into audio, an image, a video or a YouTube embed. In the block editor, type <code>/embed</code> to insert one.</p><div data-type="media-placeholder" data-node="youtube"></div><p></p>',
+    extensions: [StarterKit, Embed],
+    slashItems: [embedSlashCommandItem],
+    toolbar: <EmbedToolbar />,
   },
   "image-placeholder": {
     content:
