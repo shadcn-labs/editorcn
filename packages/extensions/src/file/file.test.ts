@@ -9,6 +9,19 @@ const HeadlessFile = FileExtension.extend({ addNodeView: () => null });
 
 let editor: Editor | null = null;
 
+const fileHandlerOptions = (target: Editor) => {
+  const extension = target.extensionManager.extensions.find(
+    (entry) => entry.name === "fileHandler"
+  );
+
+  return extension?.options as
+    | {
+        onDrop?: (editor: Editor, files: File[], position: number) => void;
+        onPaste?: (editor: Editor, files: File[], html?: string) => void;
+      }
+    | undefined;
+};
+
 const create = (content: string) => {
   editor = new Editor({
     content,
@@ -58,6 +71,42 @@ describe("file", () => {
     expect(
       (target.storage as unknown as { file: FileStorage }).file.queue.size
     ).toBe(0);
+  });
+
+  it("calls insertFile for every dropped and pasted file", () => {
+    const target = create("<p>Before</p>");
+    const options = fileHandlerOptions(target);
+    const dropped = [
+      new File(["a"], "a.txt", { type: "text/plain" }),
+      new File(["b"], "b.txt", { type: "text/plain" }),
+    ];
+
+    expect(options?.onDrop).toBeTypeOf("function");
+    options?.onDrop?.(target, dropped, target.state.doc.content.size);
+    expect(
+      target.getJSON().content?.filter((node) => node.type === "file")
+    ).toHaveLength(2);
+    expect(
+      (target.storage as unknown as { file: FileStorage }).file.queue.size
+    ).toBe(2);
+
+    const pasted = [new File(["c"], "c.txt", { type: "text/plain" })];
+    options?.onPaste?.(target, pasted);
+    expect(
+      target.getJSON().content?.filter((node) => node.type === "file")
+    ).toHaveLength(3);
+  });
+
+  it("does not consume pasted files when rich HTML is present", () => {
+    const target = create("<p>Before</p>");
+    const options = fileHandlerOptions(target);
+    const file = new File(["x"], "note.txt", { type: "text/plain" });
+
+    expect(options?.onPaste).toBeTypeOf("function");
+    options?.onPaste?.(target, [file], "<p>Rich content</p>");
+    expect(
+      target.getJSON().content?.filter((node) => node.type === "file")
+    ).toHaveLength(0);
   });
 
   it("rejects an unsupported file through onError", () => {
