@@ -8,6 +8,7 @@ import {
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { File } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -46,11 +47,24 @@ import "@editorcn/extensions/mention/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/toggle/style.css";
 
+const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
+  getUrl: (attrs) => attrs.id ?? undefined,
+  onSubmit: (file) =>
+    Promise.resolve({
+      id: URL.createObjectURL(file),
+      name: file.name,
+      size: file.size,
+      type: file.type,
+    }),
+};
+
 export interface FullBlockEditorProps {
   className?: string;
   content?: Content;
+  getFileUrl?: FileOptions["getUrl"];
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
+  onFileSubmit?: FileOptions["onSubmit"];
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
 }
@@ -58,8 +72,10 @@ export interface FullBlockEditorProps {
 const FullBlockEditorInner = ({
   className,
   content,
+  getFileUrl = demoFileOptions.getUrl,
   markdownFilename = "document.md",
   onChange,
+  onFileSubmit = demoFileOptions.onSubmit,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
 }: FullBlockEditorProps) => {
@@ -81,14 +97,8 @@ const FullBlockEditorInner = ({
       TaskItem.configure({ nested: true }),
       CodeBlock,
       File.configure({
-        getUrl: (attrs) => (attrs.id ? `/files/${attrs.id}` : undefined),
-        onSubmit: () =>
-          Promise.resolve({
-            id: "example-file",
-            name: "report.pdf",
-            size: 248_320,
-            type: "application/pdf",
-          }),
+        getUrl: getFileUrl,
+        onSubmit: onFileSubmit,
       }),
       Callout,
       Toggle,
