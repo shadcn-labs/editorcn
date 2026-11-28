@@ -93,8 +93,7 @@ export const NodeView = ({
             <div className="flex items-center gap-1">
               <Button
                 type="button"
-                variant="ghost"
-                size="sm"
+                size="default"
                 className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
                 onClick={handleCopy}
                 title="Copy PlantUML code"
@@ -117,8 +116,7 @@ export const NodeView = ({
               {editable && deleteNode ? (
                 <Button
                   type="button"
-                  variant="ghost"
-                  size="icon-xs"
+                    size="icon-sm"
                   className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={deleteNode}
                   title="Remove diagram"

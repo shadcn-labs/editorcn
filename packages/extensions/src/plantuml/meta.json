@@ -4,8 +4,6 @@
   "title": "PlantUML",
   "description": "A PlantUML diagram block that renders PlantUML source, with copy, edit and delete actions and a split code and preview editor. Insert one from the slash menu.",
   "dependencies": [
-    "@plantuml/core@^1.0.0",
-    "@tanstack/react-query@^5.0.0",
-    "next-themes@^0.4.0"
+    "@plantuml/core@^1.0.0"
   ]
 }

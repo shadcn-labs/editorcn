@@ -1,63 +1,75 @@
-import { Spinner } from "../ui/spinner";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AlertCircleIcon, GhostIcon } from "lucide-react";
-import { useTheme } from "next-themes";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Spinner } from "../ui/spinner";
+import { renderCached, usePlantUMLTheme } from "./render";
 import type { PlantUMLAttributes } from "./types";
 
-/* eslint-disable promise/avoid-new */
+const RENDER_DELAY = 300;
+
+type RenderState =
+  | { kind: "idle"; key: string; svg?: string }
+  | { kind: "loading"; key: string; svg?: string }
+  | { kind: "ready"; key: string; svg: string }
+  | { kind: "error"; key: string; error: string; svg?: string };
+
+/** Effect-based PlantUML renderer: no react-query / next-themes required. */
 export const NodeMapping = (attrs: PlantUMLAttributes) => {
-  const { resolvedTheme } = useTheme();
+  const source = attrs.value?.trim() ?? "";
+  const theme = usePlantUMLTheme();
+  const dark = theme === "dark";
+  const key = `${dark}\n${source}`;
 
-  const trimmedValue = attrs.value?.trim() ?? "";
+  const [state, setState] = useState<RenderState>(() => ({ kind: "idle", key }));
+  const rendered = useRef(Boolean(source));
 
-  const lastGoodRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!source) {
+      setState({ kind: "idle", key });
+      return;
+    }
 
-  const { data, isPending, isFetching, isError, error } = useQuery({
-    enabled: Boolean(trimmedValue),
-    gcTime: 1000 * 60 * 60 * 24,
-    networkMode: "always",
-    placeholderData: keepPreviousData,
-    queryFn: async (): Promise<string> => {
-      if (!trimmedValue) {
-        throw new Error("Diagram code not provided");
-      }
+    rendered.current = false;
+    let cancelled = false;
 
-      // @ts-expect-error @plantuml/core ships no type declarations
-      const { renderToString } = await import("@plantuml/core");
-      // @ts-expect-error @plantuml/core ships no type declarations
-      await import("@plantuml/core/viz-global.js");
+    const timer = setTimeout(() => {
+      setState((previous) => ({
+        kind: "loading",
+        key,
+        svg: previous.svg,
+      }));
 
-      return new Promise((resolve, reject) => {
-        renderToString(
-          trimmedValue.split("\n"),
-          (svg: string) => {
-            lastGoodRef.current = svg;
-            resolve(svg);
-          },
-          (message: unknown) => {
-            let errorMsg = "Failed to compile PlantUML diagram";
-            if (typeof message === "string") {
-              errorMsg = message;
-            } else if (message instanceof Error) {
-              errorMsg = message.message;
-            }
+      renderCached(source, dark)
+        .then((svg) => {
+          if (cancelled) {
+            return;
+          }
+          rendered.current = true;
+          setState({ kind: "ready", key, svg });
+        })
+        .catch((error: unknown) => {
+          if (cancelled) {
+            return;
+          }
+          setState((previous) => ({
+            kind: "error",
+            key,
+            error:
+              error instanceof Error
+                ? error.message
+                : "Failed to compile PlantUML diagram",
+            svg: previous.svg,
+          }));
+        });
+    }, RENDER_DELAY);
 
-            reject(new Error(errorMsg));
-          },
-          { dark: resolvedTheme === "dark" }
-        );
-      });
-    },
-    queryKey: ["plantuml", trimmedValue, resolvedTheme],
-    retry: false,
-    staleTime: Infinity,
-  });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [dark, key, source]);
 
-  const lastGood = data ?? lastGoodRef.current;
-
-  if (!trimmedValue) {
+  if (!source) {
     return (
       <div className="flex min-h-[220px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-muted-foreground/20 p-6 text-center text-muted-foreground">
         <GhostIcon className="size-6 shrink-0 opacity-40" />
@@ -68,7 +80,11 @@ export const NodeMapping = (attrs: PlantUMLAttributes) => {
     );
   }
 
-  if (isPending && !lastGood) {
+  const svg = state.svg ?? "";
+  const showSpinner = state.kind === "loading" && !rendered.current;
+  const showSource = !svg && (state.kind === "idle" || state.kind === "loading");
+
+  if (showSpinner) {
     return (
       <div className="flex min-h-[220px] w-full items-center justify-center">
         <Spinner />
@@ -76,63 +92,37 @@ export const NodeMapping = (attrs: PlantUMLAttributes) => {
     );
   }
 
-  if (isError && !lastGood) {
-    return (
-      <>
-        <div role="status" aria-live="polite" className="sr-only">
-          {error instanceof Error ? error.message : "Syntax error in code"}
-        </div>
-        <div className="flex min-h-[220px] w-full flex-col items-center justify-center gap-2 rounded-lg border border-destructive/20 bg-destructive/5 p-6 text-center text-destructive">
-          <AlertCircleIcon className="size-5 shrink-0" />
-          <span className="text-xs font-medium">
-            Failed to compile PlantUML diagram
-          </span>
-          <span className="max-w-md text-[11px] opacity-80">
-            {error instanceof Error ? error.message : "Syntax error in code"}
-          </span>
-        </div>
-        <pre className="mt-2 max-h-[220px] overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-[11px]">
-          <code>{trimmedValue}</code>
-        </pre>
-      </>
-    );
-  }
-
-  if (!lastGood) {
-    return null;
-  }
-
-  const svgContent = typeof lastGood === "string" ? lastGood : "";
-
   return (
     <div className="relative flex size-full min-h-[220px] items-center justify-center overflow-auto p-4">
       <div role="status" aria-live="polite" className="sr-only">
-        {isError && (error instanceof Error ? error.message : null)}
+        {state.kind === "error" ? state.error : null}
       </div>
 
-      {isFetching ? (
+      {state.kind === "loading" && svg ? (
         <div className="absolute top-2 right-2 z-10 flex items-center gap-1.5 rounded-full border bg-background/80 px-2 py-0.5 text-[10px] text-muted-foreground shadow-xs backdrop-blur">
           <Spinner className="size-3" />
           <span>Updating...</span>
         </div>
       ) : null}
 
-      {isError ? (
+      {state.kind === "error" ? (
         <div className="text-destructive-foreground absolute inset-x-2 bottom-2 z-10 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/90 px-3 py-1.5 text-xs shadow-sm backdrop-blur">
           <AlertCircleIcon className="size-4 shrink-0" />
-          <span className="truncate">
-            {error instanceof Error
-              ? error.message
-              : "Syntax error in PlantUML code"}
-          </span>
+          <span className="truncate">{state.error}</span>
         </div>
       ) : null}
 
-      <div
-        className="flex size-full items-center justify-center [&_svg]:h-auto [&_svg]:max-w-full"
-        dangerouslySetInnerHTML={{ __html: svgContent }}
-        suppressHydrationWarning
-      />
+      {showSource ? (
+        <pre className="max-h-[220px] w-full overflow-auto rounded-lg border border-border bg-muted/40 p-3 text-[11px]">
+          <code>{source}</code>
+        </pre>
+      ) : (
+        <div
+          className="flex size-full items-center justify-center [&_svg]:h-auto [&_svg]:max-w-full"
+          dangerouslySetInnerHTML={{ __html: svg }}
+          suppressHydrationWarning
+        />
+      )}
     </div>
   );
 };
