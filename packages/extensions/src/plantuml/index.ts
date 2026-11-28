@@ -5,3 +5,4 @@ export const PlantUML = {
   Node,
   NodeMapping,
 };
+export { plantumlSlashCommandItem } from "./slash-command-item";

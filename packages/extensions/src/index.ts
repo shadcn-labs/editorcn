@@ -13,7 +13,7 @@ export type {
 } from "./callout";
 export { CalloutToolbar } from "./callout/toolbar";
 export { CodeBlock, CODE_BLOCK_LANGUAGES } from "./code-block";
-export { PlantUML } from "./plantuml";
+export { PlantUML, plantumlSlashCommandItem } from "./plantuml";
 export type { PlantUMLAttributes, PlantUMLOptions } from "./plantuml";
 export {
   ImagePlaceholder,
