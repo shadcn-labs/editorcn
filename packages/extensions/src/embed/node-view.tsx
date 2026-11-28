@@ -1,5 +1,5 @@
-import { Button } from "@editorcn/ui/components/button";
-import { Input } from "@editorcn/ui/components/input";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import {
   Popover,
   PopoverContent,
@@ -7,8 +7,8 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from "@editorcn/ui/components/popover";
-import { cn } from "@editorcn/ui/lib/utils";
+} from "../ui/popover";
+import { cn } from "../ui/utils";
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {
