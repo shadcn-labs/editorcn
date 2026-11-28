@@ -40,6 +40,8 @@
   },
   "dependencies": {
     "@tiptap/extension-details": "^3.33.0",
+    "@tiptap/extension-file-handler": "3.30.5",
+    "@tiptap/extension-text-style": "3.30.5",
     "clsx": "^2.1.1",
     "lucide-react": "catalog:",
     "tailwind-merge": "^3.0.0"

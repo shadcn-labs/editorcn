@@ -20,12 +20,12 @@ The File extension adds an attachment block. Dropping or selecting a file starts
 npx shadcn@latest add "https://www.rtecn.space/r/file.json"
 ```
 
-This installs `extensions/file`, `extensions/core/` and `extensions/ui/`. The extension uses browser APIs only, so it adds no runtime dependencies.
+This installs `extensions/file`, `extensions/core/` and `extensions/ui/`, plus `@tiptap/extension-file-handler` for editor drop and paste handling. Uploads themselves use browser APIs and the `onSubmit` / `getUrl` callbacks you supply.
 
 To install the files manually instead, copy the `file`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
 
 ```bash
-npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react clsx tailwind-merge
+npm install @tiptap/core @tiptap/react @tiptap/pm @tiptap/extension-file-handler @tiptap/extension-text-style lucide-react clsx tailwind-merge
 ```
 
 ## Usage

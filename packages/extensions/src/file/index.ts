@@ -1,6 +1,6 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import type { Range } from "@tiptap/core";
-import { Plugin } from "@tiptap/pm/state";
+import { FileHandler } from "@tiptap/extension-file-handler";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
 import type {
@@ -127,6 +127,34 @@ export const File = Node.create<FileOptions>({
           }),
     };
   },
+  addExtensions() {
+    return [
+      FileHandler.configure({
+        consumePasteEvent: false,
+        onDrop: (editor, files, position) => {
+          let insertAt = position;
+
+          for (const file of files) {
+            editor.chain().focus().insertFile(file, insertAt).run();
+            insertAt = editor.state.selection.to;
+          }
+        },
+        onPaste: (editor, files, html) => {
+          // Preserve rich HTML pastes; only consume clipboard files.
+          if (html) {
+            return;
+          }
+
+          let insertAt = editor.state.selection.to;
+
+          for (const file of files) {
+            editor.chain().focus().insertFile(file, insertAt).run();
+            insertAt = editor.state.selection.to;
+          }
+        },
+      }),
+    ];
+  },
   addNodeView() {
     return ReactNodeViewRenderer(FileView);
   },
@@ -141,67 +169,6 @@ export const File = Node.create<FileOptions>({
       onSubmit: () =>
         Promise.reject(new Error("Configure onSubmit to upload files")),
     };
-  },
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        props: {
-          handleDrop: (view, event) => {
-            const dragEvent = event as DragEvent;
-            const { target } = dragEvent;
-            const files = [...(dragEvent.dataTransfer?.files ?? [])];
-
-            if (files.length === 0) {
-              return false;
-            }
-
-            // An empty file block has its own dropzone; let it handle the drop.
-            if (target instanceof HTMLElement) {
-              const fileBlock = target.closest('[data-type="file"]');
-              const id =
-                fileBlock instanceof HTMLElement
-                  ? fileBlock.dataset.id
-                  : undefined;
-
-              if (fileBlock && !id) {
-                return false;
-              }
-            }
-
-            let position = view.posAtCoords({
-              left: dragEvent.clientX,
-              top: dragEvent.clientY,
-            })?.pos;
-
-            for (const file of files) {
-              this.editor.chain().focus().insertFile(file, position).run();
-              ({ from: position } = this.editor.state.selection);
-            }
-
-            return true;
-          },
-          handlePaste: (_view, event) => {
-            const clipboardEvent = event as ClipboardEvent;
-            const files = [...(clipboardEvent.clipboardData?.files ?? [])];
-
-            if (files.length === 0) {
-              return false;
-            }
-
-            // Preserve rich HTML pastes; only consume clipboard files.
-            if (clipboardEvent.clipboardData?.getData("text/html")) {
-              return false;
-            }
-
-            for (const file of files) {
-              this.editor.chain().focus().insertFile(file).run();
-            }
-
-            return true;
-          },
-        },
-      }),
-    ];
   },
   addStorage(): FileStorage {
     return { queue: new Map<string, UploadFile>() };
