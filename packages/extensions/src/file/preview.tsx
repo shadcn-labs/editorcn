@@ -14,11 +14,11 @@ export const FilePreview = (
 ) => {
   const label = attrs.name || attrs.id || "Download file";
 
-  if (attrs.type?.startsWith("audio/")) {
+  if (attrs.mime?.startsWith("audio/")) {
     return <audio controls src={attrs.getUrl} about={label} />;
   }
 
-  if (attrs.type?.startsWith("image/")) {
+  if (attrs.mime?.startsWith("image/")) {
     return (
       <img
         className="rounded-0 border-0 object-contain outline-custom!"
@@ -28,7 +28,7 @@ export const FilePreview = (
     );
   }
 
-  if (attrs.type?.startsWith("video/")) {
+  if (attrs.mime?.startsWith("video/")) {
     return (
       <video
         className="aspect-video border border-[rgba(0,0,0,0.1)] dark:border-[rgba(255,255,255,0.1)]"
@@ -60,7 +60,7 @@ export const FilePreview = (
           )}
         </AttachmentTitle>
         <AttachmentDescription>
-          {attrs.type} / {attrs.size}
+          {attrs.mime} / {attrs.size}
         </AttachmentDescription>
       </AttachmentContent>
     </Attachment>

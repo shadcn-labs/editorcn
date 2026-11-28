@@ -401,9 +401,9 @@ export const FileView = ({
 
       storage.queue.set(uuid, targetFile);
       updateAttributes({
+        mime: targetFile.type,
         name: targetFile.name,
         size: targetFile.size,
-        type: targetFile.type,
         uuid,
       });
     },
@@ -576,7 +576,7 @@ export const FileView = ({
   return (
     <NodeViewWrapper
       data-id={attrs.id}
-      data-mime={attrs.type}
+      data-mime={attrs.mime}
       data-name={attrs.name}
       data-size={attrs.size}
       data-type="file"

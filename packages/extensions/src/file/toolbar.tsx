@@ -44,9 +44,9 @@ export const FileToolbar = ({
             .focus()
             .setFile({
               id: null,
+              mime: "application/pdf",
               name: "file.pdf",
               size: 0,
-              type: "application/pdf",
             })
             .run();
         }

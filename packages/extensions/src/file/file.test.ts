@@ -30,9 +30,9 @@ describe("file", () => {
     expect(target.getJSON().content?.[0]).toMatchObject({
       attrs: {
         id: "report.pdf",
+        mime: "application/pdf",
         name: "Report",
         size: 248_320,
-        type: "application/pdf",
       },
       type: "file",
     });
@@ -42,9 +42,9 @@ describe("file", () => {
     const target = create("<p>Before</p>");
     target.commands.setFile({
       id: "report.pdf",
+      mime: "application/pdf",
       name: "Report",
       size: 248_320,
-      type: "application/pdf",
     });
     expect(target.getHTML()).toContain('data-type="file"');
     expect(target.getHTML()).toContain('data-mime="application/pdf"');

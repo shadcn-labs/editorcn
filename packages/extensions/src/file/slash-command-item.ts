@@ -12,9 +12,9 @@ export const fileSlashCommandItem: SlashCommandItem = {
       .deleteRange(range)
       .setFile({
         id: null,
+        mime: "application/pdf",
         name: "file.pdf",
         size: 0,
-        type: "application/pdf",
       })
       .run();
   },

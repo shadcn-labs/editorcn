@@ -55,9 +55,9 @@ const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
   onSubmit: (file) =>
     Promise.resolve({
       id: URL.createObjectURL(file),
+      mime: file.type,
       name: file.name,
       size: file.size,
-      type: file.type,
     }),
 };
 
