@@ -1214,6 +1214,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/plantuml/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/plantuml/types.ts",
           "type": "registry:component"
         },
