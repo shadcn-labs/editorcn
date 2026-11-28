@@ -7,7 +7,7 @@ import type { EmbedAttributes } from "./types";
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     embed: {
-      setEmbed: (type: EmbedAttributes["type"]) => ReturnType;
+      setEmbed: (node: EmbedAttributes["node"]) => ReturnType;
     };
   }
 }
@@ -15,7 +15,7 @@ declare module "@tiptap/core" {
 export const Node = _Node.create({
   addAttributes() {
     return {
-      type: {
+      node: {
         default: null,
         isRequired: true,
         parseHTML: (element) => {
@@ -23,12 +23,12 @@ export const Node = _Node.create({
 
           return value || null;
         },
-        renderHTML: ({ type }) => {
-          if (!type) {
+        renderHTML: ({ node }) => {
+          if (!node) {
             return {};
           }
 
-          return { "data-node": type };
+          return { "data-node": node };
         },
       },
       uri: {
@@ -51,11 +51,11 @@ export const Node = _Node.create({
   addCommands() {
     return {
       setEmbed:
-        (type) =>
+        (node) =>
         ({ commands }) =>
           commands.insertContent({
             attrs: {
-              type,
+              node,
             },
             type: this.name,
           }),
