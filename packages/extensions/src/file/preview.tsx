@@ -15,7 +15,9 @@ export const FilePreview = (
   //
 
   if (attrs.type?.startsWith("audio/")) {
-    return <audio src={attrs.getUrl} about={attrs.name || undefined} />;
+    return (
+      <audio controls src={attrs.getUrl} about={attrs.name || undefined} />
+    );
   }
 
   if (attrs.type?.startsWith("image/")) {
@@ -46,7 +48,17 @@ export const FilePreview = (
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>
-          <span className="truncate">{attrs.name}</span>
+          {attrs.getUrl ? (
+            <a
+              className="truncate hover:underline"
+              download={attrs.name || undefined}
+              href={attrs.getUrl}
+            >
+              {attrs.name}
+            </a>
+          ) : (
+            <span className="truncate">{attrs.name}</span>
+          )}
         </AttachmentTitle>
         <AttachmentDescription>
           {attrs.type} / {attrs.size}

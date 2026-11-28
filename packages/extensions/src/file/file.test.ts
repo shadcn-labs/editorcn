@@ -3,6 +3,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { File as FileExtension } from ".";
+import type { FileStorage } from "./types";
 
 const HeadlessFile = FileExtension.extend({ addNodeView: () => null });
 
@@ -47,6 +48,16 @@ describe("file", () => {
     });
     expect(target.getHTML()).toContain('data-type="file"');
     expect(target.getHTML()).toContain('data-mime="application/pdf"');
+  });
+
+  it("does not queue files during capability checks", () => {
+    const target = create("<p>Before</p>");
+    const file = new File(["x"], "note.txt", { type: "text/plain" });
+
+    expect(target.can().insertFile(file)).toBeTruthy();
+    expect(
+      (target.storage as unknown as { file: FileStorage }).file.queue.size
+    ).toBe(0);
   });
 
   it("rejects an unsupported file through onError", () => {

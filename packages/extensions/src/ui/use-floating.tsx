@@ -46,7 +46,6 @@ export const useFloating = ({
     let top: number | undefined;
     let right: number | undefined;
     let bottom: number | undefined;
-    const translate: string[] = [];
 
     if (side === "bottom" || side === "top") {
       if (side === "bottom") {
@@ -55,8 +54,10 @@ export const useFloating = ({
         bottom = window.innerHeight - rect.top + sideOffset;
       }
       if (align === "center") {
-        left = clamp(rect.left + rect.width / 2, window.innerWidth - width);
-        translate.push("translateX(-50%)");
+        left = clamp(
+          rect.left + rect.width / 2 - width / 2,
+          window.innerWidth - width
+        );
       } else if (align === "end") {
         right = clamp(
           window.innerWidth - rect.right,
@@ -72,8 +73,10 @@ export const useFloating = ({
         right = window.innerWidth - rect.left + sideOffset;
       }
       if (align === "center") {
-        top = clamp(rect.top + rect.height / 2, window.innerHeight - height);
-        translate.push("translateY(-50%)");
+        top = clamp(
+          rect.top + rect.height / 2 - height / 2,
+          window.innerHeight - height
+        );
       } else if (align === "end") {
         bottom = window.innerHeight - rect.bottom;
       } else {
@@ -85,7 +88,6 @@ export const useFloating = ({
     content.style.top = top === undefined ? "" : `${top}px`;
     content.style.right = right === undefined ? "" : `${right}px`;
     content.style.bottom = bottom === undefined ? "" : `${bottom}px`;
-    content.style.transform = translate.join(" ");
   }, [align, side, sideOffset]);
 
   useLayoutEffect(() => {

@@ -80,7 +80,7 @@ export const File = Node.create<FileOptions>({
     return {
       insertFile:
         (value, position) =>
-        ({ commands }) => {
+        ({ commands, dispatch }) => {
           const error = validateFile(value, {
             accept: this.options.accept,
             maxFileSize: this.options.maxFileSize,
@@ -88,9 +88,15 @@ export const File = Node.create<FileOptions>({
           });
 
           if (error) {
-            this.options.onError(value, error);
+            if (dispatch) {
+              this.options.onError(value, error);
+            }
 
             return false;
+          }
+
+          if (!dispatch) {
+            return true;
           }
 
           const uuid = crypto.randomUUID();
@@ -142,19 +148,34 @@ export const File = Node.create<FileOptions>({
         props: {
           handleDrop: (view, event) => {
             const dragEvent = event as DragEvent;
+            const { target } = dragEvent;
             const files = [...(dragEvent.dataTransfer?.files ?? [])];
 
             if (files.length === 0) {
               return false;
             }
 
-            const position = view.posAtCoords({
+            // An empty file block has its own dropzone; let it handle the drop.
+            if (target instanceof HTMLElement) {
+              const fileBlock = target.closest('[data-type="file"]');
+              const id =
+                fileBlock instanceof HTMLElement
+                  ? fileBlock.dataset.id
+                  : undefined;
+
+              if (fileBlock && !id) {
+                return false;
+              }
+            }
+
+            let position = view.posAtCoords({
               left: dragEvent.clientX,
               top: dragEvent.clientY,
             })?.pos;
 
             for (const file of files) {
               this.editor.chain().focus().insertFile(file, position).run();
+              ({ from: position } = this.editor.state.selection);
             }
 
             return true;
