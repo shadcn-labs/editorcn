@@ -20,6 +20,7 @@ import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
+import { Video } from "@editorcn/extensions/video";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
@@ -89,6 +90,7 @@ const FullEditorInner = ({
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),
+      Video,
       ResizableImage,
       ImagePlaceholder,
       Markdown.configure({ pasteMarkdown: true }),

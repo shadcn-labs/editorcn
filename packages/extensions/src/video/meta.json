@@ -1,0 +1,6 @@
+{
+  "name": "video",
+  "type": "registry:component",
+  "title": "Video",
+  "description": "A video block with a source field, preview and playback. Insert one from the slash menu."
+}

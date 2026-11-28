@@ -61,6 +61,8 @@ function MyEditor() {
   B --&gt;|Yes| C[Apply]
   B --&gt;|No| D[Edit the source]
   D --&gt; B</code></pre></div>
+<h2>Video</h2>
+<p>Type <code>/video</code> to insert a video block with playback controls.</p>
 <h2>Callout</h2>
 <div data-type="callout" data-variant="info"><p>Type <code>/callout</code> to insert a callout, or <code>&gt; [!WARNING]</code> and a space. Click the icon to switch between info, tip, warning, danger, and note.</p></div>
 <h2>Blockquote</h2>
