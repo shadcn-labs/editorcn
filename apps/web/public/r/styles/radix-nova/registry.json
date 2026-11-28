@@ -1417,6 +1417,63 @@
       "name": "toggle",
       "title": "Toggle",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A video block with upload, preview and playback. Insert one from the slash menu.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/node-mapping.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/node-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/node.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "name": "video",
+      "title": "Video",
+      "type": "registry:component"
     }
   ],
   "name": "editorcn"
