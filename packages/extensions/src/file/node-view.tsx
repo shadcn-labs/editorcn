@@ -1,4 +1,3 @@
-import { useMutation } from "@tanstack/react-query";
 import { type ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import { filesize } from "filesize";
@@ -26,6 +25,10 @@ export const NodeView = ({
   const storage = extension!.storage as FileStorage;
 
   const [progress, setProgress] = useState(0);
+  const [uploadState, setUploadState] = useState<{
+    error?: Error;
+    status: "idle" | "pending" | "error";
+  }>({ status: "idle" });
   const controller = useRef<AbortController | null>(null);
 
   const handleFile = useCallback(
@@ -104,34 +107,37 @@ export const NodeView = ({
     noClick: false,
   });
 
-  const upload = useMutation({
-    mutationFn: (target: File) => {
+  const uploadMutate = useCallback(
+    (target: File) => {
       controller.current = new AbortController();
 
       setProgress(0);
+      setUploadState({ status: "pending" });
 
-      return options.onSubmit(target, controller.current.signal, setProgress);
-    },
-    onSuccess: (value) => {
-      if (attrs.uuid) {
-        storage.queue.delete(attrs.uuid);
-      }
+      options
+        .onSubmit(target, controller.current.signal, setProgress)
+        .then((value) => {
+          if (attrs.uuid) {
+            storage.queue.delete(attrs.uuid);
+          }
 
-      if (updateAttributes) {
-        updateAttributes({ ...value, uuid: null });
-      }
-    },
-    onError: (error, targetFile) => {
-      options.onError(targetFile, error as Error);
-    },
-  });
+          if (updateAttributes) {
+            updateAttributes({ ...value, uuid: null });
+          }
 
-  const {
-    mutate: uploadMutate,
-    isError: uploadIsError,
-    isPending: uploadIsPending,
-    error: uploadError,
-  } = upload;
+          setUploadState({ status: "idle" });
+        })
+        .catch((error: unknown) => {
+          options.onError(target, error as Error);
+          setUploadState({ status: "error", error: error as Error });
+        });
+    },
+    [attrs.uuid, options, storage.queue, updateAttributes]
+  );
+
+  const uploadIsError = uploadState.status === "error";
+  const uploadIsPending = uploadState.status === "pending";
+  const uploadError = uploadState.error;
 
   const remove = useCallback(() => {
     controller.current?.abort();
@@ -196,8 +202,7 @@ export const NodeView = ({
               {uploadIsError ? (
                 <Button
                   type="button"
-                  size="sm"
-                  variant="outline"
+                  size="default"
                   onClick={() => uploadMutate(file)}
                   className="gap-1.5"
                 >
@@ -208,8 +213,7 @@ export const NodeView = ({
 
               <Button
                 type="button"
-                size="sm"
-                variant="ghost"
+                size="default"
                 className={
                   uploadIsError
                     ? "text-destructive hover:bg-destructive/10"
@@ -287,8 +291,8 @@ export const NodeView = ({
           <div className="flex items-center gap-2 pt-1">
             <Button
               type="button"
-              variant="outline"
-              size="sm"
+
+              size="default"
               onClick={(e) => {
                 e.stopPropagation();
                 openFilePicker();
@@ -299,8 +303,8 @@ export const NodeView = ({
 
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
+
+              size="default"
               className="text-muted-foreground hover:text-destructive"
               onClick={(e) => {
                 e.stopPropagation();

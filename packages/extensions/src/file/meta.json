@@ -1,0 +1,12 @@
+{
+  "name": "file",
+  "type": "registry:component",
+  "title": "File",
+  "description": "A file attachment block with upload progress, metadata and download. Insert one from the slash menu.",
+  "dependencies": [
+    "filesize@^10.0.0",
+    "react-dropzone@^14.0.0",
+    "uuid@^9.0.0",
+    "zod@^3.0.0"
+  ]
+}

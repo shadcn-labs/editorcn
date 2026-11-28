@@ -678,6 +678,99 @@
     },
     {
       "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/extension-file-handler@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "class-variance-authority@^0.7.1",
+        "clsx@^2.1.1",
+        "filesize@^10.0.0",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "react-dropzone@^14.0.0",
+        "tailwind-merge@^3.0.0",
+        "uuid@^9.0.0",
+        "zod@^3.0.0"
+      ],
+      "description": "A file attachment block with upload progress, metadata and download. Insert one from the slash menu.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/node-mapping.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/node-view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/node.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/attachment.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/progress.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/use-floating.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "file",
+      "title": "File",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
         "@tiptap/core@>=3.0.0 <4",
         "@tiptap/extension-color@>=3.0.0 <4",
         "@tiptap/extension-highlight@>=3.0.0 <4",
