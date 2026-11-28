@@ -1454,19 +1454,19 @@
           "type": "registry:component"
         },
         {
-          "path": "extensions/video/node-mapping.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/video/node-view.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "extensions/video/node.tsx",
+          "path": "extensions/video/preview.tsx",
           "type": "registry:component"
         },
         {
           "path": "extensions/video/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/video/view.tsx",
           "type": "registry:component"
         }
       ],

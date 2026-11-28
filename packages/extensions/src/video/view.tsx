@@ -1,20 +1,11 @@
-import { type ReactNodeViewProps } from "@tiptap/react";
+import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 
-import { NodeMapping } from "./node-mapping";
+import { VideoPreview } from "./preview";
+import type { VideoAttributes } from "./types";
 
-export const NodeView = ({ node }: ReactNodeViewProps) => {
-  const value = node!.attrs as {
-    src: string | null;
-    autoplay: boolean;
-    controls: boolean;
-    loop: boolean;
-    muted: boolean;
-    preload: "metadata" | "none" | "auto";
-    playsinline: boolean;
-    crossOrigin: "anonymous" | "use-credentials" | null;
-    poster: string | null;
-  };
+export const VideoView = ({ node }: ReactNodeViewProps) => {
+  const value = node.attrs as VideoAttributes;
 
   return (
     <NodeViewWrapper
@@ -30,7 +21,7 @@ export const NodeView = ({ node }: ReactNodeViewProps) => {
       data-poster={value.poster}
     >
       <div className="p-px">
-        <NodeMapping
+        <VideoPreview
           src={value.src || undefined}
           autoPlay={value.autoplay}
           controls={value.controls}
