@@ -20,6 +20,13 @@ const TEMPLATES = [
   },
   {
     description:
+      "A Notion-style page with a large title, a slash menu, drag handles to reorder blocks, task lists and toggles.",
+    name: "note-page",
+    tags: ["Block editor", "Slash menu", "Drag and drop"],
+    title: "Note Page",
+  },
+  {
+    description:
       "A drop-in textarea replacement for forms, with a label, error state, a small toolbar and a character counter.",
     name: "rich-text-field",
     tags: ["Forms", "Validation", "Character count"],

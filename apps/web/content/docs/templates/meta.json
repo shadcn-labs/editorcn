@@ -3,6 +3,7 @@
   "pages": [
     "comment-box",
     "email-composer",
+    "note-page",
     "rich-text-field",
     "simple-document-editor"
   ]
