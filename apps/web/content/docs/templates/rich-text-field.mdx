@@ -1,0 +1,152 @@
+---
+title: Rich Text Field
+seoTitle: "Tiptap Rich Text Field for shadcn/ui Forms and React Hook Form"
+description: "A free rich text form field for React, built on Tiptap and shadcn/ui: a label, error state, a small toolbar and a character counter. Works with React Hook Form."
+---
+
+A drop-in replacement for a `<textarea>` in a form: a ticket description, a product description, a bio. It has a label, description text and an error message styled like the shadcn/ui inputs, a small toolbar with bold, italic, link and lists, and an optional character limit with a counter.
+
+<TemplateShowcase name="rich-text-field" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/rich-text-field.json"
+```
+
+The CLI installs the template, the [editor](/docs/editor) and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+The field is controlled: `value` and `onChange` use Tiptap JSON. Leave out `value` and pass `defaultValue` if you only need to read the content on change.
+
+```tsx
+"use client";
+
+import type { JSONContent } from "@tiptap/core";
+import { useState } from "react";
+
+import { RichTextField } from "@/components/templates/rich-text-field";
+
+export const DescriptionField = () => {
+  const [value, setValue] = useState<JSONContent>();
+
+  return (
+    <RichTextField
+      description="Shown on the product page."
+      label="Description"
+      maxLength={500}
+      onChange={setValue}
+      value={value}
+    />
+  );
+};
+```
+
+With `maxLength`, the counter shows `120 / 500` under the field, and the editor stops accepting text at the limit, including pasted text. Check the length on the server as well, since anyone can send a request without the form.
+
+## With React Hook Form
+
+Wrap the field in a `Controller` and pass the field state through. `error` shows the message and marks the field invalid.
+
+```tsx
+"use client";
+
+import type { JSONContent } from "@tiptap/core";
+import { Controller, useForm } from "react-hook-form";
+
+import { RichTextField } from "@/components/templates/rich-text-field";
+import { EMPTY_DOC } from "@/components/templates/rich-text-field/utils";
+import { Button } from "@/components/ui/button";
+
+const hasText = (value: JSONContent) =>
+  JSON.stringify(value).includes('"text"');
+
+export const ProductForm = () => {
+  const { control, handleSubmit } = useForm<{ description: JSONContent }>({
+    defaultValues: { description: EMPTY_DOC },
+  });
+
+  return (
+    <form onSubmit={handleSubmit((data) => saveProduct(data))}>
+      <Controller
+        control={control}
+        name="description"
+        render={({ field, fieldState }) => (
+          <RichTextField
+            error={fieldState.error?.message}
+            label="Description"
+            maxLength={500}
+            onBlur={field.onBlur}
+            onChange={field.onChange}
+            value={field.value}
+          />
+        )}
+        rules={{ validate: (value) => hasText(value) || "Add a description." }}
+      />
+      <Button type="submit">Save</Button>
+    </form>
+  );
+};
+```
+
+`saveProduct` stands for your own save function. Start the form with `EMPTY_DOC` from `utils.ts` so `reset()` clears the field: the editor follows `value`, and an `undefined` value leaves it as it is.
+
+## Show the saved content
+
+Render the saved JSON with the [Static Renderer](/docs/static-renderer) (`npx shadcn@latest add @editorcn/static-renderer`). Pass the template's `FIELD_EXTENSIONS` so the schema matches the field. They live in `utils.ts`, which has no React code, so the content renders on the server.
+
+```tsx
+import type { JSONContent } from "@tiptap/core";
+
+import { StaticRenderer } from "@/components/static-renderer";
+import { FIELD_EXTENSIONS } from "@/components/templates/rich-text-field/utils";
+
+export const Description = ({ content }: { content: JSONContent }) => (
+  <StaticRenderer content={content} extensions={FIELD_EXTENSIONS} />
+);
+```
+
+## Accessibility
+
+The editor has `role="textbox"` and `aria-multiline`, and is labelled by the label. The description, error and counter are linked with `aria-describedby`, and an error sets `aria-invalid`. Clicking the label focuses the editor.
+
+## Props
+
+| Prop           | Type          | Description                                     |
+| -------------- | ------------- | ----------------------------------------------- |
+| `label`        | `string`      | Field label (required)                          |
+| `value`        | `JSONContent` | Controlled content                              |
+| `defaultValue` | `JSONContent` | Starting content when `value` isn't passed      |
+| `onChange`     | `function`    | Gets the content as Tiptap JSON on every edit   |
+| `onBlur`       | `function`    | Called when the editor loses focus              |
+| `description`  | `string`      | Helper text under the field                     |
+| `error`        | `string`      | Error message; also marks the field invalid     |
+| `invalid`      | `boolean`     | Marks the field invalid without a message       |
+| `maxLength`    | `number`      | Character limit, shows a counter                |
+| `disabled`     | `boolean`     | Read-only, with the toolbar turned off          |
+| `placeholder`  | `string`      | Shown when the field is empty                   |
+| `id`           | `string`      | Id of the editor element, generated if left out |
+| `className`    | `string`      | Outer container classes                         |
+
+## FAQ
+
+### How do I store the value?
+
+Save the Tiptap JSON as it comes, in a `jsonb` column in Postgres or any JSON field. Pass it back as `value` to edit it, and render it with the Static Renderer to show it. Use `generateHTML(value, FIELD_EXTENSIONS)` from `@tiptap/html` if you need HTML instead.
+
+### How do I check that the field isn't empty?
+
+An empty field still has a document with one empty paragraph, so check for text instead: `JSON.stringify(value).includes('"text"')`, as in the React Hook Form example.
+
+### Does it work with Zod or other validation libraries?
+
+Yes. Validate the JSON in your schema (for example with `z.custom<JSONContent>()` and the same text check) and pass the message to `error`.
+
+### Can I add headings or more toolbar buttons?
+
+Yes. Turn the extension on in `STARTER_KIT` in `utils.ts` (or add it to `FIELD_EXTENSIONS`), then add its control to `toolbar.tsx`. See the [editor controls](/docs/editor) for what's available.
+
+## More templates
+
+<TemplateGallery exclude="rich-text-field" />

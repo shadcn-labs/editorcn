@@ -1,4 +1,9 @@
 {
   "title": "Templates",
-  "pages": ["comment-box", "email-composer", "simple-document-editor"]
+  "pages": [
+    "comment-box",
+    "email-composer",
+    "rich-text-field",
+    "simple-document-editor"
+  ]
 }

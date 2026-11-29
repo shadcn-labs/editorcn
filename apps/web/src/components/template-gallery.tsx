@@ -20,6 +20,13 @@ const TEMPLATES = [
   },
   {
     description:
+      "A drop-in textarea replacement for forms, with a label, error state, a small toolbar and a character counter.",
+    name: "rich-text-field",
+    tags: ["Forms", "Validation", "Character count"],
+    title: "Rich Text Field",
+  },
+  {
+    description:
       "A Google Docs-style page with a floating toolbar, tables, images, Markdown import and export, and word count.",
     name: "simple-document-editor",
     tags: ["Toolbar", "Tables", "Markdown"],
