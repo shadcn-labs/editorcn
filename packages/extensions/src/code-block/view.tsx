@@ -557,7 +557,7 @@ export const CodeBlockView = ({
     <NodeViewWrapper className="ext-code-block" data-language={language}>
       <div className="ext-code-block-box group/code-block">
         <div
-          className="ext-code-block-header pointer-events-none absolute inset-[0.25rem_0.25rem_auto_0.5rem] z-10 flex items-start justify-between opacity-0 [transition:opacity_150ms_ease-out] *:pointer-events-none group-hover/code-block:opacity-100 group-hover/code-block:*:pointer-events-auto focus-within:opacity-100 focus-within:*:pointer-events-auto data-active:opacity-100 data-active:*:pointer-events-auto data-open:opacity-100 data-open:*:pointer-events-auto"
+          className="ext-code-block-header pointer-events-none absolute top-1.5 right-1.5 z-10 flex items-center gap-0.5 rounded-md bg-[color-mix(in_srgb,var(--muted)_60%,var(--background))] p-0.5 text-muted-foreground opacity-0 [transition:opacity_150ms_ease-out] *:pointer-events-none group-hover/code-block:opacity-100 group-hover/code-block:*:pointer-events-auto focus-within:opacity-100 focus-within:*:pointer-events-auto data-active:opacity-100 data-active:*:pointer-events-auto data-open:opacity-100 data-open:*:pointer-events-auto"
           contentEditable={false}
           data-active={active ? "" : undefined}
           data-open={menu ? "" : undefined}
@@ -580,7 +580,7 @@ export const CodeBlockView = ({
               {getLanguageLabel(language)}
             </span>
           )}
-          <div className="ext-code-block-toolbar flex gap-0.5 text-muted-foreground">
+          <div className="ext-code-block-toolbar flex gap-0.5">
             <Button
               size="icon-sm"
               className={TOOLBAR_BUTTON_CLASS}

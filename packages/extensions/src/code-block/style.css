@@ -10,7 +10,7 @@
 
 .ProseMirror .ext-code-block pre {
   margin: 0;
-  padding: 1.875rem 1rem 1rem;
+  padding: 1rem;
   overflow-x: auto;
   background: transparent;
   border: none;
