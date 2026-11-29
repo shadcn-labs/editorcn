@@ -1,0 +1,7 @@
+{
+  "name": "rich-text-field",
+  "type": "registry:block",
+  "title": "Rich Text Field",
+  "description": "A rich text form field: a label, description and error message, a small bold, italic, link and list toolbar, and an optional character limit with a counter. Controlled value and onChange with Tiptap JSON.",
+  "dependencies": ["@tiptap/pm"]
+}

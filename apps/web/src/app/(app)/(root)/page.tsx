@@ -16,6 +16,7 @@ import commentBoxItem from "../../../../public/r/comment-box.json";
 import emailComposerItem from "../../../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../../../public/r/full-block-editor.json";
 import fullEditorItem from "../../../../public/r/full-editor.json";
+import richTextFieldItem from "../../../../public/r/rich-text-field.json";
 import simpleDocumentEditorItem from "../../../../public/r/simple-document-editor.json";
 
 const SHOWCASE: BlockViewerItem[] = [
@@ -54,6 +55,13 @@ const SHOWCASE: BlockViewerItem[] = [
     docs: `${ROUTES.DOCS_TEMPLATES}/email-composer`,
     name: "email-composer",
     title: "Email Composer",
+  },
+  {
+    category: "Templates",
+    code: <RegistryCode files={richTextFieldItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/rich-text-field`,
+    name: "rich-text-field",
+    title: "Rich Text Field",
   },
 ];
 

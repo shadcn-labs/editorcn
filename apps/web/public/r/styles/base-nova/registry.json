@@ -1170,6 +1170,39 @@
     {
       "dependencies": [
         "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-character-count@>=3.0.0 <4",
+        "@tiptap/extension-link@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4"
+      ],
+      "description": "A rich text form field: a label, description and error message, a small bold, italic, link and list toolbar, and an optional character limit with a counter. Controlled value and onChange with Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/rich-text-field/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/toolbar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "rich-text-field",
+      "title": "Rich Text Field",
+      "type": "registry:block"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
         "@tiptap/extension-color@>=3.0.0 <4",
         "@tiptap/extension-font-family@>=3.0.0 <4",
         "@tiptap/extension-highlight@>=3.0.0 <4",
