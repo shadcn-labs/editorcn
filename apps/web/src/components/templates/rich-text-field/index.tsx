@@ -105,23 +105,27 @@ const RichTextFieldInner = ({
       >
         {label}
       </label>
-      <RichTextEditor
+      <div
         className={cn(
-          "border-input dark:bg-input/30 flex flex-col overflow-hidden rounded-md! border! bg-transparent! shadow-xs transition-[color,box-shadow]",
-          "focus-within:border-ring! focus-within:ring-ring/50 focus-within:ring-[3px]",
+          "border-input dark:bg-input/30 overflow-hidden rounded-md border bg-transparent shadow-xs transition-[color,box-shadow]",
+          "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
           isInvalid &&
-            "border-destructive! ring-destructive/20 dark:ring-destructive/40",
+            "border-destructive ring-destructive/20 dark:ring-destructive/40",
           disabled && "cursor-not-allowed opacity-50"
         )}
-        editable={!disabled}
-        editor={editor}
-        variant="compact"
       >
-        <Toolbar disabled={disabled} />
-        <div className="max-h-60 min-h-0 overflow-y-auto">
-          <RichTextEditor.Content className="[&_.ProseMirror]:min-h-24! [&_.ProseMirror]:px-3! [&_.ProseMirror]:py-2! [&_.ProseMirror]:text-base md:[&_.ProseMirror]:text-sm" />
-        </div>
-      </RichTextEditor>
+        <RichTextEditor
+          className="flex flex-col rounded-none! border-0! bg-transparent!"
+          editable={!disabled}
+          editor={editor}
+          variant="compact"
+        >
+          <Toolbar disabled={disabled} />
+          <div className="max-h-60 min-h-0 overflow-y-auto">
+            <RichTextEditor.Content className="[&_.ProseMirror]:min-h-24! [&_.ProseMirror]:px-3! [&_.ProseMirror]:py-2! [&_.ProseMirror]:text-base md:[&_.ProseMirror]:text-sm" />
+          </div>
+        </RichTextEditor>
+      </div>
       {(description || error || maxLength) && (
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
