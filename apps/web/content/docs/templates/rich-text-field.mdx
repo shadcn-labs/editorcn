@@ -43,7 +43,7 @@ export const DescriptionField = () => {
 };
 ```
 
-With `maxLength`, the counter shows `120 / 500` under the field, and the editor stops accepting text at the limit, including pasted text. Check the length on the server as well, since anyone can send a request without the form.
+With `maxLength`, the counter shows `120 / 500` under the field, and the editor stops accepting text at the limit, including pasted text. A `value` that's already over the limit, such as older content from your database, is shown in full: the counter turns red and the person can only delete until it's back under. Check the length on the server as well, since anyone can send a request without the form.
 
 ## With React Hook Form
 

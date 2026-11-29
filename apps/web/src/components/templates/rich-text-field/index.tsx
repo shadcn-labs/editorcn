@@ -1,10 +1,13 @@
 "use client";
 
 import { RichTextEditor } from "@editorcn/editor";
+import type { JSONContent } from "@tiptap/core";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Placeholder } from "@tiptap/extension-placeholder";
+import { EditorState } from "@tiptap/pm/state";
 import { useEditor } from "@tiptap/react";
-import { Suspense, useEffect, useId, useState } from "react";
+import type { Editor } from "@tiptap/react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,6 +16,37 @@ import type { RichTextFieldProps } from "./types";
 import { FIELD_EXTENSIONS, isSameContent } from "./utils";
 
 import "@editorcn/editor/style.css";
+
+// CharacterCount would reject outside content over the limit, so swap the state.
+const replaceContent = (editor: Editor, content: JSONContent) => {
+  editor.view.updateState(
+    EditorState.create({
+      doc: editor.schema.nodeFromJSON(content),
+      plugins: editor.state.plugins,
+    })
+  );
+};
+
+const Counter = ({
+  count,
+  id,
+  max,
+}: {
+  count: number;
+  id: string;
+  max: number;
+}) => (
+  <p
+    className={cn(
+      "text-muted-foreground ml-auto shrink-0 text-xs tabular-nums",
+      count === max && "text-foreground font-medium",
+      count > max && "text-destructive font-medium"
+    )}
+    id={id}
+  >
+    {count} / {max}
+  </p>
+);
 
 const RichTextFieldInner = ({
   className,
@@ -31,8 +65,9 @@ const RichTextFieldInner = ({
 }: RichTextFieldProps) => {
   const fallbackId = useId();
   const fieldId = id ?? fallbackId;
-  const isInvalid = invalid ?? Boolean(error);
+  const isInvalid = Boolean(invalid || error);
   const [count, setCount] = useState(0);
+  const latest = useRef<JSONContent | undefined>(value ?? defaultValue);
 
   const describedBy = [
     description && `${fieldId}-description`,
@@ -42,23 +77,32 @@ const RichTextFieldInner = ({
     .filter(Boolean)
     .join(" ");
 
-  const editor = useEditor({
-    content: value ?? defaultValue ?? "",
-    extensions: [
-      ...FIELD_EXTENSIONS,
-      CharacterCount.configure({ limit: maxLength }),
-      Placeholder.configure({ placeholder }),
-    ],
-    immediatelyRender: false,
-    onBlur: () => onBlur?.(),
-    onCreate: ({ editor: e }) =>
-      setCount(e.storage.characterCount.characters()),
-    onUpdate: ({ editor: e }) => {
-      setCount(e.storage.characterCount.characters());
-      onChange?.(structuredClone(e.getJSON()));
+  const editor = useEditor(
+    {
+      content: value ?? defaultValue ?? "",
+      extensions: [
+        ...FIELD_EXTENSIONS,
+        CharacterCount.configure({ autoTrim: false, limit: maxLength }),
+        Placeholder.configure({ placeholder }),
+      ],
+      immediatelyRender: false,
+      onBlur: () => onBlur?.(),
+      onCreate: ({ editor: e }) => {
+        if (latest.current && !isSameContent(latest.current, e.getJSON())) {
+          replaceContent(e, latest.current);
+        }
+        setCount(e.storage.characterCount.characters());
+      },
+      onUpdate: ({ editor: e }) => {
+        const json = structuredClone(e.getJSON());
+        latest.current = json;
+        setCount(e.storage.characterCount.characters());
+        onChange?.(json);
+      },
+      shouldRerenderOnTransaction: false,
     },
-    shouldRerenderOnTransaction: false,
-  });
+    [maxLength, placeholder]
+  );
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) {
@@ -82,8 +126,9 @@ const RichTextFieldInner = ({
     if (!editor || editor.isDestroyed || value === undefined) {
       return;
     }
+    latest.current = value;
     if (!isSameContent(value, editor.getJSON())) {
-      editor.commands.setContent(value, { emitUpdate: false });
+      replaceContent(editor, value);
       setCount(editor.storage.characterCount.characters());
     }
   }, [editor, value]);
@@ -148,15 +193,7 @@ const RichTextFieldInner = ({
             )}
           </div>
           {maxLength && (
-            <p
-              className={cn(
-                "text-muted-foreground ml-auto shrink-0 text-xs tabular-nums",
-                count >= maxLength && "text-foreground font-medium"
-              )}
-              id={`${fieldId}-count`}
-            >
-              {count} / {maxLength}
-            </p>
+            <Counter count={count} id={`${fieldId}-count`} max={maxLength} />
           )}
         </div>
       )}
