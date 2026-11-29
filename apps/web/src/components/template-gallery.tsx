@@ -20,6 +20,13 @@ const TEMPLATES = [
   },
   {
     description:
+      "A Notion-style page with a large title, a slash menu, drag handles to reorder blocks, task lists and toggles.",
+    name: "note-page",
+    tags: ["Block editor", "Slash menu", "Drag and drop"],
+    title: "Note Page",
+  },
+  {
+    description:
       "A Google Docs-style page with a floating toolbar, tables, images, Markdown import and export, and word count.",
     name: "simple-document-editor",
     tags: ["Toolbar", "Tables", "Markdown"],

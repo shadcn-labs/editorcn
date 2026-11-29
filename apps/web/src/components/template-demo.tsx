@@ -9,6 +9,7 @@ import { BlockEditorPreview } from "@/components/block-editor-preview";
 import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
+import { NotePage } from "@/components/templates/note-page";
 import { SimpleDocumentEditor } from "@/components/templates/simple-document-editor";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -138,6 +139,48 @@ const DEMO_EMAIL = {
   type: "doc",
 };
 
+const DEMO_NOTE = {
+  content: [
+    {
+      content: [
+        text("Notes from Monday's planning call. Type "),
+        text("/", "code"),
+        text(" on a new line to add a block, or drag the handle to move one."),
+      ],
+      type: "paragraph",
+    },
+    { attrs: { level: 2 }, content: [text("Decisions")], type: "heading" },
+    {
+      content: [
+        "Ship the note page template this week",
+        "Keep the free version to one page, no sidebar",
+      ].map((item) => ({
+        content: [{ content: [text(item)], type: "paragraph" }],
+        type: "listItem",
+      })),
+      type: "bulletList",
+    },
+    { attrs: { level: 2 }, content: [text("Next steps")], type: "heading" },
+    {
+      content: [
+        ["Write the docs page", true],
+        ["Record a short demo", false],
+        ["Share it in the changelog", false],
+      ].map(([item, checked]) => ({
+        attrs: { checked },
+        content: [{ content: [text(item as string)], type: "paragraph" }],
+        type: "taskItem",
+      })),
+      type: "taskList",
+    },
+    {
+      content: [text("Ship small, then listen.", "italic")],
+      type: "blockquote",
+    },
+  ],
+  type: "doc",
+};
+
 const DEMOS = {
   "comment-box": (className?: string) => (
     <CommentBox
@@ -163,6 +206,13 @@ const DEMOS = {
   ),
   "full-block-editor": () => <BlockEditorPreview />,
   "full-editor": () => <EditorPreview />,
+  "note-page": (className?: string) => (
+    <NotePage
+      className={className ?? "mx-auto max-w-3xl"}
+      initialContent={DEMO_NOTE}
+      initialTitle="Q4 planning"
+    />
+  ),
   "simple-document-editor": (className?: string) => (
     <SimpleDocumentEditor
       className={className}

@@ -8,6 +8,7 @@ import commentBoxItem from "../../public/r/comment-box.json";
 import emailComposerItem from "../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../public/r/full-block-editor.json";
 import fullEditorItem from "../../public/r/full-editor.json";
+import notePageItem from "../../public/r/note-page.json";
 import simpleDocumentEditorItem from "../../public/r/simple-document-editor.json";
 
 const ITEMS = {
@@ -15,6 +16,7 @@ const ITEMS = {
   "email-composer": emailComposerItem,
   "full-block-editor": fullBlockEditorItem,
   "full-editor": fullEditorItem,
+  "note-page": notePageItem,
   "simple-document-editor": simpleDocumentEditorItem,
 } satisfies Record<TemplateName, unknown>;
 

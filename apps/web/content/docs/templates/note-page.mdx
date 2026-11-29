@@ -1,0 +1,95 @@
+---
+title: Note Page
+seoTitle: "Tiptap Notion Clone Template for React and shadcn/ui"
+description: "A free Notion-style note page for React, built on Tiptap and shadcn/ui: a large title, a slash menu, drag handles, task lists and toggles. Install it with one command."
+---
+
+A Notion-style page for notes, wikis and docs apps, built on the [block editor](/docs/block-editor). It has a large title and a block editor body. Type `/` for the slash menu, drag the handle on the left of a block to move it, and select text for the formatting menu.
+
+<TemplateShowcase name="note-page" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/note-page.json"
+```
+
+The CLI installs the template, the [block editor](/docs/block-editor), the [Toggle](/docs/extensions/toggle) extension and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+`onChange` receives `{ title, content }` on every edit to the title or the body, with the body as Tiptap JSON.
+
+```tsx
+import { NotePage } from "@/components/templates/note-page";
+
+export const Note = () => (
+  <NotePage
+    initialTitle="Q4 planning"
+    onChange={({ title, content }) => saveNote({ content, title })}
+  />
+);
+```
+
+`onChange` fires on every keystroke, so debounce it before you save to a server. Pass `initialTitle` and `initialContent` to open a saved note.
+
+## Blocks and shortcuts
+
+The slash menu has text, headings 1 to 3, bullet, numbered and task lists, quote, divider, code block and toggle. Type after the `/` to filter it, for example `/todo` or `/toggle`. Markdown shortcuts work too: `# ` for a heading, `- ` for a list, `[] ` for a task, `> ` for a quote and `+++` for a toggle.
+
+| Key         | Where             | What it does                                              |
+| ----------- | ----------------- | --------------------------------------------------------- |
+| `Enter`     | Title             | Starts a new first block, taking any text after the caret |
+| `ArrowDown` | End of the title  | Moves into the body                                       |
+| `ArrowUp`   | Start of the body | Moves back to the title                                   |
+| `/`         | Body              | Opens the slash menu                                      |
+
+## Show a saved note
+
+Render the saved body with the [Static Renderer](/docs/static-renderer) (`npx shadcn@latest add @editorcn/static-renderer`). Pass the template's `NOTE_EXTENSIONS` so the schema matches the page. They live in `utils.ts`, which has no React code, so the note renders on the server.
+
+```tsx
+import { StaticRenderer } from "@/components/static-renderer";
+import type { Note } from "@/components/templates/note-page";
+import { NOTE_EXTENSIONS } from "@/components/templates/note-page/utils";
+
+export const NoteView = ({ content, title }: Note) => (
+  <article>
+    <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+    <StaticRenderer content={content} extensions={NOTE_EXTENSIONS} />
+  </article>
+);
+```
+
+## Props
+
+| Prop               | Type          | Description                                       |
+| ------------------ | ------------- | ------------------------------------------------- |
+| `onChange`         | `function`    | Gets `{ title, content }` on every change         |
+| `initialTitle`     | `string`      | Title to start with                               |
+| `initialContent`   | `JSONContent` | Body to start with                                |
+| `titlePlaceholder` | `string`      | Shown when the title is empty, default `Untitled` |
+| `placeholder`      | `string`      | Body placeholder, default `Type / for commands…`  |
+| `className`        | `string`      | Outer container classes                           |
+
+## FAQ
+
+### Is this a full Notion clone?
+
+It's one page: a title and a block editor body. There's no sidebar, nested pages, cover images or sharing. The code lands in your project, so you can put the page inside your own layout and routing.
+
+### How do I add more blocks, like tables or images?
+
+Install the extension (for example `npx shadcn@latest add @editorcn/table`), add it to `NOTE_EXTENSIONS` in `utils.ts`, and add its slash item to `SLASH_ITEMS`. The [Full Block Editor](/docs/block-editor#full-setup) shows every extension wired up.
+
+### How do I save notes to a database?
+
+Store `title` as text and `content` as JSON (a `jsonb` column in Postgres works well). Debounce `onChange` so you don't write on every keystroke, and pass the saved values back as `initialTitle` and `initialContent`.
+
+### Does it work on mobile?
+
+Yes. The slash menu and Markdown shortcuts work on touch screens. The drag handle and the formatting menu are hidden on touch devices, so blocks are reordered with a mouse.
+
+## More templates
+
+<TemplateGallery exclude="note-page" />

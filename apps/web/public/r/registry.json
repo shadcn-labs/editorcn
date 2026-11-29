@@ -1123,6 +1123,40 @@
     },
     {
       "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-task-item@>=3.0.0 <4",
+        "@tiptap/extension-task-list@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A Notion-style note page built on the block editor: a large title, a slash menu with text, headings, lists, task lists, quotes, dividers, code blocks and toggles, and drag handles to reorder blocks. onChange receives the title and the body as Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/note-page/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/title.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "note-page",
+      "title": "Note Page",
+      "type": "registry:block"
+    },
+    {
+      "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
