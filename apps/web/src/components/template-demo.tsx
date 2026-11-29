@@ -1,8 +1,10 @@
 "use client";
 
+import type { JSONContent } from "@tiptap/core";
 import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { BlockEditorPreview } from "@/components/block-editor-preview";
@@ -10,9 +12,11 @@ import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
 import { NotePage } from "@/components/templates/note-page";
+import { RichTextField } from "@/components/templates/rich-text-field";
 import { SimpleDocumentEditor } from "@/components/templates/simple-document-editor";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=96&h=96&fit=crop&crop=faces&auto=format&q=80`;
@@ -181,6 +185,59 @@ const DEMO_NOTE = {
   type: "doc",
 };
 
+const DEMO_DESCRIPTION = {
+  content: [
+    {
+      content: [
+        text("A "),
+        text("rich text editor", "bold"),
+        text(
+          " for React that installs with the shadcn CLI and lands in your project as code you own."
+        ),
+      ],
+      type: "paragraph",
+    },
+  ],
+  type: "doc",
+};
+
+const RichTextFieldDemo = ({ className }: { className?: string }) => {
+  const [value, setValue] = useState<JSONContent>(DEMO_DESCRIPTION);
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      className={cn(
+        "mx-auto flex w-full max-w-md flex-col justify-center gap-4 px-4 sm:px-0",
+        className
+      )}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!JSON.stringify(value).includes('"text"')) {
+          setError("Add a short description.");
+          return;
+        }
+        toast.success("Description saved");
+      }}
+    >
+      <RichTextField
+        description="Shown on the product page."
+        error={error}
+        label="Description"
+        maxLength={280}
+        onChange={(next) => {
+          setValue(next);
+          setError(undefined);
+        }}
+        value={value}
+      />
+      <Button className="self-end" size="sm" type="submit">
+        Save
+      </Button>
+    </form>
+  );
+};
+
 const DEMOS = {
   "comment-box": (className?: string) => (
     <CommentBox
@@ -212,6 +269,9 @@ const DEMOS = {
       initialContent={DEMO_NOTE}
       initialTitle="Q4 planning"
     />
+  ),
+  "rich-text-field": (className?: string) => (
+    <RichTextFieldDemo className={className} />
   ),
   "simple-document-editor": (className?: string) => (
     <SimpleDocumentEditor

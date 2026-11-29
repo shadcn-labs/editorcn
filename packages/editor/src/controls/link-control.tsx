@@ -40,7 +40,8 @@ export const LinkControl = () => {
   );
 
   const handleSave = () => {
-    if (!editor || editor.isDestroyed) {
+    if (!editor || editor.isDestroyed || !editor.isEditable) {
+      setOpen(false);
       return;
     }
     if (url === "") {

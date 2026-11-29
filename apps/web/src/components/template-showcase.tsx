@@ -9,6 +9,7 @@ import emailComposerItem from "../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../public/r/full-block-editor.json";
 import fullEditorItem from "../../public/r/full-editor.json";
 import notePageItem from "../../public/r/note-page.json";
+import richTextFieldItem from "../../public/r/rich-text-field.json";
 import simpleDocumentEditorItem from "../../public/r/simple-document-editor.json";
 
 const ITEMS = {
@@ -17,6 +18,7 @@ const ITEMS = {
   "full-block-editor": fullBlockEditorItem,
   "full-editor": fullEditorItem,
   "note-page": notePageItem,
+  "rich-text-field": richTextFieldItem,
   "simple-document-editor": simpleDocumentEditorItem,
 } satisfies Record<TemplateName, unknown>;
 
