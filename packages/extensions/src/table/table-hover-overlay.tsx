@@ -30,9 +30,10 @@ interface Span {
 }
 
 interface OverlayLayout {
+  cellAtEnd: boolean;
   clippedBottom: boolean;
   clippedRight: boolean;
-  columns: Span[];
+  column: Span | null;
   offset: { left: number; top: number };
   rows: Span[];
   table: Box;
@@ -121,15 +122,11 @@ const visibleBounds = (dom: HTMLElement): Box | null => {
   return toBox(r.left, r.top, r.right, r.bottom);
 };
 
-const cellChildren = (row: Element): HTMLElement[] =>
-  [...row.children].filter(
-    (cell) => cell.tagName === "TD" || cell.tagName === "TH"
-  ) as HTMLElement[];
-
 const measureLayout = (
   anchor: HTMLElement,
   dom: HTMLElement,
-  table: HTMLElement
+  table: HTMLElement,
+  cell: HTMLElement | null
 ): OverlayLayout | null => {
   const visible = visibleBounds(dom);
   if (!visible || !table.isConnected) {
@@ -155,24 +152,21 @@ const measureLayout = (
 
   const anchorRect = anchor.getBoundingClientRect();
   const rowElements = [...table.querySelectorAll("tr")];
-  let widestCells: HTMLElement[] = [];
-  for (const rowEl of rowElements) {
-    const cells = cellChildren(rowEl);
-    if (cells.length > widestCells.length) {
-      widestCells = cells;
-    }
-  }
+  const cellRect =
+    cell?.isConnected && table.contains(cell)
+      ? cell.getBoundingClientRect()
+      : null;
 
   const originX = visible.left;
   const originY = visible.top;
 
   return {
+    cellAtEnd: cellRect !== null && cellRect.right >= tableBox.right - 1,
     clippedBottom: tableBox.bottom > tableBounds.bottom + 1,
     clippedRight: tableBox.right > tableBounds.right + 1,
-    columns: widestCells.map((cell) => {
-      const r = cell.getBoundingClientRect();
-      return { size: r.width, start: r.left - originX };
-    }),
+    column: cellRect
+      ? { size: cellRect.width, start: cellRect.left - originX }
+      : null,
     offset: {
       left: visible.left - anchorRect.left,
       top: visible.top - anchorRect.top,
@@ -204,10 +198,9 @@ const borderWithin = (span: Span, from: number, to: number): number | null => {
 
 const columnGeometry = (
   layout: OverlayLayout,
-  index: number | null,
   withAdd: boolean
 ): GripGeometry | null => {
-  const column = index === null ? undefined : layout.columns[index];
+  const { column } = layout;
   if (!column) {
     return null;
   }
@@ -400,17 +393,17 @@ const edgeVisibility = (
   withAdd: boolean,
   column: GripGeometry | null,
   row: GripGeometry | null,
-  hoveredCol: number | null,
   hoveredRow: number | null
 ): { column: boolean; row: boolean } => {
   if (!layout || withAdd) {
     return { column: false, row: false };
   }
-  const { clippedBottom, clippedRight, columns, rows, table, visible } = layout;
+  const { cellAtEnd, clippedBottom, clippedRight, rows, table, visible } =
+    layout;
   return {
     column:
       column !== null &&
-      hoveredCol === columns.length - 1 &&
+      cellAtEnd &&
       !clippedRight &&
       table.right + ADD_GAP + ADD_SIZE <= visible.width,
     row:
@@ -440,6 +433,7 @@ export const TableHoverOverlay = ({
 
   const anchorRef = useRef<HTMLDivElement>(null);
   const activeTableRef = useRef<HTMLElement | null>(null);
+  const activeCellRef = useRef<HTMLElement | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerRef = useRef("mouse");
   const modeRef = useRef<OverlayMode>("pointer");
@@ -464,6 +458,8 @@ export const TableHoverOverlay = ({
 
   const resetHover = useCallback(() => {
     activeTableRef.current = null;
+    activeCellRef.current = null;
+    setLayout(null);
     setHoveredCol(null);
     setHoveredRow(null);
     setColMenuOpen(false);
@@ -485,7 +481,9 @@ export const TableHoverOverlay = ({
     const anchor = anchorRef.current;
     const dom = editor?.view.dom as HTMLElement | undefined;
     setLayout(
-      table && anchor && dom ? measureLayout(anchor, dom, table) : null
+      table && anchor && dom
+        ? measureLayout(anchor, dom, table, activeCellRef.current)
+        : null
     );
   }, [editor]);
 
@@ -501,6 +499,7 @@ export const TableHoverOverlay = ({
         setRowMenuOpen(false);
       }
       activeTableRef.current = table;
+      activeCellRef.current = cell;
       const colIdx = [...rowEl.children].indexOf(cell);
       const rowIdx = [...table.querySelectorAll("tr")].indexOf(
         rowEl as HTMLTableRowElement
@@ -601,14 +600,39 @@ export const TableHoverOverlay = ({
       cancelHide();
     };
 
+    const handleDocumentOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || modeRef.current !== "pointer") {
+        return;
+      }
+      const target = e.target as Element;
+      if (
+        dom.contains(target) ||
+        anchorRef.current?.contains(target) ||
+        target.closest?.("[data-ext-floating]")
+      ) {
+        return;
+      }
+      scheduleHide();
+    };
+
+    const handleTap = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") {
+        requestAnimationFrame(handleSelection);
+      }
+    };
+
     dom.addEventListener("pointerover", handleOver);
     dom.addEventListener("pointerleave", handleLeave);
+    dom.addEventListener("pointerup", handleTap);
     editor.on("selectionUpdate", handleSelection);
     const anchor = anchorRef.current;
     anchor?.addEventListener("pointerover", handleOverlayOver);
+    document.addEventListener("pointerover", handleDocumentOver, true);
     return () => {
       dom.removeEventListener("pointerover", handleOver);
       dom.removeEventListener("pointerleave", handleLeave);
+      dom.removeEventListener("pointerup", handleTap);
+      document.removeEventListener("pointerover", handleDocumentOver, true);
       editor.off("selectionUpdate", handleSelection);
       anchor?.removeEventListener("pointerover", handleOverlayOver);
       cancelHide();
@@ -632,7 +656,8 @@ export const TableHoverOverlay = ({
   }, [isActive, recompute]);
 
   const withAdd = mode === "selection";
-  const column = layout ? columnGeometry(layout, hoveredCol, withAdd) : null;
+  const column =
+    layout && hoveredCol !== null ? columnGeometry(layout, withAdd) : null;
   const row = layout ? rowGeometry(layout, hoveredRow, withAdd) : null;
   if (column === null && colMenuOpen) {
     setColMenuOpen(false);
@@ -663,7 +688,8 @@ export const TableHoverOverlay = ({
   };
 
   const runColumnOp = (op: TableCommand) => {
-    runCellOp(cellAt(0, hoveredCol ?? 0), op);
+    const cell = activeCellRef.current;
+    runCellOp(cell?.isConnected ? cell : undefined, op);
   };
 
   const runRowOp = (op: TableCommand) => {
@@ -674,14 +700,7 @@ export const TableHoverOverlay = ({
     return null;
   }
 
-  const edge = edgeVisibility(
-    layout,
-    withAdd,
-    column,
-    row,
-    hoveredCol,
-    hoveredRow
-  );
+  const edge = edgeVisibility(layout, withAdd, column, row, hoveredRow);
 
   return (
     <div

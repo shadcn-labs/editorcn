@@ -24,37 +24,25 @@ const CLOSE_DELAY = 80;
 const EXIT_DURATION = 150;
 
 const ROOT_CLASS =
-  "ext-tooltip pointer-events-none fixed top-0 left-0 z-70 inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-2 py-1 text-xs text-background [transition:left_150ms_ease-out,top_150ms_ease-out] data-[instant]:transition-none data-[state=closed]:animate-ext-tooltip-out data-[state=open]:animate-ext-tooltip-in";
+  "ext-tooltip fixed top-0 left-0 z-70 inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-2 py-1 text-xs text-background [transition:left_150ms_ease-out,top_150ms_ease-out] data-[instant]:transition-none data-[state=closed]:animate-ext-tooltip-out data-[state=open]:animate-ext-tooltip-in";
 
 const ARROW_CLASS =
-  "ext-tooltip-arrow absolute size-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-foreground";
+  "ext-tooltip-arrow pointer-events-none absolute size-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-foreground";
 
 let state: TooltipState | null = null;
 
-const ensureState = (): TooltipState => {
-  if (state?.root.isConnected) {
-    return state;
+const describedBy = (trigger: HTMLElement, add: boolean) => {
+  const ids = (trigger.getAttribute("aria-describedby") ?? "")
+    .split(/\s+/)
+    .filter((id) => id && id !== TOOLTIP_ID);
+  if (add) {
+    ids.push(TOOLTIP_ID);
   }
-  const root = document.createElement("div");
-  root.id = TOOLTIP_ID;
-  root.setAttribute("role", "tooltip");
-  root.className = ROOT_CLASS;
-  const label = document.createElement("span");
-  const arrow = document.createElement("span");
-  arrow.className = ARROW_CLASS;
-  arrow.setAttribute("aria-hidden", "true");
-  root.append(label, arrow);
-  state = {
-    arrow,
-    frame: 0,
-    hideTimer: null,
-    label,
-    removeTimer: null,
-    root,
-    side: "bottom",
-    trigger: null,
-  };
-  return state;
+  if (ids.length > 0) {
+    trigger.setAttribute("aria-describedby", ids.join(" "));
+  } else {
+    trigger.removeAttribute("aria-describedby");
+  }
 };
 
 const clearTimers = (current: TooltipState) => {
@@ -110,13 +98,69 @@ const hideTooltip = () => {
   }
   clearTimers(current);
   cancelAnimationFrame(current.frame);
-  current.trigger.removeAttribute("aria-describedby");
+  describedBy(current.trigger, false);
   current.trigger = null;
   current.root.dataset.state = "closed";
   current.removeTimer = setTimeout(() => {
     current.removeTimer = null;
     current.root.remove();
   }, EXIT_DURATION);
+};
+
+const scheduleHide = () => {
+  const current = state;
+  if (!current?.trigger) {
+    return;
+  }
+  if (current.hideTimer) {
+    clearTimeout(current.hideTimer);
+  }
+  current.hideTimer = setTimeout(hideTooltip, CLOSE_DELAY);
+};
+
+const handleEscape = (event: KeyboardEvent) => {
+  if (event.key === "Escape" && state?.trigger) {
+    hideTooltip();
+  }
+};
+
+const ensureState = (): TooltipState => {
+  if (state?.root.isConnected) {
+    return state;
+  }
+  if (!state) {
+    document.addEventListener("keydown", handleEscape, true);
+  }
+  const root = document.createElement("div");
+  root.id = TOOLTIP_ID;
+  root.setAttribute("role", "tooltip");
+  root.dataset.extFloating = "";
+  root.className = ROOT_CLASS;
+  const label = document.createElement("span");
+  const arrow = document.createElement("span");
+  arrow.className = ARROW_CLASS;
+  arrow.setAttribute("aria-hidden", "true");
+  root.append(label, arrow);
+  root.addEventListener("pointerenter", () => {
+    if (state?.hideTimer) {
+      clearTimeout(state.hideTimer);
+      state.hideTimer = null;
+    }
+  });
+  root.addEventListener("pointerleave", () => {
+    scheduleHide();
+  });
+  state = {
+    arrow,
+    frame: 0,
+    hideTimer: null,
+    label,
+    removeTimer: null,
+    root,
+    side: "bottom",
+    trigger: null,
+  };
+  return state;
 };
 
 const follow = (current: TooltipState) => {
@@ -143,12 +187,12 @@ const showTooltip = (trigger: HTMLElement, text: string, side: TooltipSide) => {
     current.root.isConnected &&
     current.root.dataset.state === "open";
   if (current.trigger && current.trigger !== trigger) {
-    current.trigger.removeAttribute("aria-describedby");
+    describedBy(current.trigger, false);
   }
   current.trigger = trigger;
   current.side = side;
   current.label.textContent = text;
-  trigger.setAttribute("aria-describedby", TOOLTIP_ID);
+  describedBy(trigger, true);
   if (!current.root.isConnected) {
     document.body.append(current.root);
   }
@@ -163,17 +207,6 @@ const showTooltip = (trigger: HTMLElement, text: string, side: TooltipSide) => {
   }
   place(current);
   follow(current);
-};
-
-const scheduleHide = () => {
-  const current = state;
-  if (!current?.trigger) {
-    return;
-  }
-  if (current.hideTimer) {
-    clearTimeout(current.hideTimer);
-  }
-  current.hideTimer = setTimeout(hideTooltip, CLOSE_DELAY);
 };
 
 export interface TooltipTriggerHandlers {
@@ -192,8 +225,13 @@ export const useTooltip = (
 
   useEffect(() => {
     const trigger = triggerRef.current;
-    if (text && trigger && state?.trigger === trigger) {
+    if (!trigger || state?.trigger !== trigger) {
+      return;
+    }
+    if (text) {
       state.label.textContent = text;
+    } else {
+      hideTooltip();
     }
   }, [text]);
 
@@ -211,8 +249,10 @@ export const useTooltip = (
   }
 
   return {
-    onBlur: () => {
-      hideTooltip();
+    onBlur: (event) => {
+      if (state?.trigger === event.currentTarget) {
+        hideTooltip();
+      }
     },
     onFocus: (event) => {
       if (event.currentTarget.matches(":focus-visible")) {
