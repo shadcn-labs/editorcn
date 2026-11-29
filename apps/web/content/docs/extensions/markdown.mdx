@@ -1,7 +1,7 @@
 ---
 title: Markdown
-seoTitle: "shadcn Markdown Editor: Tiptap Markdown Extension"
-description: "Load, save, and paste markdown in a Tiptap editor. Tables, task lists, images, mentions, and embeds round-trip to markdown without losing data."
+seoTitle: "Tiptap Markdown Extension (@tiptap/markdown) for React"
+description: "Use the official @tiptap/markdown extension in a React Tiptap editor: load markdown, export with getMarkdown(), paste markdown, and keep tables and task lists intact."
 ---
 
 The Markdown extension wraps the official [`@tiptap/markdown`](https://tiptap.dev/docs/editor/markdown) extension. It lets you load markdown into the editor, get the content back as markdown, and, with `pasteMarkdown`, turn pasted markdown text into formatted content.
@@ -191,6 +191,24 @@ The check `pasteMarkdown` uses to decide whether pasted text is markdown. Use it
 looksLikeMarkdown("- item"); // true
 looksLikeMarkdown("a plain sentence"); // false
 ```
+
+## FAQ
+
+### Is this the same as `tiptap-markdown`?
+
+No. `tiptap-markdown` is a community package written for Tiptap v2. Tiptap v3 ships an official extension, `@tiptap/markdown`, and this extension builds on it with a toolbar, markdown paste and import/export helpers.
+
+### How do I get markdown out of a Tiptap editor?
+
+Call `editor.getMarkdown()` once `Markdown` is registered. It returns the whole document as a markdown string, ready to save or download.
+
+### How do I load markdown into Tiptap?
+
+Pass the markdown string as `content` with `contentType: "markdown"` in `useEditor`, or call `editor.commands.setContent(markdown, { contentType: "markdown" })` later.
+
+### Do I need this for a shadcn markdown editor?
+
+Yes, if your app stores markdown. The [shadcn markdown editor guide](/blog/shadcn-markdown-editor) walks through the whole setup, from the editor to rendering saved markdown.
 
 ## Try it online
 

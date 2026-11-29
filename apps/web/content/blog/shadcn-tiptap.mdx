@@ -1,0 +1,238 @@
+---
+title: "shadcn Tiptap: How to Use Tiptap with shadcn/ui"
+description: Tiptap is headless and shadcn/ui has no editor. See how the two fit together, build a small toolbar from shadcn Toggle buttons, then skip the wiring with editorcn.
+date: "2026-11-29"
+author: Abdullah Mukadam
+---
+
+shadcn/ui doesn't ship a rich text editor, and [Tiptap](https://tiptap.dev/) doesn't ship a UI. That's why so many shadcn/ui apps end up pairing them: Tiptap handles the document, selection and commands, and shadcn/ui gives you the buttons, popovers and theme.
+
+The pairing works well, but the glue is on you. Every toolbar button needs an active state, a command, a tooltip and keyboard focus that doesn't steal the selection.
+
+This guide shows how the glue works with plain shadcn/ui components, then how [editorcn](/docs) packages it as Tiptap editors you install with the shadcn CLI.
+
+In this guide you'll:
+
+1. Understand what Tiptap does and what shadcn/ui does
+2. Build a minimal Tiptap toolbar from shadcn `Toggle` buttons
+3. See where the hand-rolled version gets hard
+4. Install a ready-made shadcn Tiptap editor instead
+
+<EditorStickyToolbarDemo />
+
+## Prerequisites
+
+- React 18 or 19 with shadcn/ui and Tailwind CSS v4. Run `npx shadcn@latest init` if you haven't.
+- The shadcn `Toggle` component for the hand-rolled example: `npx shadcn@latest add toggle`
+
+## Step 1: Know which library does what
+
+Tiptap is a headless editor built on ProseMirror. It gives you:
+
+- The document model and its schema (paragraphs, headings, lists, marks)
+- Commands such as `toggleBold()` and `setLink()`
+- State queries such as `editor.isActive("bold")`
+- Serialization to JSON, HTML and, with an extension, markdown
+
+shadcn/ui gives you styled, accessible React components and theme tokens (`--primary`, `--border`, `--radius`). It has nothing editor-specific.
+
+So a "shadcn Tiptap editor" is Tiptap's `useEditor` hook plus shadcn components wired to its commands.
+
+## Step 2: Build a minimal toolbar by hand
+
+Install Tiptap:
+
+```bash
+npm install @tiptap/react @tiptap/pm @tiptap/starter-kit
+```
+
+Then wire a few shadcn `Toggle` buttons to Tiptap commands:
+
+```tsx title="components/simple-editor.tsx"
+"use client";
+
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Bold, Italic, List } from "lucide-react";
+
+import { Toggle } from "@/components/ui/toggle";
+
+export function SimpleEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit],
+    content: "<p>Write your release notes here.</p>",
+  });
+
+  const state = useEditorState({
+    editor,
+    selector: ({ editor }) => ({
+      bold: editor?.isActive("bold") ?? false,
+      italic: editor?.isActive("italic") ?? false,
+      bulletList: editor?.isActive("bulletList") ?? false,
+    }),
+  });
+
+  if (!editor) return null;
+
+  return (
+    <div className="rounded-lg border">
+      <div className="flex gap-1 border-b p-1">
+        <Toggle
+          size="sm"
+          aria-label="Bold"
+          pressed={state?.bold}
+          onPressedChange={() => editor.chain().focus().toggleBold().run()}
+        >
+          <Bold />
+        </Toggle>
+        <Toggle
+          size="sm"
+          aria-label="Italic"
+          pressed={state?.italic}
+          onPressedChange={() => editor.chain().focus().toggleItalic().run()}
+        >
+          <Italic />
+        </Toggle>
+        <Toggle
+          size="sm"
+          aria-label="Bullet list"
+          pressed={state?.bulletList}
+          onPressedChange={() => editor.chain().focus().toggleBulletList().run()}
+        >
+          <List />
+        </Toggle>
+      </div>
+      <EditorContent editor={editor} className="prose p-3" />
+    </div>
+  );
+}
+```
+
+`useEditorState` subscribes to the editor and re-renders only when the selected values change, so the toggles stay in sync with the cursor. `chain().focus()` puts the selection back in the editor before each command runs.
+
+`immediatelyRender: false` stops Tiptap from rendering on the server, which avoids hydration errors in the Next.js App Router.
+
+## Step 3: See where it gets hard
+
+Three buttons is easy. A real editor needs much more:
+
+- **Headings, alignment, links and undo/redo**, each with its own active and disabled state
+- **A link popover** that edits the link under the cursor and validates URLs
+- **A bubble menu** that follows the selection, with a color picker if you use text color or highlight
+- **Tooltips and keyboard focus** that don't move the selection out of the editor
+- **Typography styles** for the content area that follow your theme in light and dark mode
+- **Extensions** for tables, images, code blocks and mentions, each with its own menus
+
+Each one is a few hours of work, and none of it is specific to your product.
+
+## Step 4: Install a shadcn Tiptap editor instead
+
+editorcn is that glue, already written. It installs through the shadcn CLI like any other shadcn component, so the source lands in your project and uses your theme tokens.
+
+Add the registry to `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editorcn": "https://www.rtecn.space/r/styles/{style}/{name}.json"
+  }
+}
+```
+
+Install the [toolbar editor](/docs/editor):
+
+```bash
+npx shadcn@latest add @editorcn/editor
+```
+
+The same editor as above, with headings, links and a bubble menu:
+
+```tsx title="components/simple-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { Link, RichTextEditor } from "@/components/editor";
+
+export function SimpleEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    shouldRerenderOnTransaction: false,
+    extensions: [StarterKit.configure({ link: false }), Link],
+    content: "<p>Write your release notes here.</p>",
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <RichTextEditor.Italic />
+          <RichTextEditor.BulletList />
+        </RichTextEditor.ControlsGroup>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.H2 />
+          <RichTextEditor.H3 />
+          <RichTextEditor.Link />
+        </RichTextEditor.ControlsGroup>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Undo />
+          <RichTextEditor.Redo />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.BubbleMenu editor={editor} />
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+Import the editor styles after your shadcn globals:
+
+```tsx title="app/layout.tsx"
+import "@/app/globals.css";
+import "@/components/editor/style.css";
+```
+
+You still own the `useEditor` call, so every Tiptap option and extension works as usual. editorcn only adds the UI. The [Toolbar Controls](/docs/editor/toolbar) page lists every built-in control, and the [custom toolbar guide](/blog/tiptap-toolbar) shows how to add your own.
+
+## Prefer a Notion-style editor?
+
+The [block editor](/docs/block-editor) uses the same Tiptap setup with slash commands and drag handles instead of a toolbar:
+
+```bash
+npx shadcn@latest add @editorcn/block-editor
+```
+
+Or start from a complete feature: the [templates](/docs/templates) include a comment box, an email composer and a document editor.
+
+## FAQ
+
+### Does shadcn/ui have a Tiptap editor?
+
+No. shadcn/ui has no editor component. editorcn adds Tiptap editors to the shadcn registry ecosystem, so you install them with `npx shadcn@latest add` and they use your theme.
+
+### Is this the same as Tiptap's own UI components?
+
+No. Tiptap's UI components install from the Tiptap CLI and bring their own styles. editorcn is built from shadcn/ui primitives and your theme variables, so it matches the rest of a shadcn/ui app.
+
+### Does it work with Radix UI and Base UI?
+
+Yes. editorcn works with shadcn/ui on either Radix UI or Base UI.
+
+### Which Tiptap version does it use?
+
+Tiptap v3, with the open source packages only. No Tiptap Pro subscription is needed.
+
+### Is it free?
+
+Yes. editorcn is open source and MIT licensed, and the code is [on GitHub](https://github.com/shadcn-labs/editorcn).
+
+## Next steps
+
+- [How to add a rich text editor to a shadcn/ui app](/blog/shadcn-rich-text-editor): the full setup, including saving and rendering content
+- [Toolbar Editor docs](/docs/editor): every prop and the full setup
+- [Extensions](/docs/extensions): tables, code blocks, images, mentions and markdown
+- [HTML to Tiptap JSON converter](/tools/html-to-tiptap-json): see how Tiptap parses your HTML
