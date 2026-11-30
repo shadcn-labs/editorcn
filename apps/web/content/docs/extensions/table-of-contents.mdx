@@ -1,0 +1,38 @@
+---
+title: Table of contents
+description: Navigate long documents with a sidebar that highlights the current heading and keeps links stable as the text changes.
+---
+
+<ExtensionPreview slug="table-of-contents" />
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/table-of-contents.json"
+```
+
+Register `DocumentOutline` alongside your heading extension (included in `StarterKit`). Render the sidebar next to the editor:
+
+```tsx
+"use client";
+
+import { EditorContent, useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { DocumentOutline } from "@/components/extensions/table-of-contents";
+import { TableOfContents } from "@/components/extensions/table-of-contents/table-of-contents";
+
+export function DocumentEditor() {
+  const editor = useEditor({
+    extensions: [StarterKit, DocumentOutline],
+    immediatelyRender: false,
+  });
+  return (
+    <div className="grid gap-6 md:grid-cols-[14rem_1fr]">
+      <TableOfContents editor={editor} />
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+```
+
+For a custom sidebar, use `DocumentOutline.configure({ onUpdate(anchors) { /* update your outline */ } })`. Each anchor includes `id`, `textContent`, `level`, and `isActive`. By default the extension tracks window scrolling. If the editor scrolls inside a panel, set `scrollParent` to a function that returns that element.
+
+Heading IDs are saved with the document. Renaming a heading keeps its link; two headings with the same title have distinct links. When publishing JSON, pass `[StarterKit, DocumentOutline]` to the Static Renderer's `extensions` prop. When publishing `editor.getHTML()`, the default sanitizer preserves the generated heading IDs.

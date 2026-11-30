@@ -62,6 +62,14 @@ const filter = new FilterXSS({
     },
   },
   onTagAttr: (tag, name, value) => {
+    // Preserve generated outline targets without exposing arbitrary DOM ids.
+    if (
+      /^h[1-6]$/.test(tag) &&
+      name === "id" &&
+      /^toc-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value)
+    ) {
+      return `id="${value}"`;
+    }
     // Task lists from the toolbar editor carry `class="rte-task-list"`, which
     // the document preset styles. Keep that class and drop any other.
     if (tag === "ul" && name === "class") {
