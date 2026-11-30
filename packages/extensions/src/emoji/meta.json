@@ -1,0 +1,7 @@
+{
+  "name": "emoji",
+  "type": "registry:component",
+  "title": "Emoji",
+  "description": "Insert Unicode emoji by shortcode or choose one from a keyboard-accessible suggestion list.",
+  "dependencies": ["@tiptap/suggestion@>=3.27.0 <4"]
+}

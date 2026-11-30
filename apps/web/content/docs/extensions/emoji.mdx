@@ -1,0 +1,29 @@
+---
+title: Emoji
+description: Insert Unicode emoji in a Tiptap editor with colon shortcodes and keyboard suggestions.
+---
+
+Type `:smi` at the start of a paragraph or after a space to see matching shortcodes. Use the arrow keys to choose a suggestion and Enter or Tab to insert it. You can also type the closing colon yourself: `:smile:` becomes 😄. Unknown shortcodes remain text.
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/emoji.json"
+```
+
+## Usage
+
+Add `Emoji` to your editor's extensions alongside `StarterKit`:
+
+```tsx
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Emoji } from "@/components/extensions/emoji";
+
+const editor = useEditor({
+  extensions: [StarterKit, Emoji],
+  immediatelyRender: false,
+});
+```
+
+Both the picker and the shortcode rule insert ordinary text. HTML and JSON contain the Unicode character, so displaying the saved document does not require an emoji renderer or image sprites.
