@@ -1,0 +1,6 @@
+{
+  "name": "table-of-contents",
+  "type": "registry:component",
+  "title": "Table of contents",
+  "description": "Navigate document headings with persistent anchor links and a scroll-aware outline."
+}

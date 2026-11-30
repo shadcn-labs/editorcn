@@ -35,6 +35,8 @@ import type { ReactNode } from "react";
 
 import { searchPeople } from "@/lib/mention-people";
 
+import { OutlinePreview } from "./outline-preview";
+
 import "@editorcn/block-editor/style.css";
 import "@editorcn/editor/style.css";
 import "@editorcn/extensions/table/style.css";
@@ -180,6 +182,9 @@ export const ExtensionPreview = ({
   slug: string;
   editor?: "toolbar" | "block";
 }) => {
+  if (slug === "table-of-contents") {
+    return <OutlinePreview />;
+  }
   const config = PREVIEW_CONFIGS[slug];
 
   if (editor === "block") {
