@@ -57,6 +57,7 @@
     "fumadocs-core": "^16.10.2",
     "fumadocs-mdx": "^15.0.12",
     "fumadocs-ui": "^16.10.2",
+    "goeist": "^0.1.0",
     "jotai": "^2.19.1",
     "lowlight": "^3.3.0",
     "lru-cache": "^11.5.2",
