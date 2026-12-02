@@ -130,8 +130,10 @@ export const withTone = (entry: EmojiEntry, tone: number) => {
   if (!(modifier && entry.skin)) {
     return entry.emoji;
   }
-  const base = entry.skin === 1 ? bare(entry.emoji) : entry.emoji;
-  const [first = "", ...rest] = [...base];
+  const [first = "", ...rest] = [...entry.emoji];
+  if (rest[0] === "\uFE0F") {
+    rest.shift();
+  }
   return first + modifier + rest.join("");
 };
 

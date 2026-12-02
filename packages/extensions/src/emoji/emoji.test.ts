@@ -60,4 +60,16 @@ describe("emoji search", () => {
     expect(wave && withTone(wave, 1)).toBe("👋🏻");
     expect(rocket && withTone(rocket, 1)).toBe("🚀");
   });
+
+  it("tones gendered sequences without dropping the gender selector", () => {
+    const [detective] = searchEmoji("woman detective", 1);
+    const [golfer] = searchEmoji("man golfing", 1);
+    expect(detective && withTone(detective, 1)).toBe(
+      "\u{1F575}\u{1F3FB}\u200D\u2640\uFE0F"
+    );
+    expect(golfer && withTone(golfer, 5)).toBe(
+      "\u{1F3CC}\u{1F3FF}\u200D\u2642\uFE0F"
+    );
+    expect(detective && withTone(detective, 0)).toBe(detective?.emoji);
+  });
 });

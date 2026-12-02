@@ -217,7 +217,9 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
                 event.preventDefault();
                 emojiButtons()[0]?.focus();
               }
-              if (event.key === "Enter") {
+              const composing =
+                event.nativeEvent.isComposing || event.keyCode === 229;
+              if (event.key === "Enter" && !composing) {
                 event.preventDefault();
                 const first = sections[0]?.emojis[0];
                 if (first) {
@@ -320,6 +322,7 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
                     setTone(index);
                     saveTone(index);
                     setToning(false);
+                    requestAnimationFrame(() => search.current?.focus());
                   }}
                   style={{ background: option.swatch }}
                   title={option.label}

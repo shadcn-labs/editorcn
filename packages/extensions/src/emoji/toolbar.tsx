@@ -25,7 +25,9 @@ export const EmojiToolbar = ({
 
   const insert = (emoji: string) => {
     setOpen(false);
-    editor?.chain().focus().insertContent(emoji).run();
+    if (editor && !editor.isDestroyed && editor.isEditable) {
+      editor.chain().focus().insertContent(emoji).run();
+    }
   };
 
   return (

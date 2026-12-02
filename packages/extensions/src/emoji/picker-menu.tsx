@@ -101,6 +101,7 @@ export const openEmojiPicker = (editor: Editor) => {
     if (!renderer) {
       return;
     }
+    editor.off("destroy", close);
     renderer.element.remove();
     renderer.destroy();
     renderer = null;
@@ -114,4 +115,5 @@ export const openEmojiPicker = (editor: Editor) => {
     props: { editor, onClose: close, position },
   });
   document.body.append(renderer.element);
+  editor.on("destroy", close);
 };
