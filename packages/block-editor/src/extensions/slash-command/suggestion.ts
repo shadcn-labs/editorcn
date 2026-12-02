@@ -208,6 +208,7 @@ export const getSlashCommandSuggestion = (
 
           if (component.element instanceof HTMLElement) {
             component.element.style.position = "absolute";
+            component.element.style.zIndex = "100";
             document.body.append(component.element);
             updatePosition(props.editor, component.element);
           }

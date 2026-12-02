@@ -45,6 +45,7 @@ export interface ExtensionLabels {
   embedImage: string;
   embedImageHint: string;
   embedLink: string;
+  emoji: string;
   exportMarkdown: string;
   formatCode: string;
   fullWidth: string;
@@ -128,6 +129,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   embedImage: "Embed image",
   embedImageHint: "Works with any image from the web",
   embedLink: "Embed link",
+  emoji: "Emoji",
   emptyDiagram: "Empty diagram",
   exportMarkdown: "Export Markdown",
   formatCode: "Format code",

@@ -24,6 +24,20 @@ export { Table, tableSlashCommandItem } from "./table";
 export type { TableConfigOptions } from "./table";
 export { TableHoverOverlay } from "./table/table-hover-overlay";
 export { TableToolbar } from "./table/toolbar";
+export {
+  EMOJI_GROUPS,
+  Emoji,
+  emojiSlashCommandItem,
+  emojiSuggestionKey,
+  findEmoji,
+  findShortcode,
+  openEmojiPicker,
+  searchEmoji,
+} from "./emoji";
+export type { EmojiEntry, EmojiGroup, EmojiOptions } from "./emoji";
+export { EmojiPicker } from "./emoji/picker";
+export type { EmojiPickerProps } from "./emoji/picker";
+export { EmojiToolbar } from "./emoji/toolbar";
 export { Mention, isMentionActive, mentionPluginKey } from "./mention";
 export type { MentionItem, MentionOptions } from "./mention";
 export {
