@@ -8,9 +8,14 @@ import { DocsTableOfContents } from "@/components/docs-toc";
 import { PageTransition } from "@/components/page-transition";
 import { ROUTES } from "@/constants/routes";
 import { blogSource, formatPostDate, getBlogPosts } from "@/lib/blog";
+import { extractFaqs } from "@/lib/faq";
 import { absoluteUrl } from "@/lib/utils";
 import { mdxComponents } from "@/mdx-components";
-import { BlogPostingJsonLd, BreadcrumbJsonLd } from "@/seo/json-ld";
+import {
+  BlogPostingJsonLd,
+  BreadcrumbJsonLd,
+  FaqPageJsonLd,
+} from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
 export const revalidate = false;
@@ -46,6 +51,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
   const post = await getPost(props.params);
   const { author, date, description, title, toc } = post.data;
   const MdxContent = post.data.body;
+  const faqs = extractFaqs(await post.data.getText("raw"));
   const morePosts = getBlogPosts()
     .filter((other) => other.url !== post.url)
     .slice(0, 3);
@@ -66,6 +72,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
         path={post.url}
         title={title}
       />
+      <FaqPageJsonLd faqs={faqs} />
       <PageTransition>
         <div
           className="flex items-stretch text-[15px] xl:w-full"

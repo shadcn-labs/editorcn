@@ -14,10 +14,15 @@ import { PageTransition } from "@/components/page-transition";
 import { Badge } from "@/components/ui/badge";
 import { ROUTES } from "@/constants/routes";
 import { formatTitleFromSlug } from "@/lib/docs";
+import { extractFaqs } from "@/lib/faq";
 import { source } from "@/lib/source";
 import { absoluteUrl } from "@/lib/utils";
 import { mdxComponents } from "@/mdx-components";
-import { BreadcrumbJsonLd } from "@/seo/json-ld";
+import {
+  BreadcrumbJsonLd,
+  FaqPageJsonLd,
+  TechArticleJsonLd,
+} from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
 export const revalidate = false;
@@ -83,10 +88,17 @@ const Page = async (props: { params: Promise<{ slug?: string[] }> }) => {
   const neighbours = findNeighbour(source.pageTree, page.url);
   const { links } = doc as { links?: { doc?: string; api?: string } };
   const breadcrumbs = buildBreadcrumbs(params.slug ?? [], doc.title, page.url);
+  const faqs = extractFaqs(await doc.getText("raw"));
 
   return (
     <>
       <BreadcrumbJsonLd items={breadcrumbs} />
+      <TechArticleJsonLd
+        description={doc.description}
+        path={page.url}
+        title={doc.seoTitle ?? doc.title}
+      />
+      <FaqPageJsonLd faqs={faqs} />
 
       <DocsKeyboardShortcuts
         previous={neighbours.previous ? neighbours.previous.url : null}
