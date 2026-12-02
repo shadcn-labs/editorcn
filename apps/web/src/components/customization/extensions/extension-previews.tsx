@@ -12,6 +12,8 @@ import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
+import { Emoji, emojiSlashCommandItem } from "@editorcn/extensions/emoji";
+import { EmojiToolbar } from "@editorcn/extensions/emoji-toolbar";
 import {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
@@ -48,6 +50,7 @@ import "@editorcn/extensions/toggle/style.css";
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
 
 interface PreviewConfig {
+  blockContent?: string;
   content: string;
   extensions: AnyExtension[];
   toolbar: ReactNode;
@@ -66,6 +69,15 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
       '<p>Hover the code block to change its language, copy the code, add a caption, or open the actions menu. Set the language to Mermaid to see a live diagram.</p><pre><code class="language-typescript">type User = { id: string; name: string };\n\nexport const greet = (user: User) =&gt; {\n  return "Hello, " + user.name;\n};</code></pre><pre><code class="language-mermaid">graph LR\n  A[Write code] --&gt; B{Looks good?}\n  B --&gt;|Yes| C[Ship it]\n  B --&gt;|No| A</code></pre>',
     extensions: [StarterKit.configure({ codeBlock: false }), CodeBlock],
     toolbar: null,
+  },
+  emoji: {
+    blockContent:
+      "<p>Type <code>:</code> and two letters, like <code>:ro</code>, to search emoji by shortcode, name, or keyword. Use the arrow keys to move and Enter or Tab to insert. Typing a full shortcode such as <code>:tada:</code> converts it right away. Type <code>/emoji</code> to open the full picker.</p><p></p>",
+    content:
+      "<p>Type <code>:</code> and two letters, like <code>:ta</code>, to search emoji by shortcode, name, or keyword. Use the arrow keys to move and Enter or Tab to insert. Typing a full shortcode such as <code>:rocket:</code> converts it right away. The smile button in the toolbar opens the full picker 🎉</p>",
+    extensions: [StarterKit, Emoji],
+    slashItems: [emojiSlashCommandItem],
+    toolbar: <EmojiToolbar />,
   },
   "image-placeholder": {
     content:
@@ -150,7 +162,7 @@ const ToolbarEditorPreview = ({ config }: { config: PreviewConfig }) => {
 
 const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
   const editor = useEditor({
-    content: config.content,
+    content: config.blockContent ?? config.content,
     extensions: [
       ...config.extensions,
       Placeholder.configure({ placeholder: "Type / for commands..." }),

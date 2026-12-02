@@ -3,6 +3,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { describe, expect, it } from "vitest";
 
 import { Emoji } from ".";
+import { findShortcode, searchEmoji, withTone } from "./utils";
 
 describe("emoji shortcodes", () => {
   it.each([
@@ -28,5 +29,35 @@ describe("emoji shortcodes", () => {
       { text: output, type: "text" },
     ]);
     editor.destroy();
+  });
+});
+
+describe("emoji search", () => {
+  it("ranks exact and prefix shortcodes first", () => {
+    expect(searchEmoji("smile", 1)[0]?.name).toBe(
+      "grinning face with smiling eyes"
+    );
+    expect(searchEmoji("thumbs", 1)[0]?.name).toBe("thumbs up");
+  });
+
+  it("matches names and keywords across words", () => {
+    expect(searchEmoji("red heart").map((e) => e.name)).toContain("red heart");
+    expect(searchEmoji("lol").length).toBeGreaterThan(0);
+  });
+
+  it("returns nothing for an empty query", () => {
+    expect(searchEmoji("   ")).toStrictEqual([]);
+  });
+
+  it("finds entries by shortcode case-insensitively", () => {
+    expect(findShortcode("Tada")?.name).toBe("party popper");
+    expect(findShortcode("nope_not_real")).toBeUndefined();
+  });
+
+  it("applies skin tones only to toneable emoji", () => {
+    const wave = findShortcode("wave");
+    const rocket = findShortcode("rocket");
+    expect(wave && withTone(wave, 1)).toBe("👋🏻");
+    expect(rocket && withTone(rocket, 1)).toBe("🚀");
   });
 });

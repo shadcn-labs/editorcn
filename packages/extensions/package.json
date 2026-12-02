@@ -12,6 +12,8 @@
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
     "./emoji": "./src/emoji/index.ts",
+    "./emoji-picker": "./src/emoji/picker.tsx",
+    "./emoji-toolbar": "./src/emoji/toolbar.tsx",
     "./image-placeholder": "./src/image-placeholder/index.ts",
     "./image-placeholder-toolbar": "./src/image-placeholder/toolbar.tsx",
     "./image-placeholder/style.css": "./src/image-placeholder/style.css",
@@ -47,7 +49,6 @@
   "devDependencies": {
     "@editorcn/config": "workspace:*",
     "@tiptap/extension-code-block": "^3.30.5",
-    "@tiptap/extension-emoji": "3.33.0",
     "@tiptap/extension-image": "^3.30.0",
     "@tiptap/extension-list": "^3.30.5",
     "@tiptap/extension-mention": "^3.32.0",

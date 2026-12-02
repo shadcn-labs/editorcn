@@ -1,64 +1,74 @@
-import type { MentionItem } from "@editorcn/extensions/mention";
-import { renderMentionList } from "@editorcn/extensions/mention/mention-list";
 import { Extension, InputRule } from "@tiptap/core";
-import { emojis, shortcodeToEmoji } from "@tiptap/extension-emoji";
 import { PluginKey } from "@tiptap/pm/state";
 import { Suggestion } from "@tiptap/suggestion";
 
-const emojiSuggestionKey = new PluginKey("emojiSuggestion");
+import { renderEmojiList } from "./emoji-list";
+import type { EmojiEntry } from "./utils";
+import {
+  findShortcode,
+  loadTone,
+  rememberEmoji,
+  searchEmoji,
+  withTone,
+} from "./utils";
 
-export const Emoji = Extension.create({
+export interface EmojiOptions {
+  maxSuggestions: number;
+}
+
+export const emojiSuggestionKey = new PluginKey("emojiSuggestion");
+
+export const Emoji = Extension.create<EmojiOptions>({
   addInputRules() {
     return [
       new InputRule({
         find: /(?:^|(?<=\s)):([\w+-]+):$/,
         handler: ({ state, range, match }) => {
-          const glyph = shortcodeToEmoji(match[0].slice(1, -1), emojis)?.emoji;
-          if (!glyph) {
+          const entry = findShortcode(match[1] ?? "");
+          if (!entry) {
             return null;
           }
-          state.tr.insertText(glyph, range.from, range.to);
+          state.tr.insertText(
+            withTone(entry, loadTone()),
+            range.from,
+            range.to
+          );
         },
       }),
     ];
   },
 
+  addOptions() {
+    return { maxSuggestions: 8 };
+  },
+
   addProseMirrorPlugins() {
     return [
-      Suggestion<MentionItem>({
+      Suggestion<EmojiEntry>({
         char: ":",
         command: ({ editor, props, range }) => {
-          editor.chain().focus().insertContentAt(range, props.id).run();
+          rememberEmoji(props);
+          editor
+            .chain()
+            .focus()
+            .insertContentAt(range, withTone(props, loadTone()))
+            .run();
         },
         editor: this.editor,
-        items: ({ query }) => {
-          const prefix = query.toLowerCase();
-          const matches: MentionItem[] = [];
-          for (const entry of emojis) {
-            const shortcode = entry.shortcodes.find((code) =>
-              code.startsWith(prefix)
-            );
-            if (shortcode && entry.emoji) {
-              matches.push({
-                id: entry.emoji,
-                label: `${entry.emoji} :${shortcode}:`,
-              });
-              if (matches.length === 10) {
-                break;
-              }
-            }
-          }
-          return matches;
-        },
+        items: ({ query }) =>
+          query.length >= 2
+            ? searchEmoji(query, this.options.maxSuggestions)
+            : [],
         pluginKey: emojiSuggestionKey,
-        render: () =>
-          renderMentionList({
-            heading: "Emoji",
-            renderItem: (item) => item.label,
-          }),
+        render: renderEmojiList,
       }),
     ];
   },
 
   name: "emoji",
 });
+
+export { openEmojiPicker } from "./picker-menu";
+export { emojiSlashCommandItem } from "./slash-command-item";
+export { EMOJI_GROUPS, findEmoji, findShortcode, searchEmoji } from "./utils";
+export type { EmojiEntry, EmojiGroup } from "./utils";
