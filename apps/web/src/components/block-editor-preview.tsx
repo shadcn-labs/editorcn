@@ -2,6 +2,7 @@
 
 import { FullBlockEditor } from "@/components/templates/full-block-editor";
 import { searchPeople } from "@/lib/mention-people";
+import { cn } from "@/lib/utils";
 
 const DEMO_CONTENT = `
 <h1 style="text-align: center;">Block Editor</h1>
@@ -72,9 +73,12 @@ function MyEditor() {
 <p>Type <code>/image</code> to insert an image by URL. Links are auto-detected and open in a new tab. Drag handles let you reorder any block — try it on this paragraph.</p>
 `.trim();
 
-export const BlockEditorPreview = () => (
+export const BlockEditorPreview = ({ className }: { className?: string }) => (
   <FullBlockEditor
-    className="rounded-2xl border border-border/60 bg-background font-inter text-foreground [&_.ProseMirror]:text-[15px]"
+    className={cn(
+      "mx-auto w-full max-w-3xl font-inter text-foreground [&_.ProseMirror]:text-[15px]",
+      className
+    )}
     content={DEMO_CONTENT}
     markdownFilename="editorcn.md"
     searchUsers={searchPeople}

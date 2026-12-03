@@ -9,7 +9,7 @@ const SlashMenuList = React.forwardRef<HTMLDivElement, SlashMenuListProps>(
     <div
       ref={ref}
       className={cn(
-        "block-editor-slash-menu-list flex max-h-[280px] flex-col overflow-y-auto p-1 [scrollbar-width:thin]",
+        "block-editor-slash-menu-list flex max-h-80 scroll-py-1 flex-col overflow-y-auto overscroll-contain p-1 [scrollbar-width:thin]",
         className
       )}
       {...props}

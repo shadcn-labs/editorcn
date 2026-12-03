@@ -1,4 +1,10 @@
-import { computePosition, flip, shift } from "@floating-ui/dom";
+import {
+  autoUpdate,
+  computePosition,
+  flip,
+  offset,
+  shift,
+} from "@floating-ui/dom";
 import { posToDOMRect } from "@tiptap/core";
 import type { Editor } from "@tiptap/react";
 import { ReactRenderer } from "@tiptap/react";
@@ -131,6 +137,16 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
   },
 ];
 
+const getVirtualElement = (editor: Editor) => ({
+  contextElement: editor.view.dom,
+  getBoundingClientRect: () =>
+    posToDOMRect(
+      editor.view,
+      editor.state.selection.from,
+      editor.state.selection.to
+    ),
+});
+
 const updatePosition = async (
   editor: Editor,
   element: Element
@@ -139,21 +155,12 @@ const updatePosition = async (
     return;
   }
 
-  const virtualElement = {
-    getBoundingClientRect: () =>
-      posToDOMRect(
-        editor.view,
-        editor.state.selection.from,
-        editor.state.selection.to
-      ),
-  };
-
   const {
     x,
     y,
     strategy: posStrategy,
-  } = await computePosition(virtualElement, element, {
-    middleware: [shift(), flip()],
+  } = await computePosition(getVirtualElement(editor), element, {
+    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
     placement: "bottom-start",
     strategy: "absolute",
   });
@@ -182,9 +189,11 @@ export const getSlashCommandSuggestion = (
       ),
     render: () => {
       let component: ReactRenderer<SuggestionListHandle, SuggestionListProps>;
+      let stopAutoUpdate: (() => void) | undefined;
 
       return {
         onExit() {
+          stopAutoUpdate?.();
           component?.element.remove();
           component?.destroy();
         },
@@ -210,7 +219,12 @@ export const getSlashCommandSuggestion = (
             component.element.style.position = "absolute";
             component.element.style.zIndex = "100";
             document.body.append(component.element);
-            updatePosition(props.editor, component.element);
+            const { element } = component;
+            stopAutoUpdate = autoUpdate(
+              getVirtualElement(props.editor),
+              element,
+              () => updatePosition(props.editor, element)
+            );
           }
         },
 
