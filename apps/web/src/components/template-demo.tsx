@@ -261,7 +261,9 @@ const DEMOS = {
       }}
     />
   ),
-  "full-block-editor": () => <BlockEditorPreview />,
+  "full-block-editor": (className?: string) => (
+    <BlockEditorPreview className={className} />
+  ),
   "full-editor": () => <EditorPreview />,
   "note-page": (className?: string) => (
     <NotePage

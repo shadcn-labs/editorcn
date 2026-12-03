@@ -52,6 +52,50 @@ const getItemIcon = (
   return key ? icons[key] : icons.fallbackIcon;
 };
 
+const GROUP_BY_ID: Record<string, string> = {
+  blockquote: "Basic blocks",
+  bulletList: "Basic blocks",
+  callout: "Basic blocks",
+  codeBlock: "Basic blocks",
+  divider: "Basic blocks",
+  emoji: "Insert",
+  exportMarkdown: "Markdown",
+  h1: "Basic blocks",
+  h2: "Basic blocks",
+  h3: "Basic blocks",
+  image: "Insert",
+  importMarkdown: "Markdown",
+  mermaid: "Insert",
+  orderedList: "Basic blocks",
+  table: "Insert",
+  taskList: "Basic blocks",
+  text: "Basic blocks",
+  toggle: "Basic blocks",
+};
+
+const getItemGroup = (item: SlashCommandSuggestionItem) =>
+  item.group ?? GROUP_BY_ID[item.id] ?? "More";
+
+interface SlashMenuGroup {
+  label: string;
+  items: { item: SlashCommandSuggestionItem; index: number }[];
+}
+
+const groupItems = (items: SlashCommandSuggestionItem[]) => {
+  const labels = [...new Set(items.map(getItemGroup))];
+  const ordered = labels.flatMap((label) =>
+    items.filter((item) => getItemGroup(item) === label)
+  );
+  return labels.map(
+    (label): SlashMenuGroup => ({
+      items: ordered
+        .map((item, index) => ({ index, item }))
+        .filter(({ item }) => getItemGroup(item) === label),
+      label,
+    })
+  );
+};
+
 export type SuggestionListProps = SuggestionProps<
   SlashCommandSuggestionItem,
   unknown
@@ -68,13 +112,18 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
     const [searchQuery, setSearchQuery] = useState("");
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    const filteredItems = props.items.filter((item) => {
-      const query = searchQuery.toLowerCase();
-      return (
-        item.title.toLowerCase().includes(query) ||
-        item.description?.toLowerCase().includes(query)
-      );
-    });
+    const query = searchQuery.trim().toLowerCase();
+    const groups = groupItems(
+      props.items.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query) ||
+          item.description?.toLowerCase().includes(query) ||
+          item.keywords.some((keyword) => keyword.includes(query))
+      )
+    );
+    const filteredItems = groups.flatMap((group) =>
+      group.items.map(({ item }) => item)
+    );
 
     const selectItem = (index: number) => {
       const item = filteredItems[index];
@@ -119,9 +168,9 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
       if (!scrollContainerRef.current) {
         return;
       }
-      const selectedElement = scrollContainerRef.current.children[
-        selectedIndex
-      ] as HTMLElement;
+      const selectedElement = scrollContainerRef.current.querySelector(
+        `[data-index="${selectedIndex}"]`
+      );
       if (selectedElement) {
         selectedElement.scrollIntoView({
           behavior: "smooth",
@@ -155,7 +204,7 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
         <SlashMenuSearch>
           {icons.searchIcon}
           <SlashMenuSearchInput
-            placeholder="Search commands..."
+            placeholder="Search blocks..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             // If the user clicks into the input, let them use arrows/enter here too
@@ -179,30 +228,34 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
         {/* Scrollable List */}
         <SlashMenuList ref={scrollContainerRef}>
           {filteredItems.length > 0 ? (
-            filteredItems.map((item, i) => (
-              <SlashMenuItem
-                key={item.title}
-                selected={i === selectedIndex}
-                onClick={() => selectItem(i)}
-                onMouseEnter={() => setSelectedIndex(i)}
+            groups.map((group) => (
+              <div
+                key={group.label}
+                className="block-editor-slash-menu-group flex flex-col not-first:mt-1"
               >
-                <div className="block-editor-slash-menu-item-icon flex size-4 shrink-0 items-center justify-center text-muted-foreground [transition:color_100ms_ease-out] [&_svg]:size-full">
-                  {getItemIcon(item, icons)}
+                <div className="block-editor-slash-menu-group-label px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
+                  {group.label}
                 </div>
-                <div className="block-editor-slash-menu-item-content flex min-w-0 flex-col gap-0.5">
-                  <span className="block-editor-slash-menu-item-label text-[0.8125rem] leading-tight font-medium">
-                    {item.title}
-                  </span>
-                  {item.description && (
-                    <span className="block-editor-slash-menu-item-desc text-xs leading-tight text-muted-foreground">
-                      {item.description}
+                {group.items.map(({ item, index }) => (
+                  <SlashMenuItem
+                    key={item.id}
+                    data-index={index}
+                    selected={index === selectedIndex}
+                    onClick={() => selectItem(index)}
+                    onMouseEnter={() => setSelectedIndex(index)}
+                  >
+                    <span className="block-editor-slash-menu-item-icon flex size-4 shrink-0 items-center justify-center text-muted-foreground [transition:color_150ms_ease-out] [&_svg]:size-full">
+                      {getItemIcon(item, icons)}
                     </span>
-                  )}
-                </div>
-              </SlashMenuItem>
+                    <span className="block-editor-slash-menu-item-label truncate">
+                      {item.title}
+                    </span>
+                  </SlashMenuItem>
+                ))}
+              </div>
             ))
           ) : (
-            <div className="block-editor-slash-menu-empty px-2 py-6 text-center text-[0.8125rem] text-muted-foreground">
+            <div className="block-editor-slash-menu-empty px-2 py-6 text-center text-sm text-muted-foreground">
               No results for “{searchQuery}”
             </div>
           )}
