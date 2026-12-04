@@ -91,6 +91,7 @@ export const Page = ({ doc }) => (
 | `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
 | `placeholder`      | `string`   | Placeholder for an empty document                      |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
 | `className`        | `string`   | Outer container classes                                |
 
 ## Install extensions
@@ -188,14 +189,15 @@ The root wrapper that provides editor context. Renders the full editor UI by def
 
 ### Props
 
-| Prop        | Type                         | Default                       | Description                                                           |
-| ----------- | ---------------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| `editor`    | `Editor \| null`             | —                             | The Tiptap editor instance                                            |
-| `children`  | `ReactNode`                  | —                             | Optional custom children to replace the default layout                |
-| `className` | `string`                     | —                             | Additional CSS classes                                                |
-| `preset`    | `"block" \| "document"`      | `"block"`                     | [Content preset](/docs/styling#content-presets)                       |
-| `labels`    | `Partial<BlockEditorLabels>` | `DEFAULT_BLOCK_EDITOR_LABELS` | Override default slash command labels                                 |
-| `icons`     | `Partial<BlockEditorIcons>`  | `DEFAULT_ICONS`               | Override any built-in icon (slash commands, bubble menu, drag handle) |
+| Prop              | Type                         | Default                       | Description                                                                         |
+| ----------------- | ---------------------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
+| `editor`          | `Editor \| null`             | —                             | The Tiptap editor instance                                                          |
+| `children`        | `ReactNode`                  | —                             | Optional custom children to replace the default layout                              |
+| `bubbleMenuItems` | `ReactNode`                  | —                             | Extra buttons shown first in the bubble menu, such as [Ask AI](/docs/extensions/ai) |
+| `className`       | `string`                     | —                             | Additional CSS classes                                                              |
+| `preset`          | `"block" \| "document"`      | `"block"`                     | [Content preset](/docs/styling#content-presets)                                     |
+| `labels`          | `Partial<BlockEditorLabels>` | `DEFAULT_BLOCK_EDITOR_LABELS` | Override default slash command labels                                               |
+| `icons`           | `Partial<BlockEditorIcons>`  | `DEFAULT_ICONS`               | Override any built-in icon (slash commands, bubble menu, drag handle)               |
 
 ### Icons
 
@@ -234,6 +236,8 @@ A standalone bubble menu component that can be used outside the BlockEditor root
   <BlockEditor.BubbleMenu />
 </BlockEditor>
 ```
+
+Extra buttons, such as **Ask AI** from the [AI extension](/docs/extensions/ai), go in the `bubbleMenuItems` prop of `BlockEditor`, or in the children of `BlockEditor.BubbleMenu`. A button can hide the menu by running a transaction with `setMeta("hideBubbleMenu", true)`.
 
 ## BlockEditor.BottomBar
 
@@ -431,6 +435,7 @@ Each editorcn extension exports a slash item, so you don't have to write the com
 
 | Item                               | Extension                                                 |
 | ---------------------------------- | --------------------------------------------------------- |
+| `aiSlashCommandItem`               | [AI](/docs/extensions/ai)                                 |
 | `imagePlaceholderSlashCommandItem` | [Image Placeholder](/docs/extensions/image-placeholder)   |
 | `tableSlashCommandItem`            | [Table](/docs/extensions/table)                           |
 | `calloutSlashCommandItem`          | [Callout](/docs/extensions/callout)                       |

@@ -94,6 +94,7 @@ const BlockEditorContent = () => {
 };
 
 const BlockEditorRoot = ({
+  bubbleMenuItems,
   editor,
   children,
   className,
@@ -102,6 +103,7 @@ const BlockEditorRoot = ({
   preset,
 }: BlockEditorProps) => (
   <BlockEditorProvider
+    bubbleMenuItems={bubbleMenuItems}
     editor={editor}
     labels={labels}
     icons={icons}

@@ -2,6 +2,7 @@
   "title": "@editorcn/extensions",
   "pages": [
     "index",
+    "ai",
     "callout",
     "code-block",
     "emoji",

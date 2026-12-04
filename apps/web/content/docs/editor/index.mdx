@@ -84,6 +84,7 @@ export const Editor = ({ doc }) => (
 | `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
 | `placeholder`      | `string`   | Placeholder for an empty document                      |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
 | `variant`          | `string`   | Editor variant, default `default`                      |
 | `className`        | `string`   | Outer container classes                                |
 
@@ -338,9 +339,18 @@ A floating formatting menu that appears when you select text inside the content 
 
 ### Props
 
-| Prop     | Type             | Default | Description                |
-| -------- | ---------------- | ------- | -------------------------- |
-| `editor` | `Editor \| null` | —       | The Tiptap editor instance |
+| Prop       | Type             | Default | Description                                        |
+| ---------- | ---------------- | ------- | -------------------------------------------------- |
+| `editor`   | `Editor \| null` | —       | The Tiptap editor instance                         |
+| `children` | `ReactNode`      | —       | Extra buttons, shown before the formatting buttons |
+
+Pass buttons from extensions as children, such as **Ask AI** from the [AI extension](/docs/extensions/ai). A button can hide the menu by running a transaction with `setMeta("hideBubbleMenu", true)`.
+
+```tsx
+<RichTextEditor.BubbleMenu editor={editor}>
+  <AiBubbleButton editor={editor} />
+</RichTextEditor.BubbleMenu>
+```
 
 The bubble menu uses Floating UI via `@tiptap/react/menus` and hides automatically when the editor becomes read-only (`editor.setEditable(false)`). Its visuals follow your shadcn theme tokens and can be customized with the `.rte-bubble-menu`, `.rte-bubble-btn`, and `.rte-bubble-dropdown` classes.
 
@@ -591,6 +601,7 @@ The [editorcn extensions](/docs/extensions) ship their own toolbar controls. Put
 
 | Control                   | Extension                                               |
 | ------------------------- | ------------------------------------------------------- |
+| `AiToolbar`               | [AI](/docs/extensions/ai)                               |
 | `TableToolbar`            | [Table](/docs/extensions/table)                         |
 | `ImagePlaceholderToolbar` | [Image Placeholder](/docs/extensions/image-placeholder) |
 | `CalloutToolbar`          | [Callout](/docs/extensions/callout)                     |

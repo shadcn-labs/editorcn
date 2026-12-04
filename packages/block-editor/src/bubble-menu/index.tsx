@@ -1,8 +1,12 @@
 import { isTextSelection } from "@tiptap/core";
+import type { Transaction } from "@tiptap/pm/state";
+import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
-import { Fragment, useCallback } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
+import { useOptionalBlockEditorContext } from "../core/context";
 import { Separator } from "../ui";
 import { TextAlignSelector } from "./align-selector";
 import { ColorSelector } from "./color-selector";
@@ -12,9 +16,31 @@ import { TextButtons, getTextItems } from "./text-buttons";
 
 export interface BubbleMenuProps {
   editor: Editor | null;
+  children?: ReactNode;
 }
 
-export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
+const HIDE_BUBBLE_MENU_META = "hideBubbleMenu";
+
+export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
+  const context = useOptionalBlockEditorContext();
+  const items = children ?? context?.bubbleMenuItems;
+  const [pluginKey] = useState(() => new PluginKey("blockEditorBubbleMenu"));
+
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+    const hide = ({ transaction }: { transaction: Transaction }) => {
+      if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
+        editor.view.dispatch(editor.state.tr.setMeta(pluginKey, "hide"));
+      }
+    };
+    editor.on("transaction", hide);
+    return () => {
+      editor.off("transaction", hide);
+    };
+  }, [editor, pluginKey]);
+
   const shouldShow = useCallback(
     ({
       editor: ed,
@@ -46,6 +72,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
     editor.extensionManager.extensions.some((ext) => ext.name === name);
 
   const sections = [
+    { id: "items", node: items, show: Boolean(items) },
     { id: "node", node: <NodeSelector editor={editor} />, show: true },
     {
       id: "text",
@@ -70,6 +97,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
       className="z-50"
       editor={editor}
       options={{ offset: 8, placement: "top" }}
+      pluginKey={pluginKey}
       shouldShow={shouldShow}
     >
       <div className="block-editor-bubble-menu flex h-9 animate-block-editor-bubble-pop-in items-center rounded-lg border border-border bg-popover px-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)] [@media(hover:none)_and_(pointer:coarse)]:hidden">
