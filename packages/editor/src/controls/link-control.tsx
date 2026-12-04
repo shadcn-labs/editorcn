@@ -85,7 +85,7 @@ export const LinkControl = () => {
                 size="sm"
                 pressed={active ?? false}
                 aria-label={labels.linkControlLabel}
-                className="p-0"
+                className="ec-rte-link-trigger"
               />
             }
             onMouseDown={(e: React.MouseEvent) => e.preventDefault()}
@@ -94,8 +94,8 @@ export const LinkControl = () => {
           </PopoverTrigger>
         }
       />
-      <PopoverContent className="w-72 p-3">
-        <div className="rte-link-editor flex items-center gap-1">
+      <PopoverContent className="ec-rte-link-popover">
+        <div className="rte-link-editor flex items-center ec-rte-link-editor">
           <Input
             type="url"
             placeholder={labels.linkEditorInputPlaceholder}
@@ -103,13 +103,13 @@ export const LinkControl = () => {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={handleKeyDown}
-            className="rte-link-editor-input h-8 min-w-[200px] flex-1 text-sm"
+            className="rte-link-editor-input ec-rte-link-editor-input flex-1"
           />
           <Button
             size="sm"
             variant="default"
             onClick={handleSave}
-            className="rte-link-editor-save h-8 rounded-ss-none rounded-es-none"
+            className="rte-link-editor-save ec-rte-link-editor-save"
           >
             {labels.linkEditorSave}
           </Button>

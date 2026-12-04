@@ -1,4 +1,5 @@
 import { inlineCssImports } from "../inline-css.ts";
+import { defaultPreset, inlinePresetClasses, loadPreset } from "../presets.ts";
 import { aliases } from "./config.ts";
 import { isScript, scanImports } from "./imports.ts";
 
@@ -111,6 +112,8 @@ const rewriteSpecifiers = (content: string, path: string) => {
   return output;
 };
 
+const defaultSlots = loadPreset(defaultPreset);
+
 export const transform = (content: string, path: string) => {
   if (path.endsWith(".css")) {
     return inlineCssImports(content, path);
@@ -124,7 +127,11 @@ export const transform = (content: string, path: string) => {
       split = splitNamedImports(split, specifier, targets);
     }
   }
-  const output = rewriteSpecifiers(split, path);
+  const output = inlinePresetClasses(
+    rewriteSpecifiers(split, path),
+    path,
+    defaultSlots
+  );
   const leftover = scanImports(output, path).find(({ specifier }) =>
     specifier.startsWith(workspacePrefix)
   );

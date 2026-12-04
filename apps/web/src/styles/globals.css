@@ -9,4 +9,5 @@
 @source "../../../../packages/extensions/src";
 @source "../../../../packages/static-renderer/src";
 @source "../../../../packages/ui/src";
+@source "../../../../packages/content/src/presets";
 @source not "../../public/r";
