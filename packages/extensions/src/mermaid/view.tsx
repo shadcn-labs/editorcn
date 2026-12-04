@@ -41,11 +41,9 @@ const IS_MAC =
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.userAgent);
 
-const ICON_BUTTON_CLASS =
-  "size-7 rounded-md text-muted-foreground hover:bg-muted hover:text-foreground [&>svg]:size-3.5 [@media(hover:none)_and_(pointer:coarse)]:size-9 [@media(hover:none)_and_(pointer:coarse)]:[&>svg]:size-4";
+const ICON_BUTTON_CLASS = "ec-ext-mermaid-icon-btn";
 
-const KBD_CLASS =
-  "rounded-md border border-border/60 bg-background px-1.5 py-px font-sans text-[0.6875rem] text-muted-foreground";
+const KBD_CLASS = "ec-ext-mermaid-kbd";
 
 const useCopy = (text: string) => {
   const [copied, setCopied] = useState(false);
@@ -91,13 +89,13 @@ const MermaidCard = ({
   return (
     <div
       className={cn(
-        "ext-mermaid-box group/mermaid @container/mermaid-card relative rounded-xl border border-border/60 bg-card select-none [transition:box-shadow_150ms_ease-out]",
-        selected && "border-ring ring-[3px] ring-ring/30 ring-inset"
+        "ext-mermaid-box group/mermaid ec-ext-mermaid-box relative select-none",
+        selected && "ec-ext-mermaid-box-selected"
       )}
       contentEditable={false}
       onDoubleClick={editable ? onEdit : undefined}
     >
-      <div className="ext-mermaid-actions absolute top-2 right-2 z-10 flex items-center gap-0.5 rounded-lg border border-border/60 bg-background p-0.5 opacity-0 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] [transition:opacity_150ms_ease-out] group-hover/mermaid:opacity-100 focus-within:opacity-100 motion-reduce:transition-none [@media(hover:none)_and_(pointer:coarse)]:opacity-100 [@media(hover:none)_and_(pointer:coarse)]:shadow-none">
+      <div className="ext-mermaid-actions absolute top-2 right-2 z-10 flex items-center ec-ext-mermaid-actions">
         <Button
           size="icon-sm"
           className={ICON_BUTTON_CLASS}
@@ -118,13 +116,10 @@ const MermaidCard = ({
             >
               <Pencil />
             </Button>
-            <div className="mx-0.5 h-4 w-px bg-border" />
+            <div className="ec-ext-mermaid-toolbar-separator" />
             <Button
               size="icon-sm"
-              className={cn(
-                ICON_BUTTON_CLASS,
-                "hover:bg-destructive/10 hover:text-destructive"
-              )}
+              className={cn(ICON_BUTTON_CLASS, "ec-ext-mermaid-delete")}
               tooltip={labels.deleteDiagram}
               onClick={onDelete}
             >
@@ -133,10 +128,7 @@ const MermaidCard = ({
           </>
         )}
       </div>
-      <MermaidPreview
-        value={value}
-        className="min-h-32 px-3 py-5 @md/mermaid-card:min-h-40 @md/mermaid-card:px-6 @md/mermaid-card:py-8 [@media(hover:none)_and_(pointer:coarse)]:pt-14"
-      />
+      <MermaidPreview value={value} className="ec-ext-mermaid-card-preview" />
     </div>
   );
 };
@@ -191,7 +183,10 @@ export const MermaidView = ({
 
   if (!isEditing) {
     return (
-      <NodeViewWrapper className="ext-mermaid my-3" data-type="mermaid">
+      <NodeViewWrapper
+        className="ext-mermaid ec-ext-mermaid"
+        data-type="mermaid"
+      >
         <MermaidCard
           editable={editable}
           selected={selected}
@@ -207,33 +202,33 @@ export const MermaidView = ({
   const showPreview = layout !== "code";
 
   return (
-    <NodeViewWrapper className="ext-mermaid my-3" data-type="mermaid">
+    <NodeViewWrapper className="ext-mermaid ec-ext-mermaid" data-type="mermaid">
       <div
-        className="ext-mermaid-frame @container/mermaid rounded-xl border border-border/60 bg-muted/50 p-1 select-none"
+        className="ext-mermaid-frame ec-ext-mermaid-frame select-none"
         contentEditable={false}
       >
-        <div className="ext-mermaid-header flex items-center justify-between gap-2 py-1 pr-1 pl-2.5">
-          <div className="flex min-w-0 items-center gap-2">
-            <Workflow className="size-3.5 shrink-0 text-muted-foreground" />
-            <span className="hidden text-sm font-medium text-foreground @xs/mermaid:inline">
+        <div className="ext-mermaid-header flex items-center justify-between ec-ext-mermaid-header">
+          <div className="flex ec-ext-mermaid-title items-center">
+            <Workflow className="ec-ext-mermaid-title-icon shrink-0" />
+            <span className="hidden ec-ext-mermaid-title-text @xs/mermaid:inline">
               {labels.diagram}
             </span>
-            <span className="hidden text-xs text-muted-foreground tabular-nums @sm/mermaid:inline">
+            <span className="hidden ec-ext-mermaid-title-meta @sm/mermaid:inline">
               {lines} {lines === 1 ? labels.diagramLine : labels.diagramLines}
             </span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center ec-ext-mermaid-group">
             <fieldset
-              className="ext-mermaid-layout m-0 flex h-8 min-w-0 items-center gap-0.5 rounded-lg border border-border/60 bg-background p-0.5 [@media(hover:none)_and_(pointer:coarse)]:h-10"
+              className="ext-mermaid-layout ec-ext-mermaid-layout flex items-center"
               aria-label={labels.diagramLayout}
             >
               {LAYOUTS.map((option) => (
                 <Button
                   key={option.value}
                   className={cn(
-                    "h-7 gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground [&>svg]:size-3.5 [@media(hover:none)_and_(pointer:coarse)]:h-9 [@media(hover:none)_and_(pointer:coarse)]:px-2.5 [@media(hover:none)_and_(pointer:coarse)]:[&>svg]:size-4",
+                    "ec-ext-mermaid-layout-option",
                     layout === option.value &&
-                      "bg-muted text-foreground hover:bg-muted"
+                      "ec-ext-mermaid-layout-option-active"
                   )}
                   active={layout === option.value}
                   tooltip={labels[option.label]}
@@ -250,7 +245,7 @@ export const MermaidView = ({
               size="icon-sm"
               className={cn(
                 ICON_BUTTON_CLASS,
-                "size-8 [@media(hover:none)_and_(pointer:coarse)]:size-10"
+                "ec-ext-mermaid-dialog-icon-btn"
               )}
               aria-label={labels.copySource}
               tooltip={copied ? labels.copied : labels.copySource}
@@ -263,8 +258,8 @@ export const MermaidView = ({
         </div>
         <div
           className={cn(
-            "ext-mermaid-panel grid overflow-hidden @xl/mermaid:min-h-64 rounded-lg border border-border/60 bg-card",
-            showCode && showPreview && "@xl/mermaid:grid-cols-2"
+            "ext-mermaid-panel grid overflow-hidden ec-ext-mermaid-panel",
+            showCode && showPreview && "ec-ext-mermaid-panel-split"
           )}
         >
           {showCode && (
@@ -272,9 +267,8 @@ export const MermaidView = ({
               aria-label={labels.diagramSource}
               autoFocus
               className={cn(
-                "ext-mermaid-source block max-h-112 min-h-40 w-full resize-none overflow-x-auto [field-sizing:content] border-0 bg-transparent p-4 font-mono text-[0.8125rem] whitespace-pre @xl/mermaid:min-h-64 [@media(hover:none)_and_(pointer:coarse)]:text-base leading-relaxed text-foreground outline-none select-text placeholder:text-muted-foreground/50 [.ProseMirror-hideselection_&]:selection:text-foreground",
-                showPreview &&
-                  "border-b border-border/60 @xl/mermaid:border-r @xl/mermaid:border-b-0"
+                "ext-mermaid-source block ec-ext-mermaid-source resize-none overflow-x-auto whitespace-pre outline-none select-text",
+                showPreview && "ec-ext-mermaid-source-split"
               )}
               placeholder={PLACEHOLDER}
               spellCheck={false}
@@ -289,31 +283,28 @@ export const MermaidView = ({
           {showPreview && (
             <MermaidPreview
               value={draft}
-              className="min-h-40 justify-center @xl/mermaid:min-h-64"
+              className="ec-ext-mermaid-dialog-preview justify-center"
             />
           )}
         </div>
-        <div className="ext-mermaid-footer flex items-center justify-between gap-2 py-1.5 pr-1 pl-2.5">
-          <div className="hidden items-center gap-3 text-xs text-muted-foreground @md/mermaid:flex [@media(hover:none)_and_(pointer:coarse)]:hidden">
-            <span className="flex items-center gap-1">
+        <div className="ext-mermaid-footer flex items-center justify-between ec-ext-mermaid-footer">
+          <div className="hidden items-center ec-ext-mermaid-shortcuts @md/mermaid:flex [@media(hover:none)_and_(pointer:coarse)]:hidden">
+            <span className="flex items-center ec-ext-mermaid-group">
               <kbd className={KBD_CLASS}>{IS_MAC ? "⌘" : "Ctrl"}</kbd>
               <kbd className={KBD_CLASS}>Enter</kbd>
               <span>{labels.toApply}</span>
             </span>
-            <span className="flex items-center gap-1">
+            <span className="flex items-center ec-ext-mermaid-group">
               <kbd className={KBD_CLASS}>Esc</kbd>
               <span>{labels.toCancel}</span>
             </span>
           </div>
-          <div className="ml-auto flex items-center gap-1.5">
-            <Button
-              className="h-7 rounded-lg border border-border bg-background px-2.5 text-xs font-medium hover:bg-muted [@media(hover:none)_and_(pointer:coarse)]:h-9 [@media(hover:none)_and_(pointer:coarse)]:px-3.5 [@media(hover:none)_and_(pointer:coarse)]:text-sm"
-              onClick={cancel}
-            >
+          <div className="ec-ext-mermaid-dialog-actions flex items-center">
+            <Button className="ec-ext-mermaid-cancel" onClick={cancel}>
               {labels.cancel}
             </Button>
             <Button
-              className="h-7 rounded-lg border-transparent bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:opacity-50 [@media(hover:none)_and_(pointer:coarse)]:h-9 [@media(hover:none)_and_(pointer:coarse)]:px-3.5 [@media(hover:none)_and_(pointer:coarse)]:text-sm"
+              className="ec-ext-mermaid-save"
               disabled={!dirty && Boolean(value)}
               onClick={apply}
             >
