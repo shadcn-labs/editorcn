@@ -176,11 +176,11 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
           />
           <Dropdown variant="color">
             {recent.length > 0 ? (
-              <div className="rte-bubble-color-section flex flex-col gap-2">
-                <span className="rte-bubble-color-label px-0.5 text-[0.75rem] leading-none font-medium text-muted-foreground">
+              <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                <span className="rte-bubble-color-label ec-rte-bubble-color-label">
                   Recently Used
                 </span>
-                <div className="rte-bubble-color-recent flex flex-wrap justify-center gap-1.5">
+                <div className="rte-bubble-color-recent flex flex-wrap justify-center ec-rte-bubble-color-recent">
                   {recent.map((item) => (
                     <ColorSwatch
                       key={`${item.type}-${item.color}`}
@@ -205,11 +205,11 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             {hasColor ? (
               <>
                 {recent.length > 0 && <DropdownSeparator />}
-                <div className="rte-bubble-color-section flex flex-col gap-2">
-                  <span className="rte-bubble-color-label px-0.5 text-[0.75rem] leading-none font-medium text-muted-foreground">
+                <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                  <span className="rte-bubble-color-label ec-rte-bubble-color-label">
                     Text Color
                   </span>
-                  <div className="rte-bubble-color-grid grid grid-cols-[repeat(5,1.5rem)] justify-center gap-1.5">
+                  <div className="rte-bubble-color-grid grid ec-rte-bubble-color-grid justify-center">
                     {TEXT_COLORS.map((item) => (
                       <ColorSwatch
                         key={item.color}
@@ -227,11 +227,11 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             {hasHighlight ? (
               <>
                 {(recent.length > 0 || hasColor) && <DropdownSeparator />}
-                <div className="rte-bubble-color-section flex flex-col gap-2">
-                  <span className="rte-bubble-color-label px-0.5 text-[0.75rem] leading-none font-medium text-muted-foreground">
+                <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                  <span className="rte-bubble-color-label ec-rte-bubble-color-label">
                     Highlight Color
                   </span>
-                  <div className="rte-bubble-color-grid grid grid-cols-[repeat(5,1.5rem)] justify-center gap-1.5">
+                  <div className="rte-bubble-color-grid grid ec-rte-bubble-color-grid justify-center">
                     {HIGHLIGHT_COLORS.map((item) => (
                       <ColorSwatch
                         key={item.color}

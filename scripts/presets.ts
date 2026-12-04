@@ -56,15 +56,30 @@ export const loadPreset = (name: string) => {
   return slots;
 };
 
+const radixStates: [RegExp, string][] = [
+  [/(?<![\w-])data-open:/g, "data-[state=open]:"],
+  [/(?<![\w-])data-closed:/g, "data-[state=closed]:"],
+];
+
+const forRadix = (classes: string) => {
+  let output = classes;
+  for (const [pattern, replacement] of radixStates) {
+    output = output.replaceAll(pattern, replacement);
+  }
+  return output;
+};
+
 export const inlinePresetClasses = (
   content: string,
   label: string,
   slots: Map<string, string> = loadPreset(defaultPreset)
-) =>
-  content.replaceAll(slotToken, (slot) => {
+) => {
+  const radix = label.replaceAll("\\", "/").includes("/primitives/radix/");
+  return content.replaceAll(slotToken, (slot) => {
     const classes = slots.get(slot);
     if (classes === undefined) {
       throw new Error(`${label}: the preset has no "${slot}"`);
     }
-    return classes;
+    return radix ? forRadix(classes) : classes;
   });
+};
