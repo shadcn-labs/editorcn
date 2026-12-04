@@ -117,8 +117,13 @@ const usePlacement = (editor: Editor) => {
       const rect = ai && anchorRect(editor, ai);
       if (element && rect && !editor.isDestroyed) {
         const box = editor.view.dom.getBoundingClientRect();
+        const style = getComputedStyle(editor.view.dom);
+        const inset = Number.parseFloat(style.paddingLeft) || 0;
+        const textLeft = box.left + inset;
+        const textWidth =
+          box.width - inset - (Number.parseFloat(style.paddingRight) || 0);
         const width = Math.min(
-          box.width,
+          textWidth,
           MAX_WIDTH,
           window.innerWidth - GAP * 2
         );
@@ -148,7 +153,7 @@ const usePlacement = (editor: Editor) => {
         const top = reverse ? barTop - listHeight : barTop;
         const left = Math.max(
           GAP,
-          Math.min(box.left, window.innerWidth - width - GAP)
+          Math.min(textLeft, window.innerWidth - width - GAP)
         );
         element.style.width = `${width}px`;
         element.style.left = `${left}px`;

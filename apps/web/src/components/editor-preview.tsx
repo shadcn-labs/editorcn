@@ -3,6 +3,7 @@
 import type { RichTextEditorVariant } from "@editorcn/editor";
 
 import { FullEditor } from "@/components/templates/full-editor";
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
 const DEMO_CONTENT = `
@@ -11,6 +12,9 @@ const DEMO_CONTENT = `
 <hr>
 <h2>Text Formatting</h2>
 <p>Use the toolbar to apply <strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>, <mark>highlighted text</mark>, H<sub>2</sub>O (subscript), and E=mc<sup>2</sup> (superscript). Inline <code>code</code> is also supported.</p>
+<h2>AI Writing</h2>
+<p>Select the sentence below and click <strong>Ask AI</strong> in the bubble menu, or use the sparkles button in the toolbar. This demo plays back sample replies; connect any model through a transport.</p>
+<p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p>
 <h2>Headings</h2>
 <h3>Heading 3 — Section Title</h3>
 <p>Headings from H1 through H6 are available. This editor uses six levels for deep document structure.</p>
@@ -97,6 +101,7 @@ export const EditorPreview = ({
   variant?: RichTextEditorVariant;
 }) => (
   <FullEditor
+    aiTransport={aiDemoTransport}
     className="font-inter [&_.ProseMirror]:text-[15px]"
     content={DEMO_CONTENT}
     markdownFilename="editorcn.md"
