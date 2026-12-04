@@ -34,6 +34,10 @@
           "type": "registry:style"
         },
         {
+          "path": "extensions/ai/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ai/transport.ts",
           "type": "registry:component"
         },
@@ -585,6 +589,10 @@
         },
         {
           "path": "editor/bubble-menu/index.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "editor/bubble-menu/ai-button.tsx",
           "type": "registry:component"
         },
         {

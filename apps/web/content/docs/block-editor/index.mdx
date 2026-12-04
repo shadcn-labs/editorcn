@@ -91,6 +91,7 @@ export const Page = ({ doc }) => (
 | `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
 | `placeholder`      | `string`   | Placeholder for an empty document                      |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
 | `className`        | `string`   | Outer container classes                                |
 
 ## Install extensions
@@ -431,6 +432,7 @@ Each editorcn extension exports a slash item, so you don't have to write the com
 
 | Item                               | Extension                                                 |
 | ---------------------------------- | --------------------------------------------------------- |
+| `aiSlashCommandItem`               | [AI](/docs/extensions/ai)                                 |
 | `imagePlaceholderSlashCommandItem` | [Image Placeholder](/docs/extensions/image-placeholder)   |
 | `tableSlashCommandItem`            | [Table](/docs/extensions/table)                           |
 | `calloutSlashCommandItem`          | [Callout](/docs/extensions/callout)                       |

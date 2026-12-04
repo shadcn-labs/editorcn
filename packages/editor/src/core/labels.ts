@@ -1,4 +1,5 @@
 export interface RichTextEditorLabels {
+  askAiControlLabel: string;
   boldControlLabel: string;
   italicControlLabel: string;
   underlineControlLabel: string;
@@ -44,6 +45,7 @@ export const DEFAULT_LABELS: RichTextEditorLabels = {
   alignJustifyControlLabel: "Align justify",
   alignLeftControlLabel: "Align left",
   alignRightControlLabel: "Align right",
+  askAiControlLabel: "Ask AI",
   blockquoteControlLabel: "Blockquote",
   boldControlLabel: "Bold",
   bulletListControlLabel: "Bullet list",

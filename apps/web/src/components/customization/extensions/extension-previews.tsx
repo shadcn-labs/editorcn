@@ -10,6 +10,7 @@ import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { RichTextEditor } from "@editorcn/editor";
 import { Ai, aiSlashCommandItem } from "@editorcn/extensions/ai";
 import { AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiToolbar } from "@editorcn/extensions/ai-toolbar";
 import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
@@ -64,15 +65,17 @@ interface PreviewConfig {
 const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   ai: {
     aiMenu: true,
-    content:
+    blockContent:
       "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also type <code>/ai</code> on an empty line or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    content:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also use the sparkles button in the toolbar or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
     extensions: [
       StarterKit,
       Markdown,
       Ai.configure({ transport: aiDemoTransport }),
     ],
     slashItems: [aiSlashCommandItem],
-    toolbar: null,
+    toolbar: <AiToolbar />,
   },
   callout: {
     content:
@@ -172,7 +175,9 @@ const ToolbarEditorPreview = ({ config }: { config: PreviewConfig }) => {
         <RichTextEditor.Content>
           <TableHoverOverlay editor={editor} />
         </RichTextEditor.Content>
+        {config.aiMenu && <RichTextEditor.BubbleMenu editor={editor} />}
       </RichTextEditor>
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };

@@ -124,17 +124,28 @@ const usePlacement = (editor: Editor) => {
         );
         const bar = element.firstElementChild as HTMLElement | null;
         const barHeight = bar?.offsetHeight ?? 0;
-        let top = rect.bottom + GAP;
-        if (
-          top + barHeight + MIN_LIST > window.innerHeight - GAP &&
-          rect.top - GAP - element.offsetHeight > GAP
-        ) {
-          top = rect.top - GAP - element.offsetHeight;
+        const listHeight = element.offsetHeight - barHeight;
+        const bottom = window.innerHeight - GAP;
+        let barTop = rect.bottom + GAP;
+        let reverse = false;
+        if (barTop + barHeight + MIN_LIST > bottom) {
+          const above = rect.top - GAP - element.offsetHeight;
+          if (ai.status === "idle" && above > GAP) {
+            barTop = above;
+          } else {
+            reverse = true;
+            barTop = Math.min(barTop, bottom - barHeight);
+          }
         }
+        const room = reverse
+          ? barTop - GAP * 2
+          : bottom - barTop - barHeight - GAP;
         element.style.setProperty(
           "--ext-ai-list-max",
-          `${Math.max(MIN_LIST, window.innerHeight - top - barHeight - GAP * 2)}px`
+          `${Math.max(MIN_LIST, room)}px`
         );
+        element.dataset.side = reverse ? "top" : "bottom";
+        const top = reverse ? barTop - listHeight : barTop;
         const left = Math.max(
           GAP,
           Math.min(box.left, window.innerWidth - width - GAP)
@@ -261,7 +272,7 @@ const AiMenuPanel = ({
   }
 
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
@@ -335,7 +346,7 @@ const AiMenuPanel = ({
       data-ext-floating
       role="dialog"
       aria-label={labels.aiAsk}
-      className="ext-ai-menu fixed z-60 flex flex-col items-start gap-1.5 text-popover-foreground"
+      className="ext-ai-menu fixed top-0 left-0 z-60 flex flex-col items-start gap-1.5 text-popover-foreground data-[side=top]:flex-col-reverse"
       style={{ visibility: "hidden" }}
     >
       <div

@@ -84,6 +84,7 @@ export const Editor = ({ doc }) => (
 | `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
 | `placeholder`      | `string`   | Placeholder for an empty document                      |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
 | `variant`          | `string`   | Editor variant, default `default`                      |
 | `className`        | `string`   | Outer container classes                                |
 
@@ -591,6 +592,7 @@ The [editorcn extensions](/docs/extensions) ship their own toolbar controls. Put
 
 | Control                   | Extension                                               |
 | ------------------------- | ------------------------------------------------------- |
+| `AiToolbar`               | [AI](/docs/extensions/ai)                               |
 | `TableToolbar`            | [Table](/docs/extensions/table)                         |
 | `ImagePlaceholderToolbar` | [Image Placeholder](/docs/extensions/image-placeholder) |
 | `CalloutToolbar`          | [Callout](/docs/extensions/callout)                     |

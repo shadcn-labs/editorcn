@@ -99,6 +99,8 @@ export {
 } from "./ai";
 export { AiMenu } from "./ai/menu";
 export type { AiMenuProps } from "./ai/menu";
+export { AiToolbar } from "./ai/toolbar";
+export type { AiToolbarProps } from "./ai/toolbar";
 export type {
   AiMode,
   AiOptions,

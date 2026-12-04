@@ -6,7 +6,7 @@ description: "Add AI writing to a Tiptap editor with any model provider. Streams
 
 The AI extension adds writing help to the editor with the model provider of your choice. A reply streams into a preview first, so the document and the undo history stay untouched until you accept it.
 
-- Select text and click **Ask AI** in the bubble menu, type `/ai` on an empty line, or press <kbd>Mod</kbd>+<kbd>J</kbd>.
+- Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
 - Pick a preset such as **Improve writing** or **Continue writing**, or type your own instruction.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
 - **Accept** writes the reply in one transaction, so one undo removes it. **Discard**, **Stop** and **Try again** work while it streams or after.
@@ -22,7 +22,61 @@ This installs `extensions/ai`, `extensions/core/`, and the styles at `extensions
 
 ## Usage
 
-Add `Ai` with a transport, the **Ask AI** slash item, and render `AiMenu` next to the editor. The block editor's bubble menu shows **Ask AI** on its own when the `ai` extension is installed.
+Add `Ai` with a transport, then render `AiMenu` next to the editor. `AiToolbar` adds a toolbar button, and the editor's bubble menu shows **Ask AI** on its own when the `ai` extension is installed.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { Ai, createFetchTransport } from "@/components/extensions/ai";
+import { AiMenu } from "@/components/extensions/ai/menu";
+import { AiToolbar } from "@/components/extensions/ai/toolbar";
+import { Markdown } from "@/components/extensions/markdown";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/ai/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({
+        transport: createFetchTransport({ api: "/api/ai" }),
+      }),
+    ],
+  });
+
+  return (
+    <>
+      <RichTextEditor editor={editor}>
+        <RichTextEditor.Toolbar>
+          <RichTextEditor.ControlsGroup>
+            <AiToolbar />
+          </RichTextEditor.ControlsGroup>
+        </RichTextEditor.Toolbar>
+        <RichTextEditor.Content />
+        <RichTextEditor.BubbleMenu editor={editor} />
+      </RichTextEditor>
+      <AiMenu editor={editor} />
+    </>
+  );
+}
+```
+
+Install the [Markdown extension](/docs/extensions/markdown) too, so the model sees headings, lists and links as markdown, and its replies come back with the same formatting. Without it, context and replies are plain text.
+
+<ExtensionPreview slug="ai" />
+
+The previews play back sample replies, so they work without a model.
+
+### With `@editorcn/block-editor`
+
+Add the **Ask AI** slash item. The block editor's bubble menu shows **Ask AI** on its own.
 
 ```tsx
 "use client";
@@ -74,11 +128,7 @@ export function MyBlockEditor() {
 }
 ```
 
-Install the [Markdown extension](/docs/extensions/markdown) too, so the model sees headings, lists and links as markdown, and its replies come back with the same formatting. Without it, context and replies are plain text.
-
 <ExtensionPreview slug="ai" editor="block" />
-
-The preview plays back sample replies, so it works without a model.
 
 ## API route
 
