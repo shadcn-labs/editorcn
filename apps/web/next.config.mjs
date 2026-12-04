@@ -1,5 +1,11 @@
+import { fileURLToPath } from "node:url";
+
 import { createMDX } from "fumadocs-mdx/next";
 import "@editorcn/env/web";
+
+const presetLoader = fileURLToPath(
+  import.meta.resolve("../../scripts/preset-loader.cjs")
+);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -48,6 +54,20 @@ const nextConfig = {
     ];
   },
   transpilePackages: ["@editorcn/extensions", "@editorcn/editor"],
+  turbopack: {
+    rules: Object.fromEntries(
+      ["ts", "tsx"].map((ext) => [
+        `*.${ext}`,
+        {
+          as: `*.${ext}`,
+          condition: {
+            all: [{ path: /^packages\// }, { content: /ec-[a-z0-9]/ }],
+          },
+          loaders: [presetLoader],
+        },
+      ])
+    ),
+  },
 };
 
 const withMDX = createMDX();
