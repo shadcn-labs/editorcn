@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
@@ -156,6 +156,30 @@ export const inlineLivePresets = (
   return inlinePresetClasses(content, label, live);
 };
 
+const themeBlock = (source: string, selector: string) =>
+  new RegExp(`(?:^|\\})\\s*${selector}\\s*\\{([^}]*)\\}`)
+    .exec(source)?.[1]
+    ?.trim() ?? "";
+
+const indent = (body: string) =>
+  body
+    .split("\n")
+    .map((line) => `  ${line.trim()}`)
+    .join("\n");
+
+const themeCss = (name: string) => {
+  const file = resolve(presetsDir, name, "theme.css");
+  if (!existsSync(file)) {
+    return [];
+  }
+  const source = readFileSync(file, "utf-8");
+  const scope = `[data-preset-chrome="${name}"]`;
+  return [
+    `${scope} {\n${indent(themeBlock(source, ":root"))}\n}`,
+    `.dark${scope} {\n${indent(themeBlock(source, "\\.dark"))}\n}`,
+  ];
+};
+
 export const livePresetCss = (
   presets: Map<string, Map<string, string>> = loadLivePresets()
 ) => {
@@ -177,5 +201,6 @@ export const livePresetCss = (
       (item) =>
         `@source inline("${item.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}");`
     );
-  return `${[...variants, ...sources].join("\n")}\n`;
+  const themes = names.flatMap(themeCss);
+  return `${[...variants, ...sources, ...themes].join("\n")}\n`;
 };
