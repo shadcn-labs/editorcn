@@ -22,6 +22,7 @@ import type {
 
 export { AI_SYSTEM_PROMPT, DEFAULT_AI_PRESETS, buildAiPrompt } from "./prompt";
 export { createFetchTransport, readAiStream } from "./transport";
+export { aiSlashCommandItem } from "./slash-command-item";
 export type { FetchTransportOptions } from "./transport";
 export type {
   AiMode,
@@ -54,6 +55,10 @@ export interface AiStorage {
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
     ai: {
+      /** Opens the AI menu over the current selection or block. */
+      aiOpen: () => ReturnType;
+      /** Closes the AI menu when no reply is showing. */
+      aiClose: () => ReturnType;
       /** Starts a request. The reply streams into a preview, not the document. */
       aiSubmit: (options: AiSubmitOptions) => ReturnType;
       /** Writes the preview into the document as one undo step. */
@@ -87,6 +92,7 @@ type AiAction =
   | { type: "chunk"; text: string }
   | { type: "finish" }
   | { type: "error"; error: string }
+  | { type: "open"; from: number; to: number }
   | { type: "clear" };
 
 export const aiPluginKey = new PluginKey<AiState>("ai");
@@ -95,6 +101,7 @@ const IDLE: AiState = {
   error: null,
   from: 0,
   mode: "insert",
+  open: false,
   request: null,
   status: "idle",
   text: "",
@@ -170,6 +177,7 @@ const reduce = (state: AiState, action: AiAction): AiState => {
         error: null,
         from: action.from,
         mode: action.mode,
+        open: true,
         request: action.request,
         status: "streaming",
         text: "",
@@ -191,6 +199,11 @@ const reduce = (state: AiState, action: AiAction): AiState => {
         ? state
         : { ...state, error: action.error, status: "error" };
     }
+    case "open": {
+      return state.status === "idle"
+        ? { ...IDLE, from: action.from, open: true, to: action.to }
+        : state;
+    }
     case "clear": {
       return IDLE;
     }
@@ -201,7 +214,7 @@ const reduce = (state: AiState, action: AiAction): AiState => {
 };
 
 const mapRange = (state: AiState, tr: Transaction): AiState => {
-  if (state.status === "idle" || !tr.docChanged) {
+  if (!(state.open && tr.docChanged)) {
     return state;
   }
   if (state.from === state.to) {
@@ -247,10 +260,17 @@ const renderPreview = (editor: Editor, state: AiState) => {
 
 const decorate = (editor: Editor, state: EditorState) => {
   const ai = aiPluginKey.getState(state);
-  if (!ai || ai.status === "idle") {
+  if (!ai?.open) {
     return null;
   }
   const { doc } = state;
+  if (ai.status === "idle") {
+    return ai.from < ai.to
+      ? DecorationSet.create(doc, [
+          Decoration.inline(ai.from, ai.to, { class: "ext-ai-selected" }),
+        ])
+      : null;
+  }
   const decorations: Decoration[] = [];
   let widgetAt = ai.from;
   if (ai.mode === "replace" && ai.from < ai.to) {
@@ -364,6 +384,19 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           );
         },
 
+      aiClose:
+        () =>
+        ({ state, tr, dispatch }) => {
+          const ai = aiPluginKey.getState(state);
+          if (!ai?.open || ai.status !== "idle") {
+            return false;
+          }
+          if (dispatch) {
+            tr.setMeta(aiPluginKey, { type: "clear" });
+          }
+          return true;
+        },
+
       aiDiscard:
         () =>
         ({ state, tr, dispatch }) => {
@@ -373,6 +406,22 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           if (dispatch) {
             abort();
             tr.setMeta(aiPluginKey, { type: "clear" });
+          }
+          return true;
+        },
+
+      aiOpen:
+        () =>
+        ({ state, tr, dispatch }) => {
+          if (
+            !this.options.transport ||
+            (aiPluginKey.getState(state)?.status ?? "idle") !== "idle"
+          ) {
+            return false;
+          }
+          if (dispatch) {
+            const { from, to } = state.selection;
+            tr.setMeta(aiPluginKey, { from, to, type: "open" });
           }
           return true;
         },
@@ -450,9 +499,11 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
       return {};
     }
     return {
-      Escape: ({ editor }) => editor.commands.aiDiscard(),
+      Escape: ({ editor }) =>
+        editor.commands.aiDiscard() || editor.commands.aiClose(),
       "Mod-Enter": ({ editor }) =>
         getAiState(editor).status === "done" && editor.commands.aiAccept(),
+      "Mod-j": ({ editor }) => editor.commands.aiOpen(),
     };
   },
 

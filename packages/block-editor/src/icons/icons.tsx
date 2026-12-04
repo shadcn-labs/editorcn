@@ -46,6 +46,15 @@ export const HeadingIcon = ({ level }: { level: number }) =>
   );
 
 export const DEFAULT_ICONS: BlockEditorIcons = {
+  aiIcon: (
+    <IconPlaceholder
+      lucide="Sparkles"
+      tabler="IconSparkles"
+      hugeicons="SparklesIcon"
+      phosphor="SparkleIcon"
+      remixicon="RiSparkling2Line"
+    />
+  ),
   alignCenterIcon: (
     <IconPlaceholder
       lucide="AlignCenter"

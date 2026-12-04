@@ -12,6 +12,7 @@ export interface BlockEditorLabels {
   blockquoteLabel?: string;
   codeBlockLabel?: string;
   dividerLabel?: string;
+  askAiLabel?: string;
 }
 
 export type BlockEditorPreset =

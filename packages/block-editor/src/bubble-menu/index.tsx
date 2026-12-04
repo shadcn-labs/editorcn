@@ -4,6 +4,7 @@ import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
 import { Fragment, useCallback } from "react";
 
 import { Separator } from "../ui";
+import { AiButton, bubbleMenuPluginKey, isAiOpen } from "./ai-button";
 import { TextAlignSelector } from "./align-selector";
 import { ColorSelector } from "./color-selector";
 import { LinkSelector } from "./link-selector";
@@ -27,7 +28,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
       if (!ed.isEditable) {
         return false;
       }
-      if (selection.empty || ed.isActive("codeBlock")) {
+      if (selection.empty || ed.isActive("codeBlock") || isAiOpen(ed)) {
         return false;
       }
       if (!selection.empty && !isTextSelection(selection)) {
@@ -46,6 +47,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
     editor.extensionManager.extensions.some((ext) => ext.name === name);
 
   const sections = [
+    { id: "ai", node: <AiButton editor={editor} />, show: has("ai") },
     { id: "node", node: <NodeSelector editor={editor} />, show: true },
     {
       id: "text",
@@ -70,6 +72,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
       className="z-50"
       editor={editor}
       options={{ offset: 8, placement: "top" }}
+      pluginKey={bubbleMenuPluginKey}
       shouldShow={shouldShow}
     >
       <div className="block-editor-bubble-menu flex h-9 animate-block-editor-bubble-pop-in items-center rounded-lg border border-border bg-popover px-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)] [@media(hover:none)_and_(pointer:coarse)]:hidden">

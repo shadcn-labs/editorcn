@@ -90,12 +90,15 @@ export {
   Ai,
   DEFAULT_AI_PRESETS,
   aiPluginKey,
+  aiSlashCommandItem,
   buildAiPrompt,
   createFetchTransport,
   getAiState,
   parseAiResult,
   readAiStream,
 } from "./ai";
+export { AiMenu } from "./ai/menu";
+export type { AiMenuProps } from "./ai/menu";
 export type {
   AiMode,
   AiOptions,

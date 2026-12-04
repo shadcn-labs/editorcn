@@ -24,8 +24,9 @@ import type { SlashCommandSuggestionItem } from "./slash-command";
 
 const ICON_KEYS_BY_ID: Record<
   string,
-  Extract<keyof BlockEditorIcons, `slash${string}`>
+  Extract<keyof BlockEditorIcons, `slash${string}` | "aiIcon">
 > = {
+  ai: "aiIcon",
   blockquote: "slashBlockquoteIcon",
   bulletList: "slashBulletListIcon",
   callout: "slashCalloutIcon",
@@ -53,6 +54,7 @@ const getItemIcon = (
 };
 
 const GROUP_BY_ID: Record<string, string> = {
+  ai: "AI",
   blockquote: "Basic blocks",
   bulletList: "Basic blocks",
   callout: "Basic blocks",

@@ -54,6 +54,8 @@ export interface AiState {
   /** The response streamed so far. */
   text: string;
   error: string | null;
+  /** The AI menu is showing, with or without a reply. */
+  open: boolean;
   request: AiRequest | null;
 }
 

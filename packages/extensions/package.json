@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./ai": "./src/ai/index.ts",
+    "./ai-menu": "./src/ai/menu.tsx",
     "./ai/prompt": "./src/ai/prompt.ts",
     "./ai/style.css": "./src/ai/style.css",
     "./callout": "./src/callout/index.ts",

@@ -230,6 +230,28 @@ describe("ai", () => {
     expect(target.getHTML()).toBe("<p>Oh, Hello there</p>");
   });
 
+  it("opens over the selection and closes only while idle", async () => {
+    const target = create("<p>Hello world</p>", () => chunks("Hi"));
+    select(target, "world");
+
+    expect(target.commands.aiOpen()).toBeTruthy();
+    expect(getAiState(target)).toMatchObject({ from: 7, open: true, to: 12 });
+    expect(target.view.dom.querySelector(".ext-ai-selected")?.textContent).toBe(
+      "world"
+    );
+
+    target.commands.aiSubmit({ prompt: "Shorter" });
+    await settle(target);
+    expect(target.commands.aiClose()).toBeFalsy();
+    expect(getAiState(target).open).toBeTruthy();
+
+    target.commands.aiDiscard();
+    expect(getAiState(target).open).toBeFalsy();
+    target.commands.aiOpen();
+    expect(target.commands.aiClose()).toBeTruthy();
+    expect(getAiState(target).open).toBeFalsy();
+  });
+
   it("does nothing without a transport or prompt", () => {
     const target = create("<p>Hello</p>", () => "x");
     expect(target.commands.aiSubmit({ prompt: "  " })).toBeFalsy();

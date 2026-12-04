@@ -7,7 +7,9 @@
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
-        "lucide-react@>=0.400.0 <2.0.0"
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
       ],
       "description": "The engine for AI writing features. Streams a model reply into a preview next to the selection or below the cursor, then accept it as one undo step, discard it, stop it, or retry. Bring any provider through a transport function, with a fetch helper for Vercel AI SDK routes, markdown-aware context and parsing, and default presets.",
       "files": [
@@ -16,7 +18,15 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ai/menu.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ai/prompt.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/slash-command-item.ts",
           "type": "registry:component"
         },
         {
@@ -57,6 +67,18 @@
         },
         {
           "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
           "type": "registry:component"
         }
       ],
@@ -112,6 +134,10 @@
         },
         {
           "path": "block-editor/bubble-menu/index.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "block-editor/bubble-menu/ai-button.tsx",
           "type": "registry:component"
         },
         {

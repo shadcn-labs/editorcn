@@ -94,3 +94,8 @@
     animation: none;
   }
 }
+
+.ext-ai-selected {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  border-radius: 2px;
+}

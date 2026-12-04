@@ -8,6 +8,8 @@ import {
 } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { RichTextEditor } from "@editorcn/editor";
+import { Ai, aiSlashCommandItem } from "@editorcn/extensions/ai";
+import { AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
@@ -35,9 +37,11 @@ import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import type { ReactNode } from "react";
 
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
 import "@editorcn/block-editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/editor/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -50,6 +54,7 @@ import "@editorcn/extensions/toggle/style.css";
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
 
 interface PreviewConfig {
+  aiMenu?: boolean;
   blockContent?: string;
   content: string;
   extensions: AnyExtension[];
@@ -57,6 +62,18 @@ interface PreviewConfig {
   slashItems?: SlashCommandSuggestionItem[];
 }
 const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
+  ai: {
+    aiMenu: true,
+    content:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also type <code>/ai</code> on an empty line or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({ transport: aiDemoTransport }),
+    ],
+    slashItems: [aiSlashCommandItem],
+    toolbar: null,
+  },
   callout: {
     content:
       '<div data-type="callout" data-variant="info"><p>Click the icon to switch the callout type or remove it. Callouts hold any block content, like lists:</p><ul><li><p>Press Enter on an empty last line to leave the callout.</p></li></ul></div><div data-type="callout" data-variant="tip"><p>Type <code>&gt; [!WARNING]</code> followed by a space in an empty line to create a warning callout.</p></div><div data-type="callout" data-variant="warning" data-emoji="🔥"><p>Callouts can show a custom emoji instead of the icon.</p></div><p></p>',
@@ -181,6 +198,7 @@ const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
     <div className="relative rounded-md border border-border">
       <BlockEditor className="px-4 py-2" editor={editor} />
       <TableHoverOverlay editor={editor} />
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };

@@ -1,0 +1,447 @@
+"use client";
+
+import type { Editor } from "@tiptap/core";
+import {
+  AlignLeft,
+  ArrowUp,
+  Check,
+  Expand,
+  Feather,
+  ListTodo,
+  LoaderCircle,
+  PenLine,
+  RotateCcw,
+  Shrink,
+  Sparkles,
+  SpellCheck,
+  Square,
+  WandSparkles,
+  X,
+} from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+import { aiPluginKey } from ".";
+import { useToolbar, useToolbarEditor } from "../core/context";
+import type { ToolbarComponentProps } from "../core/types";
+import { Button } from "../ui/button";
+import { cn } from "../ui/utils";
+import { DEFAULT_AI_PRESETS } from "./prompt";
+import type { AiPreset, AiState } from "./types";
+
+export interface AiMenuProps extends ToolbarComponentProps {
+  presets?: AiPreset[];
+  icons?: Partial<Record<string, ReactNode>>;
+}
+
+interface MenuItem {
+  group?: string;
+  hint?: string;
+  icon: ReactNode;
+  id: string;
+  label: string;
+  run: () => void;
+}
+
+const DEFAULT_ICONS: Record<string, ReactNode> = {
+  "action-items": <ListTodo />,
+  continue: <PenLine />,
+  "fix-spelling": <SpellCheck />,
+  improve: <WandSparkles />,
+  longer: <Expand />,
+  shorter: <Shrink />,
+  simplify: <Feather />,
+  summarize: <AlignLeft />,
+};
+
+const GAP = 8;
+const MAX_WIDTH = 576;
+const MIN_LIST = 120;
+const isMac = () =>
+  typeof navigator !== "undefined" &&
+  /Mac|iPhone|iPad/.test(navigator.platform);
+
+const FLOATING_SHADOW = "shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]";
+
+const readState = (editor: Editor): AiState | undefined =>
+  aiPluginKey.getState(editor.state);
+
+const useAiState = (editor: Editor | null) => {
+  const [state, setState] = useState(() =>
+    editor ? readState(editor) : undefined
+  );
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+    const update = () => setState(readState(editor));
+    update();
+    editor.on("transaction", update);
+    return () => {
+      editor.off("transaction", update);
+    };
+  }, [editor]);
+  return state;
+};
+
+const anchorRect = (editor: Editor, ai: AiState) => {
+  const { view } = editor;
+  if (ai.status !== "idle") {
+    const preview = view.dom.querySelector(".ext-ai-preview");
+    return preview ? preview.getBoundingClientRect() : null;
+  }
+  try {
+    const { size } = view.state.doc.content;
+    const start = view.coordsAtPos(Math.min(ai.from, size));
+    const end = view.coordsAtPos(Math.min(ai.to, size));
+    return { bottom: end.bottom, top: start.top };
+  } catch {
+    return null;
+  }
+};
+
+const usePlacement = (editor: Editor) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const place = () => {
+      const element = ref.current;
+      const ai = readState(editor);
+      const rect = ai && anchorRect(editor, ai);
+      if (element && rect && !editor.isDestroyed) {
+        const box = editor.view.dom.getBoundingClientRect();
+        const width = Math.min(
+          box.width,
+          MAX_WIDTH,
+          window.innerWidth - GAP * 2
+        );
+        const bar = element.firstElementChild as HTMLElement | null;
+        const barHeight = bar?.offsetHeight ?? 0;
+        let top = rect.bottom + GAP;
+        if (
+          top + barHeight + MIN_LIST > window.innerHeight - GAP &&
+          rect.top - GAP - element.offsetHeight > GAP
+        ) {
+          top = rect.top - GAP - element.offsetHeight;
+        }
+        element.style.setProperty(
+          "--ext-ai-list-max",
+          `${Math.max(MIN_LIST, window.innerHeight - top - barHeight - GAP * 2)}px`
+        );
+        const left = Math.max(
+          GAP,
+          Math.min(box.left, window.innerWidth - width - GAP)
+        );
+        element.style.width = `${width}px`;
+        element.style.left = `${left}px`;
+        element.style.top = `${top}px`;
+        element.style.visibility = "visible";
+      }
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    return () => cancelAnimationFrame(frame);
+  }, [editor]);
+  return ref;
+};
+
+const AiMenuPanel = ({
+  ai,
+  editor,
+  icons,
+  presets,
+}: {
+  ai: AiState;
+  editor: Editor;
+  icons: Record<string, ReactNode>;
+  presets: AiPreset[];
+}) => {
+  const { labels } = useToolbar();
+  const ref = usePlacement(editor);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(-1);
+  const streaming = ai.status === "streaming";
+  const trimmed = query.trim();
+
+  const submit = useCallback(
+    (options: { prompt: string; mode?: AiPreset["mode"]; task?: string }) => {
+      editor.commands.aiSubmit(options);
+      setQuery("");
+      setActive(-1);
+    },
+    [editor]
+  );
+
+  const close = useCallback(() => {
+    if (!editor.commands.aiDiscard()) {
+      editor.commands.aiClose();
+    }
+    editor.commands.focus();
+  }, [editor]);
+
+  const accept = useCallback(() => {
+    editor.chain().focus().aiAccept().run();
+  }, [editor]);
+
+  const items: MenuItem[] = (() => {
+    if (ai.status === "idle") {
+      const hasSelection = ai.from < ai.to;
+      const needle = trimmed.toLowerCase();
+      return presets
+        .filter((preset) => hasSelection || preset.mode !== "replace")
+        .filter((preset) => preset.label.toLowerCase().includes(needle))
+        .map((preset) => ({
+          group: preset.group,
+          icon: icons[preset.id] ?? <Sparkles />,
+          id: preset.id,
+          label: preset.label,
+          run: () =>
+            submit({
+              mode: preset.mode,
+              prompt: preset.prompt,
+              task: preset.id,
+            }),
+        }));
+    }
+    if (ai.status === "done") {
+      return [
+        {
+          hint: isMac() ? "⌘↵" : "Ctrl ↵",
+          icon: <Check />,
+          id: "accept",
+          label: labels.aiAccept,
+          run: accept,
+        },
+        {
+          hint: "Esc",
+          icon: <X />,
+          id: "discard",
+          label: labels.aiDiscard,
+          run: close,
+        },
+        {
+          icon: <RotateCcw />,
+          id: "retry",
+          label: labels.aiRetry,
+          run: () => editor.commands.aiRetry(),
+        },
+      ];
+    }
+    if (ai.status === "error") {
+      return [
+        {
+          icon: <RotateCcw />,
+          id: "retry",
+          label: labels.aiRetry,
+          run: () => editor.commands.aiRetry(),
+        },
+        {
+          hint: "Esc",
+          icon: <X />,
+          id: "discard",
+          label: labels.aiDiscard,
+          run: close,
+        },
+      ];
+    }
+    return [];
+  })();
+
+  let selected = active;
+  if (active === -1) {
+    selected = trimmed ? -1 : 0;
+  }
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (ai.status !== "idle") {
+      return;
+    }
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) {
+        editor.commands.aiClose();
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+    };
+  }, [ai.status, editor, ref]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const count = items.length;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      if (ai.status === "done") {
+        accept();
+      }
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (streaming) {
+        return;
+      }
+      if (selected === -1) {
+        submit({ prompt: trimmed });
+      } else {
+        items[selected]?.run();
+      }
+    } else if (event.key === "ArrowDown" && count > 0) {
+      event.preventDefault();
+      setActive((selected + 1) % count);
+    } else if (event.key === "ArrowUp" && count > 0) {
+      event.preventDefault();
+      setActive((selected - 1 + count) % count);
+    }
+  };
+
+  let status: ReactNode = <Sparkles />;
+  let placeholder = labels.aiPlaceholder;
+  if (streaming) {
+    status = (
+      <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+    );
+    placeholder = labels.aiWriting;
+  } else if (ai.status === "error") {
+    placeholder = ai.error ?? labels.aiError;
+  }
+
+  const groups: { name?: string; items: [MenuItem, number][] }[] = [];
+  for (const [index, item] of items.entries()) {
+    const last = groups.at(-1);
+    if (last && last.name === item.group) {
+      last.items.push([item, index]);
+    } else {
+      groups.push({ items: [[item, index]], name: item.group });
+    }
+  }
+
+  return (
+    <div
+      ref={ref}
+      data-ext-floating
+      role="dialog"
+      aria-label={labels.aiAsk}
+      className="ext-ai-menu fixed z-60 flex flex-col items-start gap-1.5 text-popover-foreground"
+      style={{ visibility: "hidden" }}
+    >
+      <div
+        className={cn(
+          "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+          FLOATING_SHADOW
+        )}
+      >
+        {status}
+        <input
+          ref={inputRef}
+          aria-label={labels.aiAsk}
+          className="ext-ai-input h-full min-w-0 flex-1 border-none bg-transparent text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground read-only:cursor-default"
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setActive(-1);
+          }}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          readOnly={streaming}
+          value={streaming ? "" : query}
+        />
+        {streaming ? (
+          <Button
+            className="h-7 text-muted-foreground"
+            onClick={() => editor.commands.aiStop()}
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <Square className="size-3! fill-current" />
+            {labels.aiStop}
+          </Button>
+        ) : (
+          <Button
+            className="h-7 w-7 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+            disabled={!trimmed}
+            onClick={() => submit({ prompt: trimmed })}
+            onMouseDown={(event) => event.preventDefault()}
+            size="icon-sm"
+            tooltip={labels.aiSend}
+          >
+            <ArrowUp />
+          </Button>
+        )}
+      </div>
+      {items.length > 0 && (
+        <div
+          role="menu"
+          className={cn(
+            "ext-ai-list max-h-[min(18rem,var(--ext-ai-list-max))] w-60 max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
+            FLOATING_SHADOW
+          )}
+        >
+          {groups.map((group) => (
+            <div key={group.name ?? group.items[0]?.[0].id} role="group">
+              {group.name && (
+                <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
+                  {group.name}
+                </div>
+              )}
+              {group.items.map(([item, index]) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  data-active={index === selected || undefined}
+                  className="ext-ai-item flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+                  onClick={item.run}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onPointerMove={() => setActive(index)}
+                >
+                  {item.icon}
+                  <span className="flex-1 truncate">{item.label}</span>
+                  {item.hint && (
+                    <kbd className="font-sans text-xs text-muted-foreground">
+                      {item.hint}
+                    </kbd>
+                  )}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const AiMenu = ({
+  editor: editorProp,
+  icons,
+  presets = DEFAULT_AI_PRESETS,
+}: AiMenuProps) => {
+  const editor = useToolbarEditor(editorProp);
+  const ai = useAiState(editor);
+
+  if (!(editor && ai?.open && editor.isEditable)) {
+    return null;
+  }
+
+  return createPortal(
+    <AiMenuPanel
+      ai={ai}
+      editor={editor}
+      icons={{ ...DEFAULT_ICONS, ...icons }}
+      presets={presets}
+    />,
+    document.body
+  );
+};
