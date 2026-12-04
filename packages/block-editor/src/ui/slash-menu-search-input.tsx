@@ -13,7 +13,7 @@ const SlashMenuSearchInput = React.forwardRef<
     ref={ref}
     type="text"
     className={cn(
-      "block-editor-slash-menu-search-input h-full w-full min-w-0 border-none bg-transparent text-sm [font-family:inherit] text-popover-foreground outline-none placeholder:text-muted-foreground",
+      "block-editor-slash-menu-search-input ec-block-editor-slash-menu-search-input outline-none",
       className
     )}
     {...props}

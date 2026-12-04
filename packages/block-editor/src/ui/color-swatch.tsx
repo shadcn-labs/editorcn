@@ -31,17 +31,17 @@ const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>(
         aria-label={label}
         title={label}
         className={cn(
-          "block-editor-color-swatch inline-flex size-6 cursor-pointer items-center justify-center rounded-[999px] border border-transparent p-0 [transition:transform_120ms_cubic-bezier(0.34,1.56,0.64,1),all_100ms_ease-out] hover:[transform:scale(1.1)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring focus-visible:outline-solid active:[transform:scale(0.96)]",
+          "block-editor-color-swatch inline-flex ec-block-editor-color-swatch cursor-pointer items-center justify-center",
           variant === "text"
-            ? "block-editor-color-swatch--text border-(--swatch-color) bg-transparent text-(--swatch-color)"
-            : "block-editor-color-swatch--highlight border-transparent bg-(--swatch-color) text-(--swatch-check)",
+            ? "block-editor-color-swatch--text ec-block-editor-color-swatch-text"
+            : "block-editor-color-swatch--highlight ec-block-editor-color-swatch-highlight",
           active && "block-editor-color-swatch--active",
           active &&
             variant === "text" &&
-            "border-(--swatch-color) bg-(--swatch-color) text-(--swatch-check)",
+            "ec-block-editor-color-swatch-text-active",
           active &&
             variant === "highlight" &&
-            "shadow-[0_0_0_2px_color-mix(in_srgb,var(--swatch-color)_55%,var(--popover-foreground))]"
+            "ec-block-editor-color-swatch-highlight-active"
         )}
         style={
           {
@@ -54,7 +54,7 @@ const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>(
       >
         {variant === "text" && !active ? (
           <span
-            className="block-editor-color-glyph text-[0.625rem] leading-none font-bold"
+            className="block-editor-color-glyph ec-block-editor-color-glyph"
             aria-hidden="true"
           >
             A
@@ -62,7 +62,7 @@ const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>(
         ) : null}
         {active ? (
           <span
-            className="block-editor-color-check flex size-3 items-center justify-center text-(--swatch-check) [&_svg]:size-full"
+            className="block-editor-color-check flex ec-block-editor-color-check items-center justify-center"
             aria-hidden="true"
           >
             <svg

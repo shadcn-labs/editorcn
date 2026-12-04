@@ -8,10 +8,11 @@ export interface DropdownProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const alignClass: Record<string, string> = {
-  align: "block-editor-bubble-dropdown--align min-w-[130px]",
+  align:
+    "block-editor-bubble-dropdown--align ec-block-editor-bubble-dropdown-align",
   default: "",
   language:
-    "block-editor-bubble-dropdown--language max-h-80 min-w-40 overflow-y-auto [scrollbar-width:thin]",
+    "block-editor-bubble-dropdown--language ec-block-editor-bubble-dropdown-language overflow-y-auto",
 };
 
 const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
@@ -62,7 +63,7 @@ const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
     );
 
     const cls = cn(
-      "block-editor-bubble-dropdown absolute top-full left-0 z-1000 mt-1 min-w-[150px] origin-top-left animate-block-editor-bubble-pop-in rounded-lg border border-border bg-popover p-1 shadow-[0_8px_24px_rgba(0,0,0,0.15)]",
+      "block-editor-bubble-dropdown absolute top-full left-0 z-1000 ec-block-editor-bubble-dropdown origin-top-left",
       alignClass[align],
       className
     );
@@ -86,8 +87,9 @@ const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
         <div
           aria-hidden="true"
           className={cn(
-            "block-editor-bubble-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 rounded-sm bg-[color-mix(in_srgb,var(--primary)_6%,transparent)] opacity-0 [transition:top_220ms_cubic-bezier(0.22,1,0.36,1),left_220ms_cubic-bezier(0.22,1,0.36,1),width_220ms_cubic-bezier(0.22,1,0.36,1),height_220ms_cubic-bezier(0.22,1,0.36,1),opacity_150ms_ease-out]",
-            pill && "block-editor-bubble-dropdown-pill--visible opacity-100"
+            "block-editor-bubble-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 ec-block-editor-bubble-dropdown-pill",
+            pill &&
+              "block-editor-bubble-dropdown-pill--visible ec-block-editor-bubble-dropdown-pill-visible"
           )}
           style={
             pill

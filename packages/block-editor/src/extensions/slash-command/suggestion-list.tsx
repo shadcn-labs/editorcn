@@ -231,9 +231,9 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
             groups.map((group) => (
               <div
                 key={group.label}
-                className="block-editor-slash-menu-group flex flex-col not-first:mt-1"
+                className="block-editor-slash-menu-group flex flex-col ec-block-editor-slash-menu-group"
               >
-                <div className="block-editor-slash-menu-group-label px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
+                <div className="block-editor-slash-menu-group-label ec-block-editor-slash-menu-group-label">
                   {group.label}
                 </div>
                 {group.items.map(({ item, index }) => (
@@ -244,7 +244,7 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
                     onClick={() => selectItem(index)}
                     onMouseEnter={() => setSelectedIndex(index)}
                   >
-                    <span className="block-editor-slash-menu-item-icon flex size-4 shrink-0 items-center justify-center text-muted-foreground [transition:color_150ms_ease-out] [&_svg]:size-full">
+                    <span className="block-editor-slash-menu-item-icon flex ec-block-editor-slash-menu-item-icon shrink-0 items-center justify-center">
                       {getItemIcon(item, icons)}
                     </span>
                     <span className="block-editor-slash-menu-item-label truncate">
@@ -255,7 +255,7 @@ const SuggestionList = forwardRef<SuggestionListHandle, SuggestionListProps>(
               </div>
             ))
           ) : (
-            <div className="block-editor-slash-menu-empty px-2 py-6 text-center text-sm text-muted-foreground">
+            <div className="block-editor-slash-menu-empty ec-block-editor-slash-menu-empty">
               No results for “{searchQuery}”
             </div>
           )}
