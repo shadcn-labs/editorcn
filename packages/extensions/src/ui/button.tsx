@@ -15,9 +15,9 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  default: "px-2.5",
-  icon: "ext-btn--icon w-8 px-0",
-  "icon-sm": "ext-btn--icon-sm w-7 px-0",
+  default: "ec-ext-btn-default",
+  icon: "ext-btn--icon ec-ext-btn-icon",
+  "icon-sm": "ext-btn--icon-sm ec-ext-btn-icon-sm",
 };
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -42,11 +42,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const tooltipHandlers = useTooltip(tooltip, tooltipSide);
 
     const cls = cn(
-      "ext-btn inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-transparent bg-transparent text-[0.8125rem] font-medium whitespace-nowrap text-inherit outline-none [transition:background-color_150ms_ease-out,color_150ms_ease-out,border-color_150ms_ease-out,scale_100ms_ease-out] hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:scale-96 disabled:pointer-events-none disabled:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      "ext-btn inline-flex ec-ext-btn shrink-0 cursor-pointer items-center justify-center whitespace-nowrap outline-none disabled:pointer-events-none [&>svg]:shrink-0",
       sizeClasses[size],
-      active && "ext-btn--active bg-accent text-accent-foreground",
-      danger &&
-        "ext-btn--danger text-destructive hover:bg-destructive/10 hover:text-destructive",
+      active && "ext-btn--active ec-ext-btn-active",
+      danger && "ext-btn--danger ec-ext-btn-danger",
       className
     );
 

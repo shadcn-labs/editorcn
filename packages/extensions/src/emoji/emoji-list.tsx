@@ -102,7 +102,7 @@ const EmojiList = forwardRef<EmojiListHandle, EmojiListProps>(
       <DropdownMenuContent
         activeItem={activeItem}
         aria-label="Emoji"
-        className="ext-emoji-list z-60 max-h-72 w-72 overflow-y-auto"
+        className="ext-emoji-list z-60 ec-ext-emoji-list overflow-y-auto"
         id={listId}
         ref={listRef}
         role="listbox"
@@ -112,7 +112,7 @@ const EmojiList = forwardRef<EmojiListHandle, EmojiListProps>(
           return (
             <DropdownMenuItem
               aria-selected={index === selected}
-              className="gap-2.5"
+              className="ec-ext-emoji-item"
               id={`${listId}-${index}`}
               key={item.emoji}
               onClick={() => select(index)}
@@ -122,15 +122,15 @@ const EmojiList = forwardRef<EmojiListHandle, EmojiListProps>(
             >
               <span
                 aria-hidden
-                className="ext-emoji-glyph flex size-6 shrink-0 items-center justify-center text-[1.125rem] leading-none"
+                className="ext-emoji-glyph flex ec-ext-emoji-glyph shrink-0 items-center justify-center"
               >
                 {withTone(item, tone)}
               </span>
-              <span className="ext-emoji-name min-w-0 flex-1 truncate">
+              <span className="ext-emoji-name ec-ext-emoji-name flex-1 truncate">
                 {capitalize(item.name)}
               </span>
               {shortcode && (
-                <span className="ext-emoji-shortcode max-w-28 shrink-0 truncate font-mono text-[0.6875rem] text-muted-foreground">
+                <span className="ext-emoji-shortcode ec-ext-emoji-shortcode shrink-0 truncate">
                   :{shortcode}:
                 </span>
               )}
