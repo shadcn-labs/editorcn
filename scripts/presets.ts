@@ -161,23 +161,37 @@ const themeBlock = (source: string, selector: string) =>
     .exec(source)?.[1]
     ?.trim() ?? "";
 
-const indent = (body: string) =>
-  body
-    .split("\n")
-    .map((line) => `  ${line.trim()}`)
-    .join("\n");
+const declarations = (body: string) =>
+  Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(
+      ([, property = "", value = ""]) => [property, value.trim()] as const
+    )
+  );
 
-const themeCss = (name: string) => {
+export const presetTheme = (name: string) => {
   const file = resolve(presetsDir, name, "theme.css");
   if (!existsSync(file)) {
-    return [];
+    return;
   }
   const source = readFileSync(file, "utf-8");
+  return {
+    dark: declarations(themeBlock(source, "\\.dark")),
+    light: declarations(themeBlock(source, ":root")),
+  };
+};
+
+const ruleCss = (selector: string, vars: Record<string, string>) =>
+  `${selector} {\n${Object.entries(vars)
+    .map(([property, value]) => `  ${property}: ${value};`)
+    .join("\n")}\n}`;
+
+const themeCss = (name: string) => {
+  const theme = presetTheme(name);
+  if (!theme) {
+    return [];
+  }
   const scope = `[data-preset-chrome="${name}"]`;
-  return [
-    `${scope} {\n${indent(themeBlock(source, ":root"))}\n}`,
-    `.dark${scope} {\n${indent(themeBlock(source, "\\.dark"))}\n}`,
-  ];
+  return [ruleCss(scope, theme.light), ruleCss(`.dark${scope}`, theme.dark)];
 };
 
 export const livePresetCss = (
