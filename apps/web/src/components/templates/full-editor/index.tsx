@@ -9,7 +9,7 @@ import {
 import type { RichTextEditorVariant } from "@editorcn/editor";
 import { Ai } from "@editorcn/extensions/ai";
 import type { AiTransport } from "@editorcn/extensions/ai";
-import { AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import {
@@ -119,7 +119,9 @@ const FullEditorInner = ({
           editor={editor}
           markdownFilename={markdownFilename}
         />
-        <RichTextEditor.BubbleMenu editor={editor} />
+        <RichTextEditor.BubbleMenu editor={editor}>
+          {aiTransport && <AiBubbleButton editor={editor} />}
+        </RichTextEditor.BubbleMenu>
         <RichTextEditor.Content className="px-2" />
         <RichTextEditor.Footer showWordCount />
       </RichTextEditor>

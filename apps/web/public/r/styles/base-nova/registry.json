@@ -141,10 +141,6 @@
           "type": "registry:component"
         },
         {
-          "path": "block-editor/bubble-menu/ai-button.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "block-editor/bubble-menu/align-selector.tsx",
           "type": "registry:component"
         },
@@ -588,10 +584,6 @@
         },
         {
           "path": "editor/bubble-menu/index.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "editor/bubble-menu/ai-button.tsx",
           "type": "registry:component"
         },
         {

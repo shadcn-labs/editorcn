@@ -9,7 +9,7 @@ import {
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { RichTextEditor } from "@editorcn/editor";
 import { Ai, aiSlashCommandItem } from "@editorcn/extensions/ai";
-import { AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { AiToolbar } from "@editorcn/extensions/ai-toolbar";
 import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
@@ -175,7 +175,11 @@ const ToolbarEditorPreview = ({ config }: { config: PreviewConfig }) => {
         <RichTextEditor.Content>
           <TableHoverOverlay editor={editor} />
         </RichTextEditor.Content>
-        {config.aiMenu && <RichTextEditor.BubbleMenu editor={editor} />}
+        {config.aiMenu && (
+          <RichTextEditor.BubbleMenu editor={editor}>
+            <AiBubbleButton editor={editor} />
+          </RichTextEditor.BubbleMenu>
+        )}
       </RichTextEditor>
       {config.aiMenu && <AiMenu editor={editor} />}
     </div>
@@ -201,7 +205,15 @@ const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
 
   return (
     <div className="relative rounded-md border border-border">
-      <BlockEditor className="px-4 py-2" editor={editor} />
+      <BlockEditor
+        bubbleMenuItems={
+          config.aiMenu ? (
+            <AiBubbleButton className="h-7" editor={editor} />
+          ) : undefined
+        }
+        className="px-4 py-2"
+        editor={editor}
+      />
       <TableHoverOverlay editor={editor} />
       {config.aiMenu && <AiMenu editor={editor} />}
     </div>

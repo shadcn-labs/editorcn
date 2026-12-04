@@ -12,7 +12,6 @@ export interface BlockEditorLabels {
   blockquoteLabel?: string;
   codeBlockLabel?: string;
   dividerLabel?: string;
-  askAiLabel?: string;
 }
 
 export type BlockEditorPreset =
@@ -22,6 +21,7 @@ export type BlockEditorPreset =
 
 export interface BlockEditorProps {
   editor: Editor | null;
+  bubbleMenuItems?: ReactNode;
   children?: ReactNode;
   className?: string;
   labels?: Partial<BlockEditorLabels>;
@@ -31,6 +31,7 @@ export interface BlockEditorProps {
 
 export interface BlockEditorContextValue {
   editor: Editor | null;
+  bubbleMenuItems?: ReactNode;
   labels: BlockEditorLabels;
   icons: BlockEditorIcons;
   preset: BlockEditorPreset;

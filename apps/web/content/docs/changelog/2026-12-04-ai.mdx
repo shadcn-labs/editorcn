@@ -14,7 +14,7 @@ npx shadcn@latest add "https://www.rtecn.space/r/ai.json"
 
 - **Preview first**: replies stream into a preview below the text. The document and undo history stay untouched until you accept, and one undo removes an accepted reply.
 - **AI menu**: a prompt bar with presets such as Improve writing, Fix spelling & grammar, Summarize and Continue writing, plus Stop, Accept, Discard and Try again.
-- **Both editors**: **Ask AI** appears in the bubble menu of both editors when the extension is installed. The toolbar editor gets an `AiToolbar` button, and the block editor gets a `/ai` slash command. <kbd>Mod</kbd>+<kbd>J</kbd> opens the menu anywhere.
+- **Both editors**: `AiBubbleButton` adds **Ask AI** to the bubble menu of either editor, which now takes extra buttons from extensions. The toolbar editor gets an `AiToolbar` button, and the block editor gets a `/ai` slash command. <kbd>Mod</kbd>+<kbd>J</kbd> opens the menu anywhere.
 - **Any provider**: requests go through a `transport` function, so your API key stays on your server. `createFetchTransport` pairs with a Vercel AI SDK route for OpenAI, Anthropic, Google and others.
 - **Markdown-aware**: with the [Markdown extension](/docs/extensions/markdown), the model sees and returns markdown, so headings, lists and links keep their formatting.
 

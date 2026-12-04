@@ -50,7 +50,7 @@
       "type": "registry:component"
     },
     {
-      "content": "import type { Editor, Range } from \"@tiptap/core\";\nimport type { ReactNode } from \"react\";\n\nexport interface ToolbarComponentProps {\n  className?: string;\n  editor?: Editor | null;\n  size?: \"icon\" | \"icon-lg\" | \"icon-sm\";\n}\n\nexport interface SlashCommandItem {\n  id: string;\n  title: string;\n  description: string;\n  keywords: string[];\n  icon?: ReactNode;\n  command: (props: { editor: Editor; range: Range }) => void;\n}\n",
+      "content": "import type { Editor, Range } from \"@tiptap/core\";\nimport type { ReactNode } from \"react\";\n\nexport interface ToolbarComponentProps {\n  className?: string;\n  editor?: Editor | null;\n  size?: \"icon\" | \"icon-lg\" | \"icon-sm\";\n}\n\nexport interface SlashCommandItem {\n  id: string;\n  title: string;\n  description: string;\n  keywords: string[];\n  icon?: ReactNode;\n  group?: string;\n  command: (props: { editor: Editor; range: Range }) => void;\n}\n",
       "path": "extensions/core/types.ts",
       "target": "@components/extensions/core/types.ts",
       "type": "registry:component"

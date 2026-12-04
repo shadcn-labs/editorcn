@@ -97,8 +97,8 @@ export {
   parseAiResult,
   readAiStream,
 } from "./ai";
-export { AiMenu } from "./ai/menu";
-export type { AiMenuProps } from "./ai/menu";
+export { AiBubbleButton, AiMenu } from "./ai/menu";
+export type { AiBubbleButtonProps, AiMenuProps } from "./ai/menu";
 export { AiToolbar } from "./ai/toolbar";
 export type { AiToolbarProps } from "./ai/toolbar";
 export type {

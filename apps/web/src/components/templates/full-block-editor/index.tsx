@@ -7,7 +7,7 @@ import {
 } from "@editorcn/block-editor";
 import { Ai } from "@editorcn/extensions/ai";
 import type { AiTransport } from "@editorcn/extensions/ai";
-import { AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import {
@@ -119,7 +119,15 @@ const FullBlockEditorInner = ({
 
   return (
     <div className={cn("relative", className)}>
-      <BlockEditor editor={editor} className="px-2" />
+      <BlockEditor
+        bubbleMenuItems={
+          aiTransport ? (
+            <AiBubbleButton className="h-7" editor={editor} />
+          ) : undefined
+        }
+        className="px-2"
+        editor={editor}
+      />
       <TableHoverOverlay editor={editor} />
       {aiTransport && <AiMenu editor={editor} />}
     </div>

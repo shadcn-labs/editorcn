@@ -30,6 +30,7 @@ import { createPortal } from "react-dom";
 
 import { aiPluginKey } from ".";
 import { useToolbar, useToolbarEditor } from "../core/context";
+import { extensionPresent } from "../core/detection";
 import type { ToolbarComponentProps } from "../core/types";
 import { Button } from "../ui/button";
 import { cn } from "../ui/utils";
@@ -459,5 +460,35 @@ export const AiMenu = ({
       presets={presets}
     />,
     document.body
+  );
+};
+
+export interface AiBubbleButtonProps extends ToolbarComponentProps {
+  label?: string;
+}
+
+export const AiBubbleButton = ({
+  className,
+  editor: editorProp,
+  label,
+}: AiBubbleButtonProps) => {
+  const { labels } = useToolbar();
+  const editor = useToolbarEditor(editorProp);
+
+  if (!(editor && extensionPresent(editor, "ai"))) {
+    return null;
+  }
+
+  return (
+    <Button
+      className={cn("ext-ai-bubble-btn", className)}
+      onClick={() =>
+        editor.chain().aiOpen().setMeta("hideBubbleMenu", true).run()
+      }
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      <Sparkles />
+      {label ?? labels.aiAsk}
+    </Button>
   );
 };

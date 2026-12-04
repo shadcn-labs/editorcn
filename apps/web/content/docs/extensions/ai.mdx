@@ -22,7 +22,7 @@ This installs `extensions/ai`, `extensions/core/`, and the styles at `extensions
 
 ## Usage
 
-Add `Ai` with a transport, then render `AiMenu` next to the editor. `AiToolbar` adds a toolbar button, and the editor's bubble menu shows **Ask AI** on its own when the `ai` extension is installed.
+Add `Ai` with a transport, then render `AiMenu` next to the editor. `AiToolbar` adds a toolbar button, and `AiBubbleButton` adds **Ask AI** to the bubble menu.
 
 ```tsx
 "use client";
@@ -32,7 +32,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 
 import { RichTextEditor } from "@/components/editor";
 import { Ai, createFetchTransport } from "@/components/extensions/ai";
-import { AiMenu } from "@/components/extensions/ai/menu";
+import { AiBubbleButton, AiMenu } from "@/components/extensions/ai/menu";
 import { AiToolbar } from "@/components/extensions/ai/toolbar";
 import { Markdown } from "@/components/extensions/markdown";
 
@@ -56,11 +56,13 @@ export function MyEditor() {
       <RichTextEditor editor={editor}>
         <RichTextEditor.Toolbar>
           <RichTextEditor.ControlsGroup>
-            <AiToolbar />
+            <AiToolbar editor={editor} />
           </RichTextEditor.ControlsGroup>
         </RichTextEditor.Toolbar>
         <RichTextEditor.Content />
-        <RichTextEditor.BubbleMenu editor={editor} />
+        <RichTextEditor.BubbleMenu editor={editor}>
+          <AiBubbleButton editor={editor} />
+        </RichTextEditor.BubbleMenu>
       </RichTextEditor>
       <AiMenu editor={editor} />
     </>
@@ -76,7 +78,7 @@ The previews play back sample replies, so they work without a model.
 
 ### With `@editorcn/block-editor`
 
-Add the **Ask AI** slash item. The block editor's bubble menu shows **Ask AI** on its own.
+Add the **Ask AI** slash item, and pass `AiBubbleButton` to `bubbleMenuItems`.
 
 ```tsx
 "use client";
@@ -95,7 +97,7 @@ import {
   aiSlashCommandItem,
   createFetchTransport,
 } from "@/components/extensions/ai";
-import { AiMenu } from "@/components/extensions/ai/menu";
+import { AiBubbleButton, AiMenu } from "@/components/extensions/ai/menu";
 import { Markdown } from "@/components/extensions/markdown";
 
 import "@/components/block-editor/style.css";
@@ -121,7 +123,10 @@ export function MyBlockEditor() {
 
   return (
     <>
-      <BlockEditor editor={editor} />
+      <BlockEditor
+        editor={editor}
+        bubbleMenuItems={<AiBubbleButton editor={editor} />}
+      />
       <AiMenu editor={editor} />
     </>
   );

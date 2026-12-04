@@ -26,7 +26,6 @@ export interface BlockEditorIcons {
   alignLeftIcon: React.ReactNode;
   alignCenterIcon: React.ReactNode;
   alignRightIcon: React.ReactNode;
-  aiIcon: React.ReactNode;
   linkIcon: React.ReactNode;
   unlinkIcon: React.ReactNode;
   checkIcon: React.ReactNode;
