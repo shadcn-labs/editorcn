@@ -687,7 +687,7 @@ const PreviewPanel = ({
       </div>
     </div>
     <div
-      className="rounded-lg border border-border/60 bg-background px-3 py-8 sm:px-8 sm:py-12"
+      className="overflow-hidden rounded-lg border border-border/60 bg-background sm:px-8 sm:py-12"
       style={
         spacing === null
           ? undefined
@@ -695,7 +695,7 @@ const PreviewPanel = ({
       }
     >
       <div
-        className="mx-auto max-w-3xl [&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto"
+        className="mx-auto max-w-3xl max-sm:[&_.rte-root]:rounded-none! max-sm:[&_.rte-root]:border-0! max-sm:[&>*]:rounded-none max-sm:[&>*]:border-0 [&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto"
         key={preview}
       >
         <TemplateDemo name={preview} />
