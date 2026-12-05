@@ -1,26 +1,48 @@
 "use client";
 
-import { PaletteIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { PRESETS } from "@/constants/presets";
-import type { PresetName } from "@/constants/presets";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { COLORS, PRESETS } from "@/constants/presets";
+import type { ColorName, PresetName } from "@/constants/presets";
 import { cn } from "@/lib/utils";
+
+const useRootAttribute = (name: string, value: string | undefined) => {
+  useEffect(() => {
+    const root = document.documentElement;
+    if (value === undefined) {
+      root.removeAttribute(name);
+    } else {
+      root.setAttribute(name, value);
+    }
+    return () => root.removeAttribute(name);
+  }, [name, value]);
+};
+
+const Swatch = ({ className }: { className?: string }) => (
+  <span
+    aria-hidden
+    className={cn("size-3 shrink-0 rounded-full", className ?? "bg-primary")}
+  />
+);
 
 export const HomePresetMenu = () => {
   const [preset, setPreset] = useState<PresetName>("default");
+  const [color, setColor] = useState<ColorName>();
+  const active = COLORS.find((item) => item.name === color);
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (preset === "default") {
-      delete root.dataset.presetChrome;
-    } else {
-      root.dataset.presetChrome = preset;
-    }
-    return () => {
-      delete root.dataset.presetChrome;
-    };
-  }, [preset]);
+  useRootAttribute(
+    "data-preset-chrome",
+    preset === "default" ? undefined : preset
+  );
+  useRootAttribute("data-preset-color", color);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6">
@@ -29,7 +51,7 @@ export const HomePresetMenu = () => {
         className="pointer-events-auto flex animate-in items-center gap-1 rounded-xl border border-border/60 bg-background/80 p-1 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] backdrop-blur-xl duration-200 fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none"
         role="group"
       >
-        <span className="flex items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground">
+        <span className="hidden items-center gap-1.5 px-2 text-xs font-medium text-muted-foreground sm:flex">
           <PaletteIcon aria-hidden className="size-3.5" />
           Preset
         </span>
@@ -49,6 +71,54 @@ export const HomePresetMenu = () => {
             </button>
           ))}
         </div>
+        <DropdownMenu sounds>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label="Accent color"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:bg-muted data-[state=open]:text-foreground motion-reduce:transition-none"
+              type="button"
+            >
+              <Swatch className={active?.swatch} />
+              <span className="hidden sm:inline">
+                {active?.label ?? "Color"}
+              </span>
+              <ChevronDownIcon aria-hidden className="size-3" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="min-w-40"
+            collisionPadding={8}
+            onCloseAutoFocus={(event) => event.preventDefault()}
+            side="top"
+            sideOffset={8}
+          >
+            <DropdownMenuItem
+              onSelect={() => setColor(undefined)}
+              sound="click"
+            >
+              <Swatch />
+              Preset color
+              {color === undefined ? (
+                <CheckIcon aria-hidden className="ml-auto" />
+              ) : null}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {COLORS.map((item) => (
+              <DropdownMenuItem
+                key={item.name}
+                onSelect={() => setColor(item.name)}
+                sound="click"
+              >
+                <Swatch className={item.swatch} />
+                {item.label}
+                {color === item.name ? (
+                  <CheckIcon aria-hidden className="ml-auto" />
+                ) : null}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
