@@ -300,6 +300,77 @@ export const liveContentCss = (file: string) => {
   return `${[base, ...overrides].join("\n\n")}\n`;
 };
 
+export interface PresetMeta {
+  description: string;
+  label: string;
+}
+
+export const presetMeta = (name: string): PresetMeta => {
+  const label = `packages/content/src/presets/${name}/meta.json`;
+  const file = resolve(presetsDir, name, "meta.json");
+  if (!existsSync(file)) {
+    throw new Error(`${label} is missing`);
+  }
+  const meta = JSON.parse(readFileSync(file, "utf-8")) as Partial<PresetMeta>;
+  if (typeof meta.label !== "string" || typeof meta.description !== "string") {
+    throw new TypeError(`${label}: needs a "label" and a "description" string`);
+  }
+  return { description: meta.description, label: meta.label };
+};
+
+const siteTheme = () => {
+  const theme = readTheme(
+    resolve(import.meta.dirname, "../packages/ui/src/styles/globals.css")
+  );
+  if (!theme) {
+    throw new Error("packages/ui/src/styles/globals.css is missing");
+  }
+  return theme;
+};
+
+const pick = (vars: Record<string, string>, keys: string[]) =>
+  Object.fromEntries(keys.map((key) => [key, vars[key] ?? ""] as const));
+
+export const themeKeys = () =>
+  [
+    ...new Set(
+      presetNames().flatMap((name) => {
+        const theme = presetTheme(name);
+        return theme ? Object.keys(theme.light) : [];
+      })
+    ),
+  ].toSorted();
+
+const capitalizeName = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+export const siteData = () => {
+  const keys = themeKeys();
+  const site = siteTheme();
+  return {
+    colors: colorNames().map((name) => ({
+      label: capitalizeName(name),
+      name,
+      theme: colorTheme(name),
+    })),
+    presets: presetNames().map((name) => {
+      const theme = presetTheme(name) ?? { dark: {}, light: {} };
+      return {
+        ...presetMeta(name),
+        base: {
+          dark: pick({ ...site.light, ...site.dark, ...theme.dark }, keys),
+          light: pick({ ...site.light, ...theme.light }, keys),
+        },
+        name,
+        theme,
+      };
+    }),
+  };
+};
+
+export const siteDataModule = () =>
+  `export const SITE_PRESETS = ${JSON.stringify(siteData(), null, 2)} as const;\n`;
+
 export const livePresetCss = (
   presets: Map<string, Map<string, string>> = loadLivePresets()
 ) => {

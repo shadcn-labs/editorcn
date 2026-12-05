@@ -18,6 +18,7 @@ export default defineConfig({
     "**/tsconfig.json",
     "**/public/r/**",
     "apps/web/src/styles/content/**",
+    "apps/web/src/constants/presets.generated.ts",
     "**/fixtures/**",
     "**/.next/**",
     "**/.source/**",

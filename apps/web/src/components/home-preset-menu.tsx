@@ -2,6 +2,7 @@
 
 import { CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react";
 import { useEffect } from "react";
+import type { CSSProperties } from "react";
 
 import {
   DropdownMenu,
@@ -11,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { COLORS, PRESETS } from "@/constants/presets";
+import type { ColorName } from "@/constants/presets";
 import { usePresetChoice, usePresetColor } from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
@@ -26,12 +28,26 @@ const useRootAttribute = (name: string, value: string | undefined) => {
   }, [name, value]);
 };
 
-const Swatch = ({ className }: { className?: string }) => (
-  <span
-    aria-hidden
-    className={cn("size-3 shrink-0 rounded-full", className ?? "bg-primary")}
-  />
-);
+export const Swatch = ({ color }: { color?: ColorName }) => {
+  const theme = COLORS.find((item) => item.name === color)?.theme;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-3 shrink-0 rounded-full",
+        theme ? "bg-(--swatch-light) dark:bg-(--swatch-dark)" : "bg-primary"
+      )}
+      style={
+        theme
+          ? ({
+              "--swatch-dark": theme.dark["--primary"],
+              "--swatch-light": theme.light["--primary"],
+            } as CSSProperties)
+          : undefined
+      }
+    />
+  );
+};
 
 export const HomePresetMenu = () => {
   const [preset, setPreset] = usePresetChoice();
@@ -78,7 +94,7 @@ export const HomePresetMenu = () => {
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:bg-muted data-[state=open]:text-foreground motion-reduce:transition-none"
               type="button"
             >
-              <Swatch className={active?.swatch} />
+              <Swatch color={active?.name} />
               <span className="hidden sm:inline">
                 {active?.label ?? "Color"}
               </span>
@@ -107,7 +123,7 @@ export const HomePresetMenu = () => {
                 onSelect={() => setColor(item.name)}
                 sound="click"
               >
-                <Swatch className={item.swatch} />
+                <Swatch color={item.name} />
                 {item.label}
                 {color === item.name ? (
                   <CheckIcon aria-hidden className="ml-auto" />

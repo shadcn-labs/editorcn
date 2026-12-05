@@ -12,6 +12,7 @@ import {
   loadPreset,
   presetNames,
   presetTheme,
+  siteDataModule,
 } from "../presets.ts";
 import type { Theme } from "../presets.ts";
 import { forBase, relocate } from "./bases.ts";
@@ -179,6 +180,10 @@ for (const name of presetNames()) {
 writeFileSync(
   resolve(root, "apps/web/src/styles/presets.css"),
   livePresetCss()
+);
+writeFileSync(
+  resolve(root, "apps/web/src/constants/presets.generated.ts"),
+  siteDataModule()
 );
 const liveContentDir = resolve(root, "apps/web/src/styles/content");
 mkdirSync(liveContentDir, { recursive: true });
