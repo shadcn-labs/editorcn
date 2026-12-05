@@ -25,6 +25,11 @@ import { MarkdownToolbar } from "@editorcn/extensions/markdown-toolbar";
 import { Mention } from "@editorcn/extensions/mention";
 import { Mermaid, mermaidSlashCommandItem } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
+import {
+  PlantUML,
+  plantumlSlashCommandItem,
+} from "@editorcn/extensions/plantuml";
+import { PlantUMLToolbar } from "@editorcn/extensions/plantuml-toolbar";
 import { Table, tableSlashCommandItem } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { TableToolbar } from "@editorcn/extensions/table-toolbar";
@@ -113,6 +118,13 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
       "<p>Copy a few paragraphs from Google Docs, Notion, Word, or a web page and paste them here. Bold, italic, links, and lists come through, while fonts, colors, and empty lines are dropped. Press Ctrl+Shift+V (Cmd+Shift+V on Mac) to paste plain text.</p>",
     extensions: [StarterKit, PasteCleanup],
     toolbar: null,
+  },
+  plantuml: {
+    content:
+      '<p>Click the UML diagram button in the toolbar to add a PlantUML block, then edit the source to draw a diagram. In the block editor, type <code>/uml</code> to insert one. Hover the diagram to copy, edit or delete it.</p><div data-type="plantuml" data-value="@startuml&#10;Alice -> Bob: Hello&#10;@enduml"></div><p></p>',
+    extensions: [StarterKit, PlantUML],
+    slashItems: [plantumlSlashCommandItem],
+    toolbar: <PlantUMLToolbar />,
   },
   table: {
     content:

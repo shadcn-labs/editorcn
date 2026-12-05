@@ -14,6 +14,16 @@ export type {
 export { CalloutToolbar } from "./callout/toolbar";
 export { CodeBlock, CODE_BLOCK_LANGUAGES } from "./code-block";
 export {
+  PlantUML,
+  PlantUMLPreview,
+  plantumlSlashCommandItem,
+} from "./plantuml";
+export type {
+  PlantUMLAttributes,
+  PlantUMLOptions,
+  PlantUMLTheme,
+} from "./plantuml";
+export {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
 } from "./image-placeholder";

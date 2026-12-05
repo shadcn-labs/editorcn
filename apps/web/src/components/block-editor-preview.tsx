@@ -62,6 +62,9 @@ function MyEditor() {
   B --&gt;|Yes| C[Apply]
   B --&gt;|No| D[Edit the source]
   D --&gt; B</code></pre></div>
+<h2>PlantUML Diagram</h2>
+<p>Type <code>/uml</code> to insert a PlantUML block, then edit the source to draw a UML diagram.</p>
+<div data-type="plantuml" data-value="@startuml&#10;Alice -> Bob: Hello&#10;@enduml"></div>
 <h2>Callout</h2>
 <div data-type="callout" data-variant="info"><p>Type <code>/callout</code> to insert a callout, or <code>&gt; [!WARNING]</code> and a space. Click the icon to switch between info, tip, warning, danger, and note.</p></div>
 <h2>Blockquote</h2>

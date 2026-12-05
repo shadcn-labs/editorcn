@@ -813,7 +813,7 @@
         "@tiptap/react@>=3.0.0 <4",
         "@tiptap/starter-kit@>=3.0.0 <4"
       ],
-      "description": "The full block editor from the editorcn homepage: a slash menu and drag handles plus callouts, toggles, Mermaid diagrams, code blocks, tables, images, task lists, mentions, Markdown and paste cleanup.",
+      "description": "The full block editor from the editorcn homepage: a slash menu and drag handles plus callouts, toggles, Mermaid and PlantUML diagrams, code blocks, tables, images, task lists, mentions, Markdown and paste cleanup.",
       "files": [
         {
           "path": "templates/full-block-editor/index.tsx",
@@ -844,7 +844,7 @@
         "@tiptap/react@>=3.0.0 <4",
         "@tiptap/starter-kit@>=3.0.0 <4"
       ],
-      "description": "The full toolbar editor from the editorcn homepage: every toolbar control plus callouts, Mermaid diagrams, code blocks, tables, images, embeds, mentions, Markdown and paste cleanup.",
+      "description": "The full toolbar editor from the editorcn homepage: every toolbar control plus callouts, Mermaid and PlantUML diagrams, code blocks, tables, images, embeds, mentions, Markdown and paste cleanup.",
       "files": [
         {
           "path": "templates/full-editor/index.tsx",
@@ -1312,6 +1312,98 @@
       ],
       "name": "paste-cleanup",
       "title": "Paste Cleanup",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@plantuml/core@^1.0.0",
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
+      ],
+      "description": "A PlantUML diagram block that renders PlantUML source, with copy, edit and delete actions and a split code and preview editor. Insert one from the slash menu.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/preview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/render.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/plantuml/view.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/spinner.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tabs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/use-floating.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "plantuml",
+      "title": "PlantUML",
       "type": "registry:component"
     },
     {

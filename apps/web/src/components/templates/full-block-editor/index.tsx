@@ -16,6 +16,7 @@ import { Mention } from "@editorcn/extensions/mention";
 import type { MentionItem } from "@editorcn/extensions/mention";
 import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
+import { PlantUML } from "@editorcn/extensions/plantuml";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { Toggle } from "@editorcn/extensions/toggle";
@@ -82,6 +83,7 @@ const FullBlockEditorInner = ({
       Callout,
       Toggle,
       Mermaid,
+      PlantUML,
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion(
           createSlashItems(markdownFilename)

@@ -1,0 +1,22 @@
+---
+title: "November 28, 2026 - PlantUML diagrams"
+description: "A new PlantUML extension adds UML diagram blocks with a split code and live preview editor, copy, edit and delete actions, light and dark rendering, a toolbar button and a slash command."
+date: "2026-11-28"
+---
+
+The new [PlantUML extension](/docs/extensions/plantuml) draws UML diagrams from source written directly in the editor. Thanks to [Santos Vilanculos](https://github.com/SantosVilanculos) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/plantuml
+```
+
+## Highlights
+
+- **Diagram blocks**: hover a diagram to copy its source, edit it, or delete the block.
+- **Split editor**: edit shows the source next to a live preview that redraws 300ms after you stop typing, with code, split and preview layouts. **Apply** saves the change and **Cancel** discards it.
+- **Toolbar and slash command**: a `PlantUMLToolbar` button and a **UML diagram** slash item for the block editor.
+- **Light and dark**: diagrams follow the `dark` class on `<html>`, and syntax errors show above the last diagram that rendered.
+- **Loaded on demand**: `@plantuml/core` is imported the first time a diagram renders, so it stays out of your initial bundle.
+- **Markdown**: with the Markdown extension, diagrams round-trip as fenced `plantuml` blocks.
+
+The Full Toolbar Editor and Full Block Editor templates now include it.

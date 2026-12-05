@@ -18,6 +18,7 @@ import { Mention } from "@editorcn/extensions/mention";
 import type { MentionItem } from "@editorcn/extensions/mention";
 import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
+import { PlantUML } from "@editorcn/extensions/plantuml";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { CharacterCount } from "@tiptap/extension-character-count";
@@ -88,6 +89,7 @@ const FullEditorInner = ({
       CodeBlock,
       Callout,
       Mermaid,
+      PlantUML,
       Table.configure({ resizable: true }),
       ResizableImage,
       ImagePlaceholder,
