@@ -19,6 +19,8 @@ const ITEM_URL =
 
 const NAMESPACED_ITEM = /(?<![\w"/-])@editorcn\/([\w-]+)(?![\w/-])/g;
 
+const SHADCN_ADD = /\bshadcn(?:@[\w.-]+)?\s+add\b/;
+
 const query = (params: [string, string | null][]) => {
   const entries = params.filter((entry): entry is [string, string] =>
     Boolean(entry[1])
@@ -27,6 +29,9 @@ const query = (params: [string, string | null][]) => {
 };
 
 export const presetCommandKind = (command: string) => {
+  if (!SHADCN_ADD.test(command)) {
+    return;
+  }
   if (/@editorcn\/theme(?![\w-])/.test(command)) {
     return "theme";
   }
@@ -47,6 +52,9 @@ export const withPreset = (
   }: { base: RegistryBase; color: ColorName | null; preset: PresetName }
 ) => {
   const presetParam = preset === "default" ? null : preset;
+  if (!SHADCN_ADD.test(command)) {
+    return command;
+  }
   return command
     .replaceAll(NAMESPACED_ITEM, (match, name: string) => {
       if (name === "theme") {

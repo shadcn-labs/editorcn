@@ -329,10 +329,12 @@ npm error code ERESOLVE
 npm error Conflicting peer dependency: @tiptap/pm@3.32.0
 ```
 
-To fix it, upgrade all your `@tiptap/*` packages to the same version, then run the `shadcn add` command again:
+To fix it with npm, delete `node_modules` and your lockfile (npm keeps the old versions there), move every `@tiptap/*` package in your `package.json` to the newest version, and reinstall:
 
 ```bash
-npm install @tiptap/core@latest @tiptap/pm@latest @tiptap/react@latest @tiptap/starter-kit@latest
+rm -rf node_modules package-lock.json
+npx npm-check-updates "/^@tiptap\//" -u
+npm install
 ```
 
-Include every `@tiptap/*` package listed in your `package.json`. If npm still reports a conflict, your lockfile is holding on to the old versions: delete `node_modules` and `package-lock.json` and run `npm install` again. With pnpm, run `pnpm up "@tiptap/*" --latest`.
+Then run the `shadcn add` command again. With pnpm, run `pnpm up "@tiptap/*" --latest` instead.
