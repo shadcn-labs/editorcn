@@ -5,7 +5,7 @@ import { BreadcrumbJsonLd } from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
 const DESCRIPTION =
-  "Build your own editorcn theme. Start from a preset, pick an accent color and radius, change any color, then install it with the shadcn CLI or copy the CSS.";
+  "Build your own editorcn theme. Start from a preset, then tune the accent, radius, spacing, neutral tint and every color, preview it on any editor or template, and install it with the shadcn CLI or copy the CSS.";
 
 export const metadata = createPageMetadata({
   description: DESCRIPTION,
