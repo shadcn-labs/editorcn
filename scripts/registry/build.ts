@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
+import { livePresetCss } from "../presets.ts";
 import { forBase, relocate } from "./bases.ts";
 import { bases, defaultBase, outDir, styleName } from "./config.ts";
 import {
@@ -77,6 +78,11 @@ for (const base of bases) {
 writeFileSync(
   resolve(target, "styles", "index.json"),
   serialize(bases.map((base) => ({ label: base.label, name: styleName(base) })))
+);
+
+writeFileSync(
+  resolve(root, "apps/web/src/styles/presets.css"),
+  livePresetCss()
 );
 
 const errors = verify(target);
