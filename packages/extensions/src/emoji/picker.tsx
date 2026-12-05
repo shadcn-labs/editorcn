@@ -44,16 +44,14 @@ const TABS = [
 ];
 
 const ICON_TAB =
-  "ext-emoji-tab flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none [transition:background-color_150ms_ease-out,color_150ms_ease-out] hover:bg-muted hover:text-foreground focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_50%,transparent)] aria-selected:bg-muted aria-selected:text-foreground motion-reduce:transition-none [&_svg]:size-4";
+  "ext-emoji-tab flex ec-ext-emoji-tab items-center justify-center outline-none";
 
 const EMOJI_BUTTON =
-  "ext-emoji-option flex size-9 items-center justify-center rounded-md text-[1.25rem] leading-none outline-none [transition:background-color_150ms_ease-out] hover:bg-muted focus-visible:bg-muted focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_50%,transparent)] motion-reduce:transition-none";
+  "ext-emoji-option flex ec-ext-emoji-option items-center justify-center outline-none";
 
-const SWATCH =
-  "ext-emoji-swatch size-5 rounded-full border border-border/60 outline-none [transition:transform_150ms_ease-out] active:scale-[0.96] aria-pressed:shadow-[0_0_0_2px_var(--popover),0_0_0_4px_var(--ring)] focus-visible:shadow-[0_0_0_2px_var(--popover),0_0_0_4px_color-mix(in_srgb,var(--ring)_50%,transparent)] motion-reduce:transition-none";
+const SWATCH = "ext-emoji-swatch ec-ext-emoji-swatch outline-none";
 
-const SCROLLBAR =
-  "[scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent";
+const SCROLLBAR = "ec-ext-emoji-scrollbar";
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
@@ -196,18 +194,18 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
   return (
     <div
       className={cn(
-        "ext-emoji-picker flex min-h-0 w-80 flex-col text-popover-foreground",
+        "ext-emoji-picker flex ec-ext-emoji-picker flex-col",
         className
       )}
     >
-      <div className="p-2">
+      <div className="ec-ext-emoji-search">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 ec-ext-emoji-search-icon" />
           <input
             ref={search}
             aria-label="Search emoji"
             autoFocus
-            className="ext-input h-8 w-full rounded-lg border border-border bg-background pr-2.5 pl-8 text-[0.8125rem] text-foreground outline-none [transition:border-color_150ms_ease-out,box-shadow_150ms_ease-out] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_30%,transparent)] [&::-webkit-search-cancel-button]:hidden"
+            className="ext-input ec-ext-emoji-input outline-none [&::-webkit-search-cancel-button]:hidden"
             onChange={(event) => {
               setQuery(event.target.value);
               viewport.current?.scrollTo({ top: 0 });
@@ -236,7 +234,7 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
 
       <div
         aria-label="Emoji categories"
-        className="flex items-center justify-between px-2 pb-1.5"
+        className="flex items-center justify-between ec-ext-emoji-categories"
         role="tablist"
       >
         {tabs.map((tab) => (
@@ -258,15 +256,13 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
       <div
         ref={viewport}
         className={cn(
-          "relative h-64 min-h-24 shrink overflow-y-auto border-t border-border/60 px-2 pb-2",
+          "relative ec-ext-emoji-viewport shrink overflow-y-auto",
           SCROLLBAR
         )}
         onScroll={onScroll}
       >
         {empty ? (
-          <p className="py-12 text-center text-[0.8125rem] text-muted-foreground">
-            No emoji found
-          </p>
+          <p className="ec-ext-emoji-empty">No emoji found</p>
         ) : (
           sections.map(
             (section, sectionIndex) =>
@@ -276,7 +272,7 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
                   aria-label={section.label}
                   data-section={section.id}
                 >
-                  <h3 className="sticky top-0 z-10 bg-popover px-1 pt-2 pb-1 text-[0.75rem] font-medium text-muted-foreground">
+                  <h3 className="sticky top-0 z-10 ec-ext-emoji-section-label">
                     {section.label}
                   </h3>
                   <div className="grid grid-cols-8">
@@ -303,13 +299,13 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
         )}
       </div>
 
-      <div className="flex h-12 items-center gap-2.5 border-t border-border/60 px-2">
+      <div className="flex ec-ext-emoji-footer items-center">
         {toning ? (
           <>
-            <span className="min-w-0 flex-1 truncate pl-1 text-[0.8125rem] text-muted-foreground">
+            <span className="ec-ext-emoji-tone-label flex-1 truncate">
               Skin tone
             </span>
-            <fieldset className="flex items-center gap-2 pr-1.5">
+            <fieldset className="flex items-center ec-ext-emoji-tones">
               <legend className="sr-only">Skin tone</legend>
               {SKIN_TONES.map((option, index) => (
                 <button
@@ -333,36 +329,35 @@ export const EmojiPicker = ({ className, onSelect }: EmojiPickerProps) => {
           </>
         ) : (
           <>
-            <span
-              aria-hidden
-              className="w-8 text-center text-[1.5rem] leading-none"
-            >
+            <span aria-hidden className="ec-ext-emoji-preview-glyph">
               {preview ? withTone(preview, tone) : "🙂"}
             </span>
             <span
               className={cn(
-                "flex min-w-0 flex-1 flex-col leading-tight",
-                preview ? "text-foreground" : "text-muted-foreground"
+                "flex ec-ext-emoji-preview flex-1 flex-col",
+                preview
+                  ? "ec-ext-emoji-preview-active"
+                  : "ec-ext-emoji-preview-idle"
               )}
             >
-              <span className="truncate text-[0.8125rem]">
+              <span className="truncate ec-ext-emoji-preview-name">
                 {preview ? capitalize(preview.name) : "Pick an emoji"}
               </span>
               {preview?.shortcodes[0] && (
-                <span className="truncate font-mono text-[0.6875rem] text-muted-foreground">
+                <span className="truncate ec-ext-emoji-preview-shortcode">
                   :{preview.shortcodes[0]}:
                 </span>
               )}
             </span>
             <button
               aria-label={`Skin tone: ${SKIN_TONES[tone]?.label ?? "Default"}`}
-              className="flex size-7 items-center justify-center rounded-md outline-none [transition:background-color_150ms_ease-out] hover:bg-muted focus-visible:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_50%,transparent)] motion-reduce:transition-none"
+              className="flex ec-ext-emoji-tone-btn items-center justify-center outline-none"
               onClick={() => setToning(true)}
               title="Skin tone"
               type="button"
             >
               <span
-                className="size-4 rounded-full border border-border/60"
+                className="ec-ext-emoji-tone-swatch"
                 style={{ background: SKIN_TONES[tone]?.swatch }}
               />
             </button>

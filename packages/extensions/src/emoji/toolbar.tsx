@@ -49,7 +49,11 @@ export const EmojiToolbar = ({
         </Button>
       }
     >
-      <PopoverContent role="dialog" aria-label={labels.emoji} className="p-0">
+      <PopoverContent
+        role="dialog"
+        aria-label={labels.emoji}
+        className="ec-ext-emoji-popover"
+      >
         <EmojiPicker onSelect={insert} />
       </PopoverContent>
     </Popover>

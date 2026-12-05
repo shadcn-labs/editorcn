@@ -46,9 +46,7 @@ export const CalloutIcon = ({
 }) => {
   if (emoji) {
     return (
-      <span className="ext-callout-emoji text-[1.125rem] leading-none">
-        {emoji}
-      </span>
+      <span className="ext-callout-emoji ec-ext-callout-emoji">{emoji}</span>
     );
   }
   const Icon = CALLOUT_ICONS[variant];
@@ -144,14 +142,14 @@ export const CalloutMenu = ({
             key={variant}
             role="menuitemradio"
             aria-checked={variant === value}
-            className="ext-callout-menu-item [&>svg:first-child]:text-(--ext-callout-accent)"
+            className="ext-callout-menu-item ec-ext-callout-menu-item"
             data-variant={variant}
             onClick={choose(() => onSelect(variant))}
           >
             <Icon />
             <span>{labels[label]}</span>
             {variant === value && (
-              <Check className="ext-callout-check ml-auto" />
+              <Check className="ext-callout-check ec-ext-callout-check" />
             )}
           </DropdownMenuItem>
         );

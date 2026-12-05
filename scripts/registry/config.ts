@@ -17,10 +17,15 @@ export const iconPlaceholderModule = "icon-placeholder";
 
 export const styleName = (base: Base) => `${base.name}-nova`;
 
-export const registryUrl = (name: string, style?: string) =>
-  style
-    ? `${homepage}/r/styles/${style}/${name}.json`
-    : `${homepage}/r/${name}.json`;
+export const presetsDir = "presets";
+
+export const themesDir = "themes";
+
+export const registryUrl = (name: string, style?: string, preset?: string) => {
+  const path = style ? `styles/${style}/${name}` : name;
+  const query = preset ? `?preset=${preset}` : "";
+  return `${homepage}/r/${path}.json${query}`;
+};
 
 export const outDir = "apps/web/public/r";
 

@@ -38,20 +38,56 @@ const nextConfig = {
     ];
   },
   rewrites() {
-    return [
+    const preset = [
       {
-        destination: "/llms.mdx/docs/:path*",
-        source: "/docs/:path*.md",
-      },
-      {
-        destination: "/r/styles/base-nova/:path*",
-        source: "/r/styles/base-:style/:path*",
-      },
-      {
-        destination: "/r/styles/radix-nova/:path*",
-        source: "/r/styles/:style((?!base-|aria-)[^/]+)/:path*",
+        key: "preset",
+        type: "query",
+        value: "(?<preset>(?!default$)[a-z0-9-]+)",
       },
     ];
+    return {
+      afterFiles: [
+        {
+          destination: "/llms.mdx/docs/:path*",
+          source: "/docs/:path*.md",
+        },
+        {
+          destination: "/r/styles/base-nova/:path*",
+          source: "/r/styles/base-:style/:path*",
+        },
+        {
+          destination: "/r/styles/radix-nova/:path*",
+          source: "/r/styles/:style((?!base-|aria-)[^/]+)/:path*",
+        },
+      ],
+      beforeFiles: [
+        {
+          destination: "/r/themes/:preset.json",
+          has: preset,
+          source: "/r/styles/:style/theme.json",
+        },
+        {
+          destination: "/r/themes/:preset.json",
+          has: preset,
+          source: "/r/theme.json",
+        },
+        {
+          destination: "/r/presets/:preset/styles/base-nova/:path*",
+          has: preset,
+          source: "/r/styles/base-:style/:path*",
+        },
+        {
+          destination: "/r/presets/:preset/styles/radix-nova/:path*",
+          has: preset,
+          source: "/r/styles/:style((?!base-|aria-)[^/]+)/:path*",
+        },
+        {
+          destination: "/r/presets/:preset/:name",
+          has: preset,
+          source: "/r/:name([^/]+\\.json)",
+        },
+      ],
+    };
   },
   transpilePackages: ["@editorcn/extensions", "@editorcn/editor"],
   turbopack: {

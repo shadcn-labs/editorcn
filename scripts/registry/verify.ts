@@ -1,10 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
 import { posix, resolve } from "node:path";
 
+import { defaultPreset, presetNames } from "../presets.ts";
 import {
   bases,
   defaultBase,
   iconPlaceholderModule,
+  presetsDir,
   registryUrl,
   styleName,
 } from "./config.ts";
@@ -25,7 +27,7 @@ import type { Base, Catalog, RegistryItem, RegistryType } from "./types.ts";
 
 const itemSchema = "https://ui.shadcn.com/schema/registry-item.json";
 const shadcnName = /^[a-z0-9-]+$/;
-const registryItemUrl = /\/([a-z0-9-]+)\.json$/;
+const registryItemUrl = /\/([a-z0-9-]+)\.json(?:\?preset=[a-z0-9-]+)?$/;
 
 const readJson = <T>(path: string, errors: string[]): T | undefined => {
   try {
@@ -136,11 +138,14 @@ const checkImport = (
 const checkRegistryDependency = (
   dependency: string,
   items: Map<string, RegistryItem>,
-  style?: string
+  style?: string,
+  preset?: string
 ) => {
   const name = registryItemUrl.exec(dependency)?.[1];
   if (dependency.startsWith("https://")) {
-    return name && items.has(name) && dependency === registryUrl(name, style)
+    return name &&
+      items.has(name) &&
+      dependency === registryUrl(name, style, preset)
       ? undefined
       : `registry dependency ${dependency} does not exist`;
   }
@@ -197,7 +202,8 @@ const checkImports = (
   item: RegistryItem,
   items: Map<string, RegistryItem>,
   errors: string[],
-  style?: string
+  style?: string,
+  preset?: string
 ) => {
   const registryDependencies = item.registryDependencies ?? [];
   const reachable = [
@@ -226,7 +232,7 @@ const checkImports = (
         )
       ),
     ...registryDependencies.map((dependency) =>
-      checkRegistryDependency(dependency, items, style)
+      checkRegistryDependency(dependency, items, style, preset)
     ),
   ];
   for (const problem of new Set(problems)) {
@@ -332,7 +338,13 @@ const checkBasePackages = (
   }
 };
 
-const verifyDir = (dir: string, label: string, base: Base, style?: string) => {
+const verifyDir = (
+  dir: string,
+  label: string,
+  base: Base,
+  style?: string,
+  preset?: string
+) => {
   const errors: string[] = [];
   const items = new Map<string, RegistryItem>();
   for (const file of itemNames(dir)) {
@@ -345,7 +357,7 @@ const verifyDir = (dir: string, label: string, base: Base, style?: string) => {
     errors.push(`${dir} has no valid registry items`);
   }
   for (const [name, item] of items) {
-    checkImports(`${name}.json`, item, items, errors, style);
+    checkImports(`${name}.json`, item, items, errors, style, preset);
     checkIconPlaceholders(`${name}.json`, item, errors);
     checkAnimations(`${name}.json`, item, items, errors);
     checkBasePackages(`${name}.json`, item, base, errors);
@@ -354,7 +366,7 @@ const verifyDir = (dir: string, label: string, base: Base, style?: string) => {
   return errors.map((error) => `${label}${error}`);
 };
 
-const checkBases = (outDir: string, errors: string[]) => {
+const checkBases = (outDir: string, label: string, errors: string[]) => {
   const stylesDir = resolve(outDir, "styles");
   const expected = bases.map(styleName).toSorted();
   const found = existsSync(stylesDir)
@@ -365,13 +377,60 @@ const checkBases = (outDir: string, errors: string[]) => {
     : [];
   if (found.join(",") !== expected.join(",")) {
     errors.push(
-      `styles/ has ${found.join(", ") || "no styles"}, expected ${expected.join(", ")}`
+      `${label}styles/ has ${found.join(", ") || "no styles"}, expected ${expected.join(", ")}`
     );
   }
   const root = itemNames(outDir).join(",");
   for (const style of found) {
     if (itemNames(resolve(stylesDir, style)).join(",") !== root) {
-      errors.push(`styles/${style} does not ship the same items as r/`);
+      errors.push(
+        `${label}styles/${style} does not ship the same items as ${label || "r/"}`
+      );
+    }
+  }
+};
+
+const verifyTree = (
+  dir: string,
+  label: string,
+  fallback: Base,
+  preset?: string
+) => {
+  const errors = verifyDir(dir, label, fallback, undefined, preset);
+  for (const base of bases) {
+    const style = styleName(base);
+    errors.push(
+      ...verifyDir(
+        resolve(dir, "styles", style),
+        `${label}styles/${style}/`,
+        base,
+        style,
+        preset
+      )
+    );
+  }
+  checkBases(dir, label, errors);
+  return errors;
+};
+
+const checkPresets = (outDir: string, errors: string[]) => {
+  const expected = presetNames().filter((name) => name !== defaultPreset);
+  const dir = resolve(outDir, presetsDir);
+  const found = existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map(({ name }) => name)
+        .toSorted()
+    : [];
+  if (found.join(",") !== expected.join(",")) {
+    errors.push(
+      `${presetsDir}/ has ${found.join(", ") || "no presets"}, expected ${expected.join(", ") || "none"}`
+    );
+  }
+  const root = itemNames(outDir).join(",");
+  for (const preset of found) {
+    if (itemNames(resolve(dir, preset)).join(",") !== root) {
+      errors.push(`${presetsDir}/${preset} does not ship the same items as r/`);
     }
   }
 };
@@ -382,19 +441,18 @@ export const verify = (outDir: string) => {
   if (!fallback) {
     return [`defaultBase "${defaultBase}" is not in bases`];
   }
-  errors.push(...verifyDir(outDir, "", fallback));
-  for (const base of bases) {
-    const style = styleName(base);
+  errors.push(...verifyTree(outDir, "", fallback));
+  for (const preset of presetNames().filter((name) => name !== defaultPreset)) {
     errors.push(
-      ...verifyDir(
-        resolve(outDir, "styles", style),
-        `styles/${style}/`,
-        base,
-        style
+      ...verifyTree(
+        resolve(outDir, presetsDir, preset),
+        `${presetsDir}/${preset}/`,
+        fallback,
+        preset
       )
     );
   }
-  checkBases(outDir, errors);
+  checkPresets(outDir, errors);
   errors.push(...checkPrimitiveParity());
   return errors;
 };

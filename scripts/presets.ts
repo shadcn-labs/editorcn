@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
 export const presetsDir = resolve(
@@ -7,6 +8,10 @@ export const presetsDir = resolve(
 );
 
 export const defaultPreset = "default";
+
+const { twMerge } = createRequire(
+  resolve(import.meta.dirname, "../packages/editor/package.json")
+)("tailwind-merge") as { twMerge: (classes: string) => string };
 
 const slotToken = /(?<![\w-])ec-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])/g;
 const entry = /"(ec-[a-z0-9]+(?:-[a-z0-9]+)*)":\s*("(?:[^"\\\n]|\\.)*")\s*,?/g;
@@ -39,7 +44,15 @@ const parseSlots = (source: string, label: string) => {
   );
 };
 
-export const loadPreset = (name: string) => {
+export const presetNames = () => [
+  defaultPreset,
+  ...readdirSync(presetsDir, { withFileTypes: true })
+    .filter((item) => item.isDirectory() && item.name !== defaultPreset)
+    .map((item) => item.name)
+    .toSorted(),
+];
+
+const readSlots = (name: string) => {
   const slots = new Map<string, string>();
   for (const file of presetFiles(name)) {
     const label = `packages/content/src/presets/${name}/${file.split("/").at(-1)}`;
@@ -52,6 +65,24 @@ export const loadPreset = (name: string) => {
       }
       slots.set(slot, classes.trim().split(/\s+/).join(" "));
     }
+  }
+  return slots;
+};
+
+export const loadPreset = (name: string) => {
+  const base = readSlots(defaultPreset);
+  if (name === defaultPreset) {
+    return base;
+  }
+  const slots = new Map(base);
+  for (const [slot, classes] of readSlots(name)) {
+    const inherited = base.get(slot);
+    if (inherited === undefined) {
+      throw new Error(
+        `packages/content/src/presets/${name}: "${slot}" is not a slot of the ${defaultPreset} preset`
+      );
+    }
+    slots.set(slot, twMerge(`${inherited} ${classes}`));
   }
   return slots;
 };
@@ -82,4 +113,108 @@ export const inlinePresetClasses = (
     }
     return radix ? forRadix(classes) : classes;
   });
+};
+
+const classList = (classes: string) => classes.split(" ").filter(Boolean);
+
+const liveExtras = (
+  slot: string,
+  presets: Map<string, Map<string, string>>
+) => {
+  const base = new Set(classList(presets.get(defaultPreset)?.get(slot) ?? ""));
+  const extras: string[] = [];
+  for (const [name, slots] of presets) {
+    if (name === defaultPreset) {
+      continue;
+    }
+    for (const item of classList(slots.get(slot) ?? "")) {
+      if (!base.has(item)) {
+        extras.push(`preset-${name}:${item}`);
+      }
+    }
+  }
+  return extras;
+};
+
+export const loadLivePresets = () =>
+  new Map(presetNames().map((name) => [name, loadPreset(name)] as const));
+
+export const livePresetFiles = () => presetNames().flatMap(presetFiles);
+
+export const inlineLivePresets = (
+  content: string,
+  label: string,
+  presets: Map<string, Map<string, string>> = loadLivePresets()
+) => {
+  const base = presets.get(defaultPreset) ?? new Map<string, string>();
+  const live = new Map(
+    [...base].map(([slot, classes]) => [
+      slot,
+      [classes, ...liveExtras(slot, presets)].join(" "),
+    ])
+  );
+  return inlinePresetClasses(content, label, live);
+};
+
+const themeBlock = (source: string, selector: string) =>
+  new RegExp(`(?:^|\\})\\s*${selector}\\s*\\{([^}]*)\\}`)
+    .exec(source)?.[1]
+    ?.trim() ?? "";
+
+const declarations = (body: string) =>
+  Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(
+      ([, property = "", value = ""]) => [property, value.trim()] as const
+    )
+  );
+
+export const presetTheme = (name: string) => {
+  const file = resolve(presetsDir, name, "theme.css");
+  if (!existsSync(file)) {
+    return;
+  }
+  const source = readFileSync(file, "utf-8");
+  return {
+    dark: declarations(themeBlock(source, "\\.dark")),
+    light: declarations(themeBlock(source, ":root")),
+  };
+};
+
+const ruleCss = (selector: string, vars: Record<string, string>) =>
+  `${selector} {\n${Object.entries(vars)
+    .map(([property, value]) => `  ${property}: ${value};`)
+    .join("\n")}\n}`;
+
+const themeCss = (name: string) => {
+  const theme = presetTheme(name);
+  if (!theme) {
+    return [];
+  }
+  const scope = `[data-preset-chrome="${name}"]`;
+  return [ruleCss(scope, theme.light), ruleCss(`.dark${scope}`, theme.dark)];
+};
+
+export const livePresetCss = (
+  presets: Map<string, Map<string, string>> = loadLivePresets()
+) => {
+  const names = [...presets.keys()].filter((name) => name !== defaultPreset);
+  const candidates = new Set<string>();
+  for (const slot of presets.get(defaultPreset)?.keys() ?? []) {
+    for (const item of liveExtras(slot, presets)) {
+      candidates.add(item);
+      candidates.add(forRadix(item));
+    }
+  }
+  const variants = names.map(
+    (name) =>
+      `@custom-variant preset-${name} (&:where([data-preset-chrome="${name}"], [data-preset-chrome="${name}"] *));`
+  );
+  const sources = [...candidates]
+    .toSorted()
+    .map(
+      (item) =>
+        `@source inline("${item.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}");`
+    );
+  const themes = names.flatMap(themeCss);
+  return `${[...variants, ...sources, ...themes].join("\n")}\n`;
 };

@@ -70,7 +70,7 @@ export const CalloutView = ({
             onOpenChange={setOpen}
             trigger={
               <Button
-                className="ext-callout-trigger size-7 text-(--ext-callout-accent) hover:bg-[color-mix(in_oklab,var(--ext-callout-accent)_15%,transparent)] hover:text-(--ext-callout-accent) [&>svg]:size-4.5"
+                className="ext-callout-trigger ec-ext-callout-trigger"
                 size="icon-sm"
                 tooltip={labels.calloutType}
               >
@@ -87,7 +87,7 @@ export const CalloutView = ({
           </DropdownMenu>
         ) : (
           <span
-            className="ext-callout-trigger inline-flex size-7 items-center justify-center text-(--ext-callout-accent) [&>svg]:size-4.5"
+            className="ext-callout-trigger inline-flex ec-ext-callout-trigger-static items-center justify-center"
             aria-hidden="true"
           >
             {icon}
