@@ -228,6 +228,78 @@ const themeCss = (name: string) => {
   return [ruleCss(scope, theme.light), ruleCss(`.dark${scope}`, theme.dark)];
 };
 
+const contentFiles = (name: string) =>
+  readdirSync(resolve(presetsDir, name))
+    .filter(
+      (file) => file.endsWith(".css") && existsSync(resolve(presetsDir, file))
+    )
+    .toSorted();
+
+const splitSelectors = (selectors: string) => {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of selectors) {
+    if (char === "(" || char === "[") {
+      depth += 1;
+    } else if (char === ")" || char === "]") {
+      depth -= 1;
+    }
+    if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  parts.push(current.trim());
+  return parts.map((part) => part.replaceAll(/\s+/g, " "));
+};
+
+const scopedContentCss = (name: string, file: string) => {
+  const label = `packages/content/src/presets/${name}/${file}`;
+  const scope = `.editorcn-content[data-preset="${file.slice(0, -".css".length)}"]`;
+  const source = readFileSync(resolve(presetsDir, name, file), "utf-8")
+    .replaceAll("\r\n", "\n")
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const leftover = source.replaceAll(/([^{}]+)\{([^{}]*)\}/g, "").trim();
+  if (leftover) {
+    throw new Error(
+      `${label}: only plain rules are allowed, found ${leftover.slice(0, 60)}`
+    );
+  }
+  return rules.map(([, selectors = "", body = ""]) => {
+    if (selectors.trim().startsWith("@")) {
+      throw new Error(`${label}: at-rules are not supported`);
+    }
+    const scoped = splitSelectors(selectors).map((selector) => {
+      if (!selector.startsWith(`${scope} `)) {
+        throw new Error(`${label}: "${selector}" must start with ${scope}`);
+      }
+      return `:where([data-preset-chrome="${name}"]) ${selector}`;
+    });
+    return `${scoped.join(",\n")} {${body.trimEnd()}\n}`;
+  });
+};
+
+export const baseContentFiles = () =>
+  readdirSync(presetsDir)
+    .filter((file) => file.endsWith(".css"))
+    .toSorted();
+
+export const liveContentCss = (file: string) => {
+  const overrides = presetNames()
+    .filter(
+      (name) => name !== defaultPreset && contentFiles(name).includes(file)
+    )
+    .flatMap((name) => scopedContentCss(name, file));
+  const base = readFileSync(resolve(presetsDir, file), "utf-8")
+    .replaceAll("\r\n", "\n")
+    .trimEnd();
+  return `${[base, ...overrides].join("\n\n")}\n`;
+};
+
 export const livePresetCss = (
   presets: Map<string, Map<string, string>> = loadLivePresets()
 ) => {

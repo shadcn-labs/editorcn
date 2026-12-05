@@ -6,6 +6,8 @@ import {
   colorTheme,
   combineThemes,
   defaultPreset,
+  baseContentFiles,
+  liveContentCss,
   livePresetCss,
   loadPreset,
   presetNames,
@@ -49,7 +51,8 @@ const build = (
     const content = transform(
       relocate(readText(file.source), file),
       label,
-      preset.slots
+      preset.slots,
+      preset.name
     );
     const specifiers = isScript(file.source)
       ? scanImports(content, label).map(({ specifier }) => specifier)
@@ -177,6 +180,11 @@ writeFileSync(
   resolve(root, "apps/web/src/styles/presets.css"),
   livePresetCss()
 );
+const liveContentDir = resolve(root, "apps/web/src/styles/content");
+mkdirSync(liveContentDir, { recursive: true });
+for (const file of baseContentFiles()) {
+  writeFileSync(resolve(liveContentDir, file), liveContentCss(file));
+}
 
 const errors = verify(target);
 if (errors.length > 0) {

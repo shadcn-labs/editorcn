@@ -117,10 +117,11 @@ const defaultSlots = loadPreset(defaultPreset);
 export const transform = (
   content: string,
   path: string,
-  slots: Map<string, string> = defaultSlots
+  slots: Map<string, string> = defaultSlots,
+  preset?: string
 ) => {
   if (path.endsWith(".css")) {
-    return inlineCssImports(content, path);
+    return inlineCssImports(content, path, preset);
   }
   if (!isScript(path)) {
     return content;

@@ -17,6 +17,7 @@ export default defineConfig({
     ...(ultracite.ignorePatterns ?? []),
     "**/tsconfig.json",
     "**/public/r/**",
+    "apps/web/src/styles/content/**",
     "**/fixtures/**",
     "**/.next/**",
     "**/.source/**",
