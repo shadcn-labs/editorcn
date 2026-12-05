@@ -1,6 +1,10 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
 import { useCallback, useMemo } from "react";
 
 import { CopyButton } from "@/components/copy-button";
@@ -10,11 +14,21 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { COLORS, PRESETS } from "@/constants/presets";
 import type { PackageManager } from "@/hooks/use-package-manager";
 import { usePackageManager } from "@/hooks/use-package-manager";
+import {
+  presetCommandKind,
+  presetLabel,
+  usePresetChoice,
+  usePresetColor,
+  withPreset,
+} from "@/hooks/use-preset-choice";
 import {
   REGISTRY_BASES,
   hasRegistryItemUrl,
@@ -23,6 +37,31 @@ import {
 } from "@/hooks/use-registry-base";
 import type { Event } from "@/lib/events";
 import { cn } from "@/lib/utils";
+
+const triggerClass =
+  "h-7 shrink-0 gap-1 rounded-md px-1.5 text-xs has-[>svg]:px-1.5 font-medium text-muted-foreground hover:text-foreground";
+
+const Choices = <T extends string | null>({
+  onSelect,
+  options,
+  value,
+}: {
+  onSelect: (value: T) => void;
+  options: { label: string; value: T }[];
+  value: T;
+}) =>
+  options.map((option) => (
+    <DropdownMenuItem
+      key={option.value ?? "none"}
+      onSelect={() => onSelect(option.value)}
+      sound="click"
+    >
+      {option.label}
+      {option.value === value ? (
+        <CheckIcon aria-hidden className="ml-auto" />
+      ) : null}
+    </DropdownMenuItem>
+  ));
 
 export const CodeBlockCommand = ({
   __npm__,
@@ -42,7 +81,15 @@ export const CodeBlockCommand = ({
   const [packageManager, setPackageManager] = usePackageManager();
   const [registryBase, setRegistryBase] = useRegistryBase();
 
-  const hasBaseSwitch = hasRegistryItemUrl(__npm__ ?? "");
+  const [preset, setPreset] = usePresetChoice();
+  const [color, setColor] = usePresetColor();
+
+  const presetKind = presetCommandKind(__npm__ ?? "");
+  const hasBaseSwitch =
+    hasRegistryItemUrl(__npm__ ?? "") ||
+    (presetKind === "item" && preset !== "default");
+
+  const hasSwitch = hasBaseSwitch || Boolean(presetKind);
 
   const commandTabs = useMemo(() => {
     const tabs = {
@@ -52,17 +99,31 @@ export const CodeBlockCommand = ({
       yarn: __yarn__,
     };
 
-    if (!hasBaseSwitch) {
-      return tabs;
-    }
-
     return Object.fromEntries(
-      Object.entries(tabs).map(([key, value]) => [
-        key,
-        value && withRegistryBase(value, registryBase),
-      ])
+      Object.entries(tabs).map(([key, value]) => {
+        if (!value) {
+          return [key, value];
+        }
+        const chosen = presetKind
+          ? withPreset(value, { base: registryBase, color, preset })
+          : value;
+        return [
+          key,
+          hasBaseSwitch ? withRegistryBase(chosen, registryBase) : chosen,
+        ];
+      })
     ) as typeof tabs;
-  }, [__npm__, __pnpm__, __yarn__, __bun__, hasBaseSwitch, registryBase]);
+  }, [
+    __npm__,
+    __pnpm__,
+    __yarn__,
+    __bun__,
+    color,
+    hasBaseSwitch,
+    preset,
+    presetKind,
+    registryBase,
+  ]);
 
   const activeBase = REGISTRY_BASES.find((base) => base.value === registryBase);
 
@@ -74,6 +135,34 @@ export const CodeBlockCommand = ({
   const copyValue = useMemo(
     () => commandTabs[packageManager] || "",
     [commandTabs, packageManager]
+  );
+
+  const presetChoices = (
+    <Choices
+      onSelect={setPreset}
+      options={PRESETS.map((item) => ({ label: item.label, value: item.name }))}
+      value={preset}
+    />
+  );
+  const colorChoices = (
+    <Choices
+      onSelect={setColor}
+      options={[
+        { label: "Preset color", value: null },
+        ...COLORS.map((item) => ({ label: item.label, value: item.name })),
+      ]}
+      value={color}
+    />
+  );
+  const baseChoices = (
+    <Choices
+      onSelect={setRegistryBase}
+      options={REGISTRY_BASES.map((base) => ({
+        label: base.label,
+        value: base.value,
+      }))}
+      value={registryBase}
+    />
   );
 
   return (
@@ -90,7 +179,7 @@ export const CodeBlockCommand = ({
       >
         <div className="flex h-9 items-center gap-2 pr-10 pl-2">
           <TabsList className="gap-0.5 rounded-none bg-transparent p-0 [&_svg]:me-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
-            <span className={cn("flex", hasBaseSwitch && "max-sm:hidden")}>
+            <span className={cn("flex", hasSwitch && "max-sm:hidden")}>
               {getIconForPackageManager(packageManager)}
             </span>
 
@@ -99,7 +188,7 @@ export const CodeBlockCommand = ({
                 key={key}
                 className={cn(
                   "h-7 rounded-md border border-transparent px-2.5 text-xs data-[state=active]:border-border/60 data-[state=active]:bg-background data-[state=active]:shadow-none dark:data-[state=active]:border-border/60 dark:data-[state=active]:bg-background",
-                  hasBaseSwitch && "max-sm:px-2"
+                  hasSwitch && "max-sm:px-2"
                 )}
                 sound="tabSwitch"
                 value={key}
@@ -108,11 +197,41 @@ export const CodeBlockCommand = ({
               </TabsTrigger>
             ))}
           </TabsList>
+          {presetKind && (
+            <DropdownMenu sounds>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  className={cn(triggerClass, "ml-auto max-sm:hidden")}
+                  size="sm"
+                  variant="ghost"
+                >
+                  {presetLabel(preset, presetKind === "theme" ? color : null)}
+                  <ChevronDownIcon aria-hidden className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="min-w-36"
+                collisionPadding={8}
+              >
+                {presetChoices}
+                {presetKind === "theme" ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    {colorChoices}
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           {hasBaseSwitch && (
             <DropdownMenu sounds>
               <DropdownMenuTrigger asChild>
                 <Button
-                  className="ml-auto h-7 shrink-0 gap-1 rounded-md px-1.5 text-xs has-[>svg]:px-1.5 font-medium text-muted-foreground hover:text-foreground"
+                  className={cn(
+                    triggerClass,
+                    presetKind ? "max-sm:hidden" : "ml-auto"
+                  )}
                   size="sm"
                   variant="ghost"
                 >
@@ -126,18 +245,44 @@ export const CodeBlockCommand = ({
                 className="min-w-32"
                 collisionPadding={8}
               >
-                {REGISTRY_BASES.map((base) => (
-                  <DropdownMenuItem
-                    key={base.value}
-                    onSelect={() => setRegistryBase(base.value)}
-                    sound="click"
-                  >
-                    {base.label}
-                    {base.value === registryBase ? (
-                      <CheckIcon aria-hidden className="ml-auto" />
-                    ) : null}
-                  </DropdownMenuItem>
-                ))}
+                {baseChoices}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {presetKind && (
+            <DropdownMenu sounds>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-label="Install options"
+                  className={cn(triggerClass, "ml-auto sm:hidden")}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <SlidersHorizontalIcon aria-hidden className="size-3.5" />
+                  <ChevronDownIcon aria-hidden className="size-3.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="min-w-40"
+                collisionPadding={8}
+              >
+                <DropdownMenuLabel>Preset</DropdownMenuLabel>
+                {presetChoices}
+                {presetKind === "theme" ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel>Color</DropdownMenuLabel>
+                    {colorChoices}
+                  </>
+                ) : null}
+                {hasBaseSwitch ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel>Base</DropdownMenuLabel>
+                    {baseChoices}
+                  </>
+                ) : null}
               </DropdownMenuContent>
             </DropdownMenu>
           )}

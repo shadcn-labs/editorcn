@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import {
   DropdownMenu,
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { COLORS, PRESETS } from "@/constants/presets";
-import type { ColorName, PresetName } from "@/constants/presets";
+import { usePresetChoice, usePresetColor } from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
 const useRootAttribute = (name: string, value: string | undefined) => {
@@ -34,15 +34,15 @@ const Swatch = ({ className }: { className?: string }) => (
 );
 
 export const HomePresetMenu = () => {
-  const [preset, setPreset] = useState<PresetName>("default");
-  const [color, setColor] = useState<ColorName>();
+  const [preset, setPreset] = usePresetChoice();
+  const [color, setColor] = usePresetColor();
   const active = COLORS.find((item) => item.name === color);
 
   useRootAttribute(
     "data-preset-chrome",
     preset === "default" ? undefined : preset
   );
-  useRootAttribute("data-preset-color", color);
+  useRootAttribute("data-preset-color", color ?? undefined);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6">
@@ -93,13 +93,10 @@ export const HomePresetMenu = () => {
             side="top"
             sideOffset={8}
           >
-            <DropdownMenuItem
-              onSelect={() => setColor(undefined)}
-              sound="click"
-            >
+            <DropdownMenuItem onSelect={() => setColor(null)} sound="click">
               <Swatch />
               Preset color
-              {color === undefined ? (
+              {color === null ? (
                 <CheckIcon aria-hidden className="ml-auto" />
               ) : null}
             </DropdownMenuItem>
