@@ -59,6 +59,35 @@ npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json"
 
 Install commands in these docs show a base switch next to the package manager tabs, so you can copy the URL for your base. The older URLs without `/styles/` (`https://www.rtecn.space/r/editor.json`) still work and always install the Base UI build.
 
+### Presets
+
+Components install in the default preset unless you pick another one. Soft is the other built-in preset: rounder controls, a bit more padding, and its own warm palette. To install in a preset, add `params` to the registry:
+
+```json
+{
+  "registries": {
+    "@editorcn": {
+      "url": "https://www.rtecn.space/r/styles/{style}/{name}.json",
+      "params": { "preset": "soft" }
+    }
+  }
+}
+```
+
+Every item you add, and every editorcn item it depends on, then comes in that preset. The files are still plain Tailwind, so you can change any class afterwards. Preview a preset on the [home page](/) before you install it.
+
+A preset's colors and radius are a separate item, so installing components never changes your theme. To use them, add the preset's theme. It writes the colors into your CSS file and replaces any values you have for the same variables:
+
+```bash
+npx shadcn@latest add @editorcn/theme
+```
+
+Without the registry, add `?preset=soft` to an item's URL, and install the theme from `https://www.rtecn.space/r/themes/soft.json`:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json?preset=soft"
+```
+
 ## Available packages
 
 | Item                                                         | Command                                                  |

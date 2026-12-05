@@ -114,7 +114,11 @@ const rewriteSpecifiers = (content: string, path: string) => {
 
 const defaultSlots = loadPreset(defaultPreset);
 
-export const transform = (content: string, path: string) => {
+export const transform = (
+  content: string,
+  path: string,
+  slots: Map<string, string> = defaultSlots
+) => {
   if (path.endsWith(".css")) {
     return inlineCssImports(content, path);
   }
@@ -130,7 +134,7 @@ export const transform = (content: string, path: string) => {
   const output = inlinePresetClasses(
     rewriteSpecifiers(split, path),
     path,
-    defaultSlots
+    slots
   );
   const leftover = scanImports(output, path).find(({ specifier }) =>
     specifier.startsWith(workspacePrefix)
