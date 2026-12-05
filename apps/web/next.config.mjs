@@ -3,9 +3,12 @@ import { fileURLToPath } from "node:url";
 import { createMDX } from "fumadocs-mdx/next";
 import "@editorcn/env/web";
 
-const presetLoader = fileURLToPath(
-  import.meta.resolve("../../scripts/preset-loader.cjs")
-);
+const presetLoader = {
+  loader: fileURLToPath(import.meta.resolve("../../scripts/preset-loader.cjs")),
+  options: {
+    presetsCss: fileURLToPath(import.meta.resolve("./src/styles/presets.css")),
+  },
+};
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
