@@ -228,6 +228,149 @@ const themeCss = (name: string) => {
   return [ruleCss(scope, theme.light), ruleCss(`.dark${scope}`, theme.dark)];
 };
 
+const contentFiles = (name: string) =>
+  readdirSync(resolve(presetsDir, name))
+    .filter(
+      (file) => file.endsWith(".css") && existsSync(resolve(presetsDir, file))
+    )
+    .toSorted();
+
+const splitSelectors = (selectors: string) => {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const char of selectors) {
+    if (char === "(" || char === "[") {
+      depth += 1;
+    } else if (char === ")" || char === "]") {
+      depth -= 1;
+    }
+    if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+    } else {
+      current += char;
+    }
+  }
+  parts.push(current.trim());
+  return parts.map((part) => part.replaceAll(/\s+/g, " "));
+};
+
+const scopedContentCss = (name: string, file: string) => {
+  const label = `packages/content/src/presets/${name}/${file}`;
+  const scope = `.editorcn-content[data-preset="${file.slice(0, -".css".length)}"]`;
+  const source = readFileSync(resolve(presetsDir, name, file), "utf-8")
+    .replaceAll("\r\n", "\n")
+    .replaceAll(/\/\*[\s\S]*?\*\//g, "");
+  const rules = [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const leftover = source.replaceAll(/([^{}]+)\{([^{}]*)\}/g, "").trim();
+  if (leftover) {
+    throw new Error(
+      `${label}: only plain rules are allowed, found ${leftover.slice(0, 60)}`
+    );
+  }
+  return rules.map(([, selectors = "", body = ""]) => {
+    if (selectors.trim().startsWith("@")) {
+      throw new Error(`${label}: at-rules are not supported`);
+    }
+    const scoped = splitSelectors(selectors).map((selector) => {
+      if (!selector.startsWith(`${scope} `)) {
+        throw new Error(`${label}: "${selector}" must start with ${scope}`);
+      }
+      return `:where([data-preset-chrome="${name}"]) ${selector}`;
+    });
+    return `${scoped.join(",\n")} {${body.trimEnd()}\n}`;
+  });
+};
+
+export const baseContentFiles = () =>
+  readdirSync(presetsDir)
+    .filter((file) => file.endsWith(".css"))
+    .toSorted();
+
+export const liveContentCss = (file: string) => {
+  const overrides = presetNames()
+    .filter(
+      (name) => name !== defaultPreset && contentFiles(name).includes(file)
+    )
+    .flatMap((name) => scopedContentCss(name, file));
+  const base = readFileSync(resolve(presetsDir, file), "utf-8")
+    .replaceAll("\r\n", "\n")
+    .trimEnd();
+  return `${[base, ...overrides].join("\n\n")}\n`;
+};
+
+export interface PresetMeta {
+  description: string;
+  label: string;
+}
+
+export const presetMeta = (name: string): PresetMeta => {
+  const label = `packages/content/src/presets/${name}/meta.json`;
+  const file = resolve(presetsDir, name, "meta.json");
+  if (!existsSync(file)) {
+    throw new Error(`${label} is missing`);
+  }
+  const meta = JSON.parse(readFileSync(file, "utf-8")) as Partial<PresetMeta>;
+  if (typeof meta.label !== "string" || typeof meta.description !== "string") {
+    throw new TypeError(`${label}: needs a "label" and a "description" string`);
+  }
+  return { description: meta.description, label: meta.label };
+};
+
+const siteTheme = () => {
+  const theme = readTheme(
+    resolve(import.meta.dirname, "../packages/ui/src/styles/globals.css")
+  );
+  if (!theme) {
+    throw new Error("packages/ui/src/styles/globals.css is missing");
+  }
+  return theme;
+};
+
+const pick = (vars: Record<string, string>, keys: string[]) =>
+  Object.fromEntries(keys.map((key) => [key, vars[key] ?? ""] as const));
+
+export const themeKeys = () =>
+  [
+    ...new Set(
+      presetNames().flatMap((name) => {
+        const theme = presetTheme(name);
+        return theme ? Object.keys(theme.light) : [];
+      })
+    ),
+  ].toSorted();
+
+const capitalizeName = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+export const siteData = () => {
+  const keys = themeKeys();
+  const site = siteTheme();
+  return {
+    colors: colorNames().map((name) => ({
+      label: capitalizeName(name),
+      name,
+      theme: colorTheme(name),
+    })),
+    presets: presetNames().map((name) => {
+      const theme = presetTheme(name) ?? { dark: {}, light: {} };
+      return {
+        ...presetMeta(name),
+        base: {
+          dark: pick({ ...site.light, ...site.dark, ...theme.dark }, keys),
+          light: pick({ ...site.light, ...theme.light }, keys),
+        },
+        name,
+        theme,
+      };
+    }),
+  };
+};
+
+export const siteDataModule = () =>
+  `export const SITE_PRESETS = ${JSON.stringify(siteData(), null, 2)} as const;\n`;
+
 export const livePresetCss = (
   presets: Map<string, Map<string, string>> = loadLivePresets()
 ) => {

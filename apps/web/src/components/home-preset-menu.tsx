@@ -1,7 +1,13 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  PaletteIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
+import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import {
   DropdownMenu,
@@ -11,38 +17,43 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { COLORS, PRESETS } from "@/constants/presets";
-import type { ColorName, PresetName } from "@/constants/presets";
+import type { ColorName } from "@/constants/presets";
+import { ROUTES } from "@/constants/routes";
+import { usePresetChoice, usePresetColor } from "@/hooks/use-preset-choice";
+import { useRootAttribute } from "@/hooks/use-root-attribute";
 import { cn } from "@/lib/utils";
 
-const useRootAttribute = (name: string, value: string | undefined) => {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (value === undefined) {
-      root.removeAttribute(name);
-    } else {
-      root.setAttribute(name, value);
-    }
-    return () => root.removeAttribute(name);
-  }, [name, value]);
+export const Swatch = ({ color }: { color?: ColorName }) => {
+  const theme = COLORS.find((item) => item.name === color)?.theme;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "size-3 shrink-0 rounded-full",
+        theme ? "bg-(--swatch-light) dark:bg-(--swatch-dark)" : "bg-primary"
+      )}
+      style={
+        theme
+          ? ({
+              "--swatch-dark": theme.dark["--primary"],
+              "--swatch-light": theme.light["--primary"],
+            } as CSSProperties)
+          : undefined
+      }
+    />
+  );
 };
 
-const Swatch = ({ className }: { className?: string }) => (
-  <span
-    aria-hidden
-    className={cn("size-3 shrink-0 rounded-full", className ?? "bg-primary")}
-  />
-);
-
 export const HomePresetMenu = () => {
-  const [preset, setPreset] = useState<PresetName>("default");
-  const [color, setColor] = useState<ColorName>();
+  const [preset, setPreset] = usePresetChoice();
+  const [color, setColor] = usePresetColor();
   const active = COLORS.find((item) => item.name === color);
 
   useRootAttribute(
     "data-preset-chrome",
     preset === "default" ? undefined : preset
   );
-  useRootAttribute("data-preset-color", color);
+  useRootAttribute("data-preset-color", color ?? undefined);
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 sm:bottom-6">
@@ -78,7 +89,7 @@ export const HomePresetMenu = () => {
               className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=open]:bg-muted data-[state=open]:text-foreground motion-reduce:transition-none"
               type="button"
             >
-              <Swatch className={active?.swatch} />
+              <Swatch color={active?.name} />
               <span className="hidden sm:inline">
                 {active?.label ?? "Color"}
               </span>
@@ -93,13 +104,10 @@ export const HomePresetMenu = () => {
             side="top"
             sideOffset={8}
           >
-            <DropdownMenuItem
-              onSelect={() => setColor(undefined)}
-              sound="click"
-            >
+            <DropdownMenuItem onSelect={() => setColor(null)} sound="click">
               <Swatch />
               Preset color
-              {color === undefined ? (
+              {color === null ? (
                 <CheckIcon aria-hidden className="ml-auto" />
               ) : null}
             </DropdownMenuItem>
@@ -110,7 +118,7 @@ export const HomePresetMenu = () => {
                 onSelect={() => setColor(item.name)}
                 sound="click"
               >
-                <Swatch className={item.swatch} />
+                <Swatch color={item.name} />
                 {item.label}
                 {color === item.name ? (
                   <CheckIcon aria-hidden className="ml-auto" />
@@ -119,6 +127,14 @@ export const HomePresetMenu = () => {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <Link
+          aria-label="Customize in the playground"
+          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none"
+          href={ROUTES.PLAYGROUND}
+          title="Customize"
+        >
+          <SlidersHorizontalIcon aria-hidden className="size-3.5" />
+        </Link>
       </div>
     </div>
   );

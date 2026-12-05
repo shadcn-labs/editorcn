@@ -25,6 +25,7 @@ export const ROUTES = {
   LLMS_MD: "/llms.md",
   MANIFEST: "/manifest.webmanifest",
   OPENAPI: "/openapi.json",
+  PLAYGROUND: "/playground",
   REGISTRY: "/r/registry.json",
   RSS: "/rss.xml",
   SPONSOR: "/sponsor",
