@@ -65,6 +65,7 @@ Components install in the default preset unless you pick another one. The other 
 
 - `soft`: rounder controls, a bit more padding, and a warm palette with a violet primary.
 - `compact`: smaller controls, tighter spacing, small radii, and a cool slate palette with a blue primary.
+- `sharp`: square corners, full-strength borders, and a high-contrast monochrome palette with an orange primary.
 
 To install in a preset, add `params` to the registry:
 
@@ -87,7 +88,7 @@ A preset's colors and radius are a separate item, so installing components never
 npx shadcn@latest add @editorcn/theme
 ```
 
-Without the registry, add `?preset=soft` to an item's URL, and install the theme from `https://www.rtecn.space/r/themes/soft.json` (or `compact.json`):
+Without the registry, add `?preset=soft` to an item's URL, and install the theme from `https://www.rtecn.space/r/themes/soft.json` (or `compact.json`, `sharp.json`):
 
 ```bash
 npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json?preset=soft"

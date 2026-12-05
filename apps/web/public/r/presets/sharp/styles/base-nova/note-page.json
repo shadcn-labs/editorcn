@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [
+    "@tiptap/core@>=3.0.0 <4",
+    "@tiptap/extension-placeholder@>=3.0.0 <4",
+    "@tiptap/extension-task-item@>=3.0.0 <4",
+    "@tiptap/extension-task-list@>=3.0.0 <4",
+    "@tiptap/pm@>=3.0.0 <4",
+    "@tiptap/react@>=3.0.0 <4",
+    "@tiptap/starter-kit@>=3.0.0 <4",
+    "lucide-react@>=0.400.0 <2.0.0"
+  ],
+  "description": "A Notion-style note page built on the block editor: a large title, a slash menu with text, headings, lists, task lists, quotes, dividers, code blocks and toggles, and drag handles to reorder blocks. onChange receives the title and the body as Tiptap JSON.",
+  "files": [
+    {
+      "content": "\"use client\";\n\nimport { BlockEditor } from \"@/components/block-editor/block-editor\";\nimport { SlashCommand, getSlashCommandSuggestion } from \"@/components/block-editor/extensions\";\nimport { Placeholder } from \"@tiptap/extension-placeholder\";\nimport { Selection } from \"@tiptap/pm/state\";\nimport { useEditor } from \"@tiptap/react\";\nimport { FileTextIcon } from \"lucide-react\";\nimport { Suspense, useRef, useState } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nimport { Title } from \"./title\";\nimport type { NotePageProps } from \"./types\";\nimport { NOTE_EXTENSIONS, SLASH_ITEMS, countWords } from \"./utils\";\n\nimport \"@/components/block-editor/style.css\";\nimport \"@/components/extensions/toggle/style.css\";\n\nconst NotePageInner = ({\n  className,\n  initialContent,\n  initialTitle = \"\",\n  onChange,\n  placeholder = \"Type / for commands…\",\n  titlePlaceholder = \"Untitled\",\n}: NotePageProps) => {\n  const titleInput = useRef<HTMLTextAreaElement>(null);\n  const latestTitle = useRef(initialTitle);\n  const [title, setTitle] = useState(initialTitle);\n  const [words, setWords] = useState(0);\n\n  const editor = useEditor({\n    content: initialContent ?? \"\",\n    editorProps: {\n      attributes: { \"aria-label\": \"Page content\" },\n      handleKeyDown: (view, event) => {\n        const { selection } = view.state;\n        const atStart =\n          selection.empty &&\n          selection.from === Selection.atStart(view.state.doc).from;\n        if (event.key === \"ArrowUp\" && atStart) {\n          const input = titleInput.current;\n          input?.focus();\n          input?.setSelectionRange(input.value.length, input.value.length);\n          return true;\n        }\n        return false;\n      },\n    },\n    extensions: [\n      ...NOTE_EXTENSIONS,\n      Placeholder.configure({ placeholder }),\n      SlashCommand.configure({\n        suggestion: getSlashCommandSuggestion(SLASH_ITEMS),\n      }),\n    ],\n    immediatelyRender: false,\n    onCreate: ({ editor: e }) => setWords(countWords(e.getText())),\n    onUpdate: ({ editor: e }) => {\n      setWords(countWords(e.getText()));\n      onChange?.({ content: e.getJSON(), title: latestTitle.current });\n    },\n    shouldRerenderOnTransaction: false,\n  });\n\n  const changeTitle = (value: string) => {\n    latestTitle.current = value;\n    setTitle(value);\n    if (editor && !editor.isDestroyed) {\n      onChange?.({ content: editor.getJSON(), title: value });\n    }\n  };\n\n  const enterBody = (start: number, end: number) => {\n    if (!editor || editor.isDestroyed) {\n      return;\n    }\n    const rest = title.slice(end).trim();\n    const first = editor.state.doc.firstChild;\n    if (!rest && first?.type.name === \"paragraph\" && first.childCount === 0) {\n      editor.commands.focus(\"start\");\n      return;\n    }\n    if (rest) {\n      changeTitle(title.slice(0, start).trimEnd());\n    }\n    editor\n      .chain()\n      .insertContentAt(0, {\n        content: rest ? [{ text: rest, type: \"text\" }] : undefined,\n        type: \"paragraph\",\n      })\n      .focus(1)\n      .run();\n  };\n\n  return (\n    <article\n      className={cn(\n        \"border-border/60 bg-muted/50 flex flex-col rounded-xl border p-1\",\n        className\n      )}\n    >\n      <header className=\"text-muted-foreground flex min-h-9 items-center justify-between gap-3 px-2.5 pb-1 text-xs\">\n        <div className=\"flex min-w-0 items-center gap-1.5\">\n          <FileTextIcon aria-hidden className=\"size-3.5 shrink-0\" />\n          <span className=\"text-foreground truncate font-medium\">\n            {title.trim() || titlePlaceholder}\n          </span>\n        </div>\n        <span className=\"shrink-0 tabular-nums\">\n          {words} {words === 1 ? \"word\" : \"words\"}\n        </span>\n      </header>\n      <div\n        className=\"border-border/60 bg-card min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border\"\n        onMouseDown={(event) => {\n          if (event.target === event.currentTarget) {\n            event.preventDefault();\n            editor?.commands.focus(\"end\");\n          }\n        }}\n      >\n        <div className=\"mx-auto flex w-full max-w-2xl flex-col gap-4 px-3 py-10 sm:px-10 sm:py-14\">\n          <Title\n            ref={titleInput}\n            onChange={changeTitle}\n            onEnter={enterBody}\n            onExit={() => editor?.commands.focus(\"start\")}\n            placeholder={titlePlaceholder}\n            value={title}\n          />\n          <BlockEditor className=\"min-h-64\" editor={editor} />\n        </div>\n      </div>\n    </article>\n  );\n};\n\n// Tiptap's useEditor reads Math.random(), which Next.js `cacheComponents`\n// rejects during prerender unless the component sits under a Suspense boundary.\nexport const NotePage = (props: NotePageProps) => (\n  <Suspense fallback={null}>\n    <NotePageInner {...props} />\n  </Suspense>\n);\n\nexport type { Note, NotePageProps } from \"./types\";\n",
+      "path": "templates/note-page/index.tsx",
+      "target": "@components/templates/note-page/index.tsx",
+      "type": "registry:block"
+    },
+    {
+      "content": "\"use client\";\n\nimport type { Ref } from \"react\";\n\ninterface TitleProps {\n  onChange: (value: string) => void;\n  onEnter: (start: number, end: number) => void;\n  onExit: () => void;\n  placeholder: string;\n  ref?: Ref<HTMLTextAreaElement>;\n  value: string;\n}\n\nexport const Title = ({\n  onChange,\n  onEnter,\n  onExit,\n  placeholder,\n  ref,\n  value,\n}: TitleProps) => (\n  <textarea\n    ref={ref}\n    aria-label=\"Title\"\n    className=\"placeholder:text-muted-foreground/50 field-sizing-content w-full resize-none overflow-hidden bg-transparent pl-8 text-3xl leading-tight font-semibold tracking-tight text-balance outline-none sm:text-4xl\"\n    onChange={(event) => onChange(event.target.value.replaceAll(\"\\n\", \" \"))}\n    onKeyDown={(event) => {\n      if (event.nativeEvent.isComposing) {\n        return;\n      }\n      const { selectionEnd, selectionStart } = event.currentTarget;\n      if (event.key === \"Enter\") {\n        event.preventDefault();\n        onEnter(selectionStart, selectionEnd);\n        return;\n      }\n      if (event.key === \"ArrowDown\" && selectionStart === value.length) {\n        event.preventDefault();\n        onExit();\n      }\n    }}\n    placeholder={placeholder}\n    rows={1}\n    value={value}\n  />\n);\n",
+      "path": "templates/note-page/title.tsx",
+      "target": "@components/templates/note-page/title.tsx",
+      "type": "registry:block"
+    },
+    {
+      "content": "import type { JSONContent } from \"@tiptap/core\";\n\nexport interface Note {\n  content: JSONContent;\n  title: string;\n}\n\nexport interface NotePageProps {\n  className?: string;\n  initialContent?: JSONContent;\n  initialTitle?: string;\n  onChange?: (note: Note) => void;\n  placeholder?: string;\n  titlePlaceholder?: string;\n}\n",
+      "path": "templates/note-page/types.ts",
+      "target": "@components/templates/note-page/types.ts",
+      "type": "registry:block"
+    },
+    {
+      "content": "import { defaultSlashCommandItems } from \"@/components/block-editor/extensions\";\nimport type { SlashCommandSuggestionItem } from \"@/components/block-editor/extensions\";\nimport { Toggle, toggleSlashCommandItem } from \"@/components/extensions/toggle\";\nimport { TaskItem } from \"@tiptap/extension-task-item\";\nimport { TaskList } from \"@tiptap/extension-task-list\";\nimport { StarterKit } from \"@tiptap/starter-kit\";\n\nexport const SLASH_ITEMS: SlashCommandSuggestionItem[] = [\n  ...defaultSlashCommandItems,\n  toggleSlashCommandItem,\n];\n\n// Server-safe: pass these to the Static Renderer or generateHTML().\nexport const NOTE_EXTENSIONS = [\n  StarterKit.configure({\n    heading: { levels: [1, 2, 3] },\n    link: { openOnClick: false },\n  }),\n  TaskList,\n  TaskItem.configure({ nested: true }),\n  Toggle,\n];\n\nexport const countWords = (text: string) =>\n  text.split(/\\s+/).filter(Boolean).length;\n",
+      "path": "templates/note-page/utils.ts",
+      "target": "@components/templates/note-page/utils.ts",
+      "type": "registry:block"
+    }
+  ],
+  "name": "note-page",
+  "title": "Note Page",
+  "type": "registry:block",
+  "registryDependencies": [
+    "https://www.rtecn.space/r/styles/base-nova/block-editor.json?preset=sharp",
+    "https://www.rtecn.space/r/styles/base-nova/toggle.json?preset=sharp"
+  ]
+}

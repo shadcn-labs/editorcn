@@ -1,4 +1,5 @@
 @custom-variant preset-compact (&:where([data-preset-chrome="compact"], [data-preset-chrome="compact"] *));
+@custom-variant preset-sharp (&:where([data-preset-chrome="sharp"], [data-preset-chrome="sharp"] *));
 @custom-variant preset-soft (&:where([data-preset-chrome="soft"], [data-preset-chrome="soft"] *));
 @source inline("preset-compact:[&>button]:h-6");
 @source inline("preset-compact:[&>button]:h-7");
@@ -36,6 +37,14 @@
 @source inline("preset-compact:text-xs");
 @source inline("preset-compact:w-6");
 @source inline("preset-compact:w-7");
+@source inline("preset-sharp:[--rte-hairline:var(--border)]");
+@source inline("preset-sharp:border-border");
+@source inline("preset-sharp:ring-border");
+@source inline("preset-sharp:rounded-ee-none");
+@source inline("preset-sharp:rounded-es-none");
+@source inline("preset-sharp:rounded-none");
+@source inline("preset-sharp:rounded-se-none");
+@source inline("preset-sharp:rounded-ss-none");
 @source inline("preset-soft:[&>button]:h-9");
 @source inline("preset-soft:[&>button]:min-w-9");
 @source inline("preset-soft:[&>button]:rounded-full");
@@ -111,6 +120,54 @@
   --code-highlight: oklch(0.28 0.04 262);
   --selection: oklch(0.623 0.214 259.815);
   --selection-foreground: oklch(0.15 0.04 265);
+}
+[data-preset-chrome="sharp"] {
+  --radius: 0rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.13 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.13 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.13 0 0);
+  --primary: oklch(0.646 0.222 41.116);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.954 0.038 75.164);
+  --secondary-foreground: oklch(0.47 0.157 37.304);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.45 0 0);
+  --accent: oklch(0.954 0.038 75.164);
+  --accent-foreground: oklch(0.47 0.157 37.304);
+  --border: oklch(0.8 0 0);
+  --input: oklch(0.8 0 0);
+  --ring: oklch(0.646 0.222 41.116);
+  --surface: oklch(0.97 0 0);
+  --code-highlight: oklch(0.93 0 0);
+  --selection: oklch(0.646 0.222 41.116);
+  --selection-foreground: oklch(0.99 0 0);
+}
+.dark[data-preset-chrome="sharp"] {
+  --radius: 0rem;
+  --background: oklch(0.1 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.14 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.16 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.705 0.213 47.604);
+  --primary-foreground: oklch(0.13 0 0);
+  --secondary: oklch(0.266 0.079 36.259);
+  --secondary-foreground: oklch(0.901 0.076 70.697);
+  --muted: oklch(0.2 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.266 0.079 36.259);
+  --accent-foreground: oklch(0.901 0.076 70.697);
+  --border: oklch(1 0 0 / 24%);
+  --input: oklch(1 0 0 / 28%);
+  --ring: oklch(0.705 0.213 47.604);
+  --surface: oklch(0.13 0 0);
+  --code-highlight: oklch(0.22 0 0);
+  --selection: oklch(0.705 0.213 47.604);
+  --selection-foreground: oklch(0.13 0 0);
 }
 [data-preset-chrome="soft"] {
   --radius: 1.125rem;
