@@ -88,7 +88,13 @@ A preset's colors and radius are a separate item, so installing components never
 npx shadcn@latest add @editorcn/theme
 ```
 
-Without the registry, add `?preset=soft` to an item's URL, and install the theme from `https://www.rtecn.space/r/themes/soft.json` (or `compact.json`, `sharp.json`):
+To use a different accent color, add `color` to the same `params`: `blue`, `violet`, `emerald`, `orange`, `rose` or `amber`. It changes the primary, ring, selection and hover colors and keeps the rest of the preset's theme. It works with the default preset too, and only changes the theme, not the components.
+
+```json
+"params": { "preset": "soft", "color": "emerald" }
+```
+
+Without the registry, add `?preset=soft` to an item's URL, and install the theme from `https://www.rtecn.space/r/themes/soft.json` (or `compact.json`, `sharp.json`, and `soft-emerald.json` for a preset with an accent color):
 
 ```bash
 npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json?preset=soft"

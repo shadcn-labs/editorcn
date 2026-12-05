@@ -1,7 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
 import { posix, resolve } from "node:path";
 
-import { defaultPreset, presetNames } from "../presets.ts";
+import {
+  colorNames,
+  defaultPreset,
+  presetNames,
+  presetTheme,
+} from "../presets.ts";
 import {
   bases,
   defaultBase,
@@ -9,6 +14,7 @@ import {
   presetsDir,
   registryUrl,
   styleName,
+  themesDir,
 } from "./config.ts";
 import {
   componentsPrefix,
@@ -435,6 +441,23 @@ const checkPresets = (outDir: string, errors: string[]) => {
   }
 };
 
+const checkThemes = (outDir: string, errors: string[]) => {
+  const dir = resolve(outDir, themesDir);
+  const found = existsSync(dir) ? readdirSync(dir).toSorted() : [];
+  const expected = presetNames()
+    .flatMap((preset) => [
+      ...(presetTheme(preset) ? [preset] : []),
+      ...colorNames().map((color) => `${preset}-${color}`),
+    ])
+    .map((name) => `${name}.json`)
+    .toSorted();
+  if (found.join(",") !== expected.join(",")) {
+    errors.push(
+      `${themesDir}/ has ${found.join(", ") || "no themes"}, expected ${expected.join(", ")}`
+    );
+  }
+};
+
 export const verify = (outDir: string) => {
   const errors: string[] = [];
   const fallback = bases.find(({ name }) => name === defaultBase);
@@ -453,6 +476,7 @@ export const verify = (outDir: string) => {
     );
   }
   checkPresets(outDir, errors);
+  checkThemes(outDir, errors);
   errors.push(...checkPrimitiveParity());
   return errors;
 };

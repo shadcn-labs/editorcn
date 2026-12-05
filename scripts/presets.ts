@@ -168,8 +168,12 @@ const declarations = (body: string) =>
     )
   );
 
-export const presetTheme = (name: string) => {
-  const file = resolve(presetsDir, name, "theme.css");
+export interface Theme {
+  dark: Record<string, string>;
+  light: Record<string, string>;
+}
+
+const readTheme = (file: string): Theme | undefined => {
   if (!existsSync(file)) {
     return;
   }
@@ -179,6 +183,36 @@ export const presetTheme = (name: string) => {
     light: declarations(themeBlock(source, ":root")),
   };
 };
+
+export const presetTheme = (name: string) =>
+  readTheme(resolve(presetsDir, name, "theme.css"));
+
+export const colorsDir = resolve(presetsDir, "../colors");
+
+export const colorNames = () =>
+  readdirSync(colorsDir)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => file.slice(0, -".css".length))
+    .toSorted();
+
+export const colorTheme = (name: string) => {
+  const theme = readTheme(resolve(colorsDir, `${name}.css`));
+  if (!theme) {
+    throw new Error(`packages/content/src/colors has no ${name}.css`);
+  }
+  const light = Object.keys(theme.light).toSorted().join(",");
+  if (Object.keys(theme.dark).toSorted().join(",") !== light) {
+    throw new Error(
+      `packages/content/src/colors/${name}.css: :root and .dark must set the same variables`
+    );
+  }
+  return theme;
+};
+
+export const combineThemes = (...themes: (Theme | undefined)[]): Theme => ({
+  dark: Object.assign({}, ...themes.map((theme) => theme?.dark)),
+  light: Object.assign({}, ...themes.map((theme) => theme?.light)),
+});
 
 const ruleCss = (selector: string, vars: Record<string, string>) =>
   `${selector} {\n${Object.entries(vars)
@@ -216,5 +250,10 @@ export const livePresetCss = (
         `@source inline("${item.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}");`
     );
   const themes = names.flatMap(themeCss);
-  return `${[...variants, ...sources, ...themes].join("\n")}\n`;
+  const colors = colorNames().flatMap((name) => {
+    const theme = colorTheme(name);
+    const scope = `[data-preset-color="${name}"]`;
+    return [ruleCss(scope, theme.light), ruleCss(`.dark${scope}`, theme.dark)];
+  });
+  return `${[...variants, ...sources, ...themes, ...colors].join("\n")}\n`;
 };

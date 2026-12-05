@@ -48,6 +48,7 @@ const nextConfig = {
         value: "(?<preset>(?!default$)[a-z0-9-]+)",
       },
     ];
+    const color = [{ key: "color", type: "query", value: "(?<color>[a-z]+)" }];
     return {
       afterFiles: [
         {
@@ -64,6 +65,20 @@ const nextConfig = {
         },
       ],
       beforeFiles: [
+        ...["/r/styles/:style/theme.json", "/r/theme.json"].flatMap(
+          (source) => [
+            {
+              destination: "/r/themes/:preset-:color.json",
+              has: [...preset, ...color],
+              source,
+            },
+            {
+              destination: "/r/themes/default-:color.json",
+              has: color,
+              source,
+            },
+          ]
+        ),
         {
           destination: "/r/themes/:preset.json",
           has: preset,

@@ -2,12 +2,16 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
 import {
+  colorNames,
+  colorTheme,
+  combineThemes,
   defaultPreset,
   livePresetCss,
   loadPreset,
   presetNames,
   presetTheme,
 } from "../presets.ts";
+import type { Theme } from "../presets.ts";
 import { forBase, relocate } from "./bases.ts";
 import {
   bases,
@@ -93,21 +97,26 @@ const cssVars = (vars: Record<string, string>) =>
       .toSorted(([a], [b]) => a.localeCompare(b))
   );
 
-const themeItem = (
-  name: string,
-  { dark, light }: NonNullable<ReturnType<typeof presetTheme>>
-) => {
+const capitalize = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+const themeItem = (preset: string, { dark, light }: Theme, color?: string) => {
   const { "--radius": radius, ...darkColors } = dark;
-  const title = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  const title = color
+    ? `${capitalize(preset)} theme in ${color}`
+    : `${capitalize(preset)} theme`;
+  const description = color
+    ? `The colors of the ${capitalize(preset)} preset with a ${color} accent.`
+    : `The colors and radius of the ${capitalize(preset)} preset.`;
   return {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     cssVars: {
       dark: cssVars(radius === light["--radius"] ? darkColors : dark),
       light: cssVars(light),
     },
-    description: `The colors and radius of the ${title} preset.`,
+    description,
     name: "theme",
-    title: `${title} theme`,
+    title,
     type: "registry:theme",
   };
 };
@@ -147,12 +156,20 @@ for (const name of presetNames()) {
     continue;
   }
   emit(resolve(target, presetsDir, name), { name, slots });
+}
+mkdirSync(resolve(target, themesDir), { recursive: true });
+for (const name of presetNames()) {
   const theme = presetTheme(name);
   if (theme) {
-    mkdirSync(resolve(target, themesDir), { recursive: true });
     writeFileSync(
       resolve(target, themesDir, `${name}.json`),
       serialize(themeItem(name, theme))
+    );
+  }
+  for (const color of colorNames()) {
+    writeFileSync(
+      resolve(target, themesDir, `${name}-${color}.json`),
+      serialize(themeItem(name, combineThemes(theme, colorTheme(color)), color))
     );
   }
 }
