@@ -1,7 +1,12 @@
 "use client";
 
-import { CheckIcon, ChevronDownIcon, PaletteIcon } from "lucide-react";
-import { useEffect } from "react";
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  PaletteIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import {
@@ -13,20 +18,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { COLORS, PRESETS } from "@/constants/presets";
 import type { ColorName } from "@/constants/presets";
+import { ROUTES } from "@/constants/routes";
 import { usePresetChoice, usePresetColor } from "@/hooks/use-preset-choice";
+import { useRootAttribute } from "@/hooks/use-root-attribute";
 import { cn } from "@/lib/utils";
-
-const useRootAttribute = (name: string, value: string | undefined) => {
-  useEffect(() => {
-    const root = document.documentElement;
-    if (value === undefined) {
-      root.removeAttribute(name);
-    } else {
-      root.setAttribute(name, value);
-    }
-    return () => root.removeAttribute(name);
-  }, [name, value]);
-};
 
 export const Swatch = ({ color }: { color?: ColorName }) => {
   const theme = COLORS.find((item) => item.name === color)?.theme;
@@ -132,6 +127,14 @@ export const HomePresetMenu = () => {
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <Link
+          aria-label="Customize in the playground"
+          className="inline-flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 motion-reduce:transition-none"
+          href={ROUTES.PLAYGROUND}
+          title="Customize"
+        >
+          <SlidersHorizontalIcon aria-hidden className="size-3.5" />
+        </Link>
       </div>
     </div>
   );

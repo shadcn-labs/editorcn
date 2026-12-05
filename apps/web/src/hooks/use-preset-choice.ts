@@ -12,7 +12,7 @@ export const usePresetChoice = () => useAtom(presetAtom);
 
 export const usePresetColor = () => useAtom(colorAtom);
 
-const REGISTRY_URL = "https://www.rtecn.space/r";
+export const REGISTRY_URL = "https://www.rtecn.space/r";
 
 const ITEM_URL =
   /(https:\/\/www\.rtecn\.space\/r\/(?:styles\/[\w-]+\/)?(?!theme\.json)[\w-]+\.json)(?![?\w/-])/g;
