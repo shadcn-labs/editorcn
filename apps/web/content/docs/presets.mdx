@@ -1,0 +1,109 @@
+---
+title: Presets
+description: Install the editorcn editors in a preset (Default, Soft, Sharp or Compact), add its theme and accent color, or build a custom shadcn editor theme in the playground.
+---
+
+A preset is a complete look for the editors: the Tailwind classes on the toolbar, menus and buttons, the content styles, and a matching theme. You pick one when you install, and the files land in your project already styled. There's no runtime theme switch or extra stylesheet.
+
+Presets are different from the [content presets](/docs/styling#content-presets) (`"block"` and `"document"`), which choose how a document is laid out. Every preset styles both of them.
+
+## Built-in presets
+
+- `default`: The editorcn look: neutral colors, medium radius and standard spacing. Uses your own shadcn/ui theme.
+- `soft`: Rounder controls, a bit more padding, a warm palette with a violet primary, and airier content with larger headings and filled quotes.
+- `sharp`: Square corners, full-strength borders, a high-contrast monochrome palette with an orange primary, and bold headings with square list markers.
+- `compact`: Smaller controls, tighter spacing, small radii, a cool slate palette with a blue primary, and smaller, denser content.
+
+Preview each one on the [home page](/) with the preset menu at the bottom of the page, or open it in the [playground](/playground).
+
+## Install in a preset
+
+Add `params` to the editorcn registry in `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editorcn": {
+      "url": "https://www.rtecn.space/r/styles/{style}/{name}.json",
+      "params": { "preset": "soft" }
+    }
+  }
+}
+```
+
+Then add items as usual. Every item you add, and every editorcn item it depends on, comes in that preset:
+
+```bash
+npx shadcn@latest add @editorcn/editor
+```
+
+To install one item in a preset without changing `components.json`, add `?preset=` to its URL:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json?preset=soft"
+```
+
+The install commands in these docs follow the preset and accent color you pick on the home page, and each command has a preset switch next to it.
+
+## Add the theme
+
+Installing components never changes your theme. A preset's colors and radius are a separate item, so you add them when you want them:
+
+```bash
+npx shadcn@latest add @editorcn/theme
+```
+
+It writes the light and dark colors and the radius into your CSS file, and replaces any values you have for the same variables. The default preset has no theme, because it uses yours.
+
+Without `params`, use the theme's URL: `https://www.rtecn.space/r/themes/soft.json` (or `sharp.json`, `compact.json`).
+
+## Accent colors
+
+Each preset has its own primary color. To use another one, add `color` to the same `params`:
+
+```json title="components.json"
+"params": { "preset": "soft", "color": "emerald" }
+```
+
+The colors are `blue`, `violet`, `emerald`, `orange`, `rose` and `amber`. A color changes the primary, ring, selection and hover colors and keeps the rest of the preset's theme. It works with the default preset too, and only changes the theme, not the components. The theme URLs are `themes/<preset>-<color>.json`, for example `themes/soft-emerald.json` or `themes/default-blue.json`.
+
+## Build a custom theme
+
+The [playground](/playground) builds a theme on top of any preset. You can change:
+
+- **Accent color**: one of the six colors, or any color from the picker
+- **Radius** and **spacing**, with sliders
+- **Tint**: a hue and strength for the neutral surfaces
+- **Colors**: any of the theme's colors, separately for light and dark mode
+
+The preview updates as you go, and you can switch it between the toolbar editor, the block editor and the templates. **Copy link** saves the theme in the URL.
+
+The **Install** tab gives you two commands: one adds the item you're previewing in the preset, and one adds your theme from a URL that holds the whole theme:
+
+```bash
+npx shadcn@latest add https://www.rtecn.space/r/custom/<your-theme>.json
+```
+
+The **CSS** tab has the same theme as plain CSS, if you'd rather paste it into your stylesheet.
+
+## Change presets later
+
+The files are yours after install, so a preset is a starting point, not a dependency. The classes are plain Tailwind, and you can change any of them. See [Styling](/docs/styling) and [Customization](/docs/customization).
+
+To move to another preset, change `params` and add the items again with `--overwrite`. This replaces the files, including any changes you made to them, so commit first. Add the new theme the same way.
+
+```bash
+npx shadcn@latest add @editorcn/editor --overwrite
+```
+
+## npm packages
+
+Presets come from the registry. The npm packages (`@editorcn/editor`, `@editorcn/block-editor` and `@editorcn/static-renderer`) are built with the default preset only. You can still add a preset's theme with the shadcn CLI, which changes the colors and radius but not the components. See [npm vs registry](/docs/registry#npm-vs-registry).
+
+## Static Renderer
+
+The [Static Renderer](/docs/static-renderer) comes in the preset too, so saved content renders with the same headings, lists and quotes as the editor. Install it with the same `params`:
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
