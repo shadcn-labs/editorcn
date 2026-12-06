@@ -15,6 +15,7 @@ export const ROUTES = {
   DOCS_INSTALLATION: "/docs/installation",
   DOCS_MCP: "/docs/mcp",
   DOCS_OWNERSHIP: "/docs/ownership",
+  DOCS_PRESETS: "/docs/presets",
   DOCS_REGISTRY: "/docs/registry",
   DOCS_STATIC_RENDERER: "/docs/static-renderer",
   DOCS_STYLING: "/docs/styling",

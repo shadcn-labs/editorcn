@@ -1,0 +1,165 @@
+---
+title: "shadcn Editor Themes: How to Style a Tiptap Editor with Presets"
+description: Give your shadcn/ui Tiptap editor a complete look in one install. Pick the Soft, Sharp or Compact preset, add its theme and accent color, or build a custom theme.
+date: "2026-12-06"
+author: Abdullah Mukadam
+---
+
+Theming a Tiptap editor in a shadcn/ui app usually means a long afternoon of class edits. Your theme sets the colors, but the toolbar buttons, menus, headings, lists and quotes each have their own sizes, radii and spacing. Changing the feel of the editor means touching dozens of files.
+
+[editorcn](/docs) ships the editors in [presets](/docs/presets): complete looks for the chrome and the content that you choose at install time. The files land in your project already styled, as plain Tailwind you can keep editing.
+
+You can see every preset on the [home page](/) with the preset menu at the bottom of the page, and change any of them in the [playground](/playground).
+
+In this guide you'll:
+
+1. Pick a preset
+2. Install the editor in that preset
+3. Add the preset's theme
+4. Change the accent color
+5. Build a custom theme in the playground
+6. Render saved content in the same preset
+
+## Prerequisites
+
+- A shadcn/ui app with Tailwind CSS v4 and the [editorcn registry](/docs/registry) added to `components.json`
+- The [first guide](/blog/shadcn-rich-text-editor) if you haven't set up an editor before
+
+## Step 1: Pick a preset
+
+There are four built-in presets:
+
+- `default`: Neutral colors, medium radius and standard spacing. Uses your own shadcn/ui theme.
+- `soft`: Rounder controls, more padding, a warm palette with a violet primary, larger headings and filled quotes.
+- `sharp`: Square corners, full-strength borders, a monochrome palette with an orange primary, bold headings and square list markers.
+- `compact`: Smaller controls, tighter spacing, small radii, a slate palette with a blue primary, and denser content.
+
+A preset covers both halves of the editor. The chrome is the toolbar, bubble menu, slash menu, dropdowns and dialogs. The content is the headings, paragraphs, lists, quotes, code blocks and tables inside the document.
+
+## Step 2: Install the editor in that preset
+
+Add `params` to the editorcn registry in `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editorcn": {
+      "url": "https://www.rtecn.space/r/styles/{style}/{name}.json",
+      "params": { "preset": "soft" }
+    }
+  }
+}
+```
+
+Then install the editor as usual:
+
+```bash
+npx shadcn@latest add @editorcn/full-editor
+```
+
+The CLI fetches every file in the Soft preset, including the extensions and UI pieces the editor depends on. Open any of them and you'll see ordinary Tailwind classes, not a theme API.
+
+To try a preset for one item without editing `components.json`, put it in the URL instead:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/full-editor.json?preset=soft"
+```
+
+## Step 3: Add the preset's theme
+
+Installing components never touches your theme. The preset's colors and radius are a separate item, so you decide when to apply them:
+
+```bash
+npx shadcn@latest add @editorcn/theme
+```
+
+With `params` set, this writes Soft's light and dark colors and its radius into your CSS file. It replaces any values you already have for the same variables, so the rest of your shadcn/ui app picks up the palette too.
+
+Skip this step if you want the preset's shape with your own colors. The default preset has no theme for this reason: it uses yours.
+
+## Step 4: Change the accent color
+
+Each preset has its own primary color. To swap it, add `color` to the same `params`:
+
+```json title="components.json"
+"params": { "preset": "soft", "color": "emerald" }
+```
+
+The choices are `blue`, `violet`, `emerald`, `orange`, `rose` and `amber`. Run the theme command from Step 3 again. The accent changes the primary, ring, selection and hover colors and keeps the rest of the preset's palette.
+
+## Step 5: Build a custom theme in the playground
+
+When none of the presets is quite right, the [playground](/playground) builds a theme on top of one. You can set:
+
+- Any accent color, from the six presets or a color picker
+- The radius and the spacing, with sliders
+- A tint for the neutral surfaces
+- Each theme color, separately for light and dark mode
+
+The preview switches between the toolbar editor, the block editor and the templates, so you can check the theme on what you're building. **Copy link** keeps the theme in the URL, which makes it easy to share with a designer.
+
+The **Install** tab gives you two commands. The first installs the editor in the preset you started from. The second installs your theme from a URL that holds all of its settings:
+
+```bash
+npx shadcn@latest add https://www.rtecn.space/r/custom/<your-theme>.json
+```
+
+The **CSS** tab has the same theme as plain CSS variables, if you'd rather paste it in yourself.
+
+## Step 6: Render saved content in the same preset
+
+The [Static Renderer](/docs/static-renderer) displays saved content without loading the editor, for example on a blog post page or in an email preview. Install it with the same `params`, and it gets the same content styles:
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+```tsx title="components/post-body.tsx"
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+
+export function PostBody({ html }: { html: string }) {
+  return <StaticRenderer content={html} preset="document" />;
+}
+```
+
+The `preset` prop here is the [content preset](/docs/styling#content-presets): `"document"` for toolbar editor output and `"block"` for block editor output. The headings, lists and quotes match what the writer saw in the editor.
+
+## Use it with the block editor
+
+Presets cover the [block editor](/docs/block-editor) as well: the drag handle, the slash menu, the bubble menu and the block content. With `params` set, install it the same way:
+
+```bash
+npx shadcn@latest add @editorcn/full-block-editor
+```
+
+The [templates](/docs/templates), such as the comment box and the email composer, also come in the preset you choose.
+
+## FAQ
+
+### Does shadcn/ui have editor themes?
+
+No. shadcn/ui doesn't include a rich text editor, so it has no editor themes either. Its theme sets colors and radius for your components. editorcn presets go further and set the size, spacing and shape of the editor's controls and content, then let you add a matching shadcn/ui theme.
+
+### Can I switch presets after installing?
+
+Yes. Change `params`, then add the items again with `--overwrite`. This replaces the files, including any changes you made to them, so commit first. See [Change presets later](/docs/presets#change-presets-later).
+
+### Do presets work with the npm packages?
+
+No. The npm packages are built with the default preset only. Presets come from the shadcn registry, which copies the source into your project. See [npm vs registry](/docs/registry#npm-vs-registry).
+
+### Can I keep my own shadcn/ui theme?
+
+Yes. Install the components in a preset and skip the theme command. The editor then uses your colors with the preset's sizes, spacing and shapes.
+
+### Is it free?
+
+Yes. editorcn is open source and MIT licensed. Every preset and the playground are free, and you own the code you install.
+
+## Next steps
+
+- [Presets docs](/docs/presets) for every install option and theme URL
+- [Theme playground](/playground) to build your own theme
+- [How to build a custom Tiptap toolbar](/blog/tiptap-toolbar) to change which buttons the editor shows
+- [Styling](/docs/styling) for the CSS variables and class names to override after install
