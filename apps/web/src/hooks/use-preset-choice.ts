@@ -3,6 +3,7 @@ import { atomWithStorage } from "jotai/utils";
 
 import { COLORS, PRESETS } from "@/constants/presets";
 import type { ColorName, PresetName } from "@/constants/presets";
+import { useRegistryBase } from "@/hooks/use-registry-base";
 import type { RegistryBase } from "@/hooks/use-registry-base";
 
 const presetAtom = atomWithStorage<PresetName>("preset", "default");
@@ -19,6 +20,8 @@ const ITEM_URL =
 
 const NAMESPACED_ITEM = /(?<![\w"/-])@editorcn\/([\w-]+)(?![\w/-])/g;
 
+const SHADCN_ADD = /\bshadcn(?:@[\w.-]+)?\s+add\b/;
+
 const query = (params: [string, string | null][]) => {
   const entries = params.filter((entry): entry is [string, string] =>
     Boolean(entry[1])
@@ -27,6 +30,9 @@ const query = (params: [string, string | null][]) => {
 };
 
 export const presetCommandKind = (command: string) => {
+  if (!SHADCN_ADD.test(command)) {
+    return;
+  }
   if (/@editorcn\/theme(?![\w-])/.test(command)) {
     return "theme";
   }
@@ -47,6 +53,9 @@ export const withPreset = (
   }: { base: RegistryBase; color: ColorName | null; preset: PresetName }
 ) => {
   const presetParam = preset === "default" ? null : preset;
+  if (!SHADCN_ADD.test(command)) {
+    return command;
+  }
   return command
     .replaceAll(NAMESPACED_ITEM, (match, name: string) => {
       if (name === "theme") {
@@ -79,3 +88,13 @@ export const presetLabel = (preset: PresetName, color: ColorName | null) =>
   ]
     .filter(Boolean)
     .join(" · ");
+
+export const usePresetCommand = () => {
+  const [preset] = usePresetChoice();
+  const [color] = usePresetColor();
+  const [base] = useRegistryBase();
+  return {
+    apply: (command: string) => withPreset(command, { base, color, preset }),
+    label: preset === "default" ? null : presetLabel(preset, null),
+  };
+};
