@@ -24,6 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Slider } from "@/components/ui/slider";
+import { PACKAGE_RUNNERS } from "@/constants/package-managers";
 import { COLORS, PRESETS } from "@/constants/presets";
 import type { ColorName, PresetName, ThemeVars } from "@/constants/presets";
 import {
@@ -111,10 +112,10 @@ const omit = (vars: TokenOverrides, tokens: ThemeToken[]): TokenOverrides =>
   );
 
 const commandsFor = (target: string) => ({
-  __bun__: `bunx --bun shadcn@latest add ${target}`,
-  __npm__: `npx shadcn@latest add ${target}`,
-  __pnpm__: `pnpm dlx shadcn@latest add ${target}`,
-  __yarn__: `yarn shadcn@latest add ${target}`,
+  __bun__: `${PACKAGE_RUNNERS.bun} shadcn@latest add ${target}`,
+  __npm__: `${PACKAGE_RUNNERS.npm} shadcn@latest add ${target}`,
+  __pnpm__: `${PACKAGE_RUNNERS.pnpm} shadcn@latest add ${target}`,
+  __yarn__: `${PACKAGE_RUNNERS.yarn} shadcn@latest add ${target}`,
 });
 
 const liveRule = (selector: string, vars: ThemeVars) => {
