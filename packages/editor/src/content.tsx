@@ -15,9 +15,8 @@ export const Content = ({
       <EditorContent
         editor={editor}
         className={cn(
-          "rte-content editorcn-content w-full",
-          variant === "default" &&
-            "rounded-lg border border-(--rte-hairline) bg-[var(--card,var(--background))]",
+          "rte-content editorcn-content ec-rte-content",
+          variant === "default" && "ec-rte-content-variant-default",
           className
         )}
         data-preset={preset}

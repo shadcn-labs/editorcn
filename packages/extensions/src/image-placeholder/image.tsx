@@ -28,10 +28,9 @@ import { DropdownMenuSeparator } from "../ui/dropdown-separator";
 import { Separator } from "../ui/separator";
 
 const RESIZE_CLASS =
-  "ext-image-resize absolute inset-y-0 z-20 flex w-4 cursor-col-resize touch-none items-center";
+  "ext-image-resize absolute inset-y-0 z-20 flex ec-ext-image-resize cursor-col-resize touch-none items-center";
 
-const RESIZE_BAR_CLASS =
-  "ext-image-resize-bar h-16 w-1 rounded-full bg-foreground/30 opacity-0 [transition:opacity_150ms_ease-out] group-hover/image:opacity-100 group-[.ext-image-view--resizing]/image:opacity-100";
+const RESIZE_BAR_CLASS = "ext-image-resize-bar ec-ext-image-resize-bar";
 
 const ResizableImageNode = ({
   node,
@@ -236,7 +235,7 @@ const ResizableImageNode = ({
         !resizing &&
         createPortal(
           <div
-            className="ext-image-actions ext-image-actions--floating fixed z-60 mt-0 flex items-center gap-1 rounded-lg bg-popover p-1 text-popover-foreground opacity-100 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60"
+            className="ext-image-actions ext-image-actions--floating fixed z-60 ec-ext-image-actions flex items-center"
             style={{
               right: window.innerWidth - actionBarRect.right,
               top: actionBarRect.top,

@@ -4,6 +4,7 @@ import { CommandBox } from "@/components/command-box";
 import { HomeCtas } from "@/components/home-ctas";
 import { HomeCustomize } from "@/components/home-customize";
 import { HomeFreeVsPro } from "@/components/home-free-vs-pro";
+import { HomePresetMenu } from "@/components/home-preset-menu";
 import { HomeTools } from "@/components/home-tools";
 import { PageHero } from "@/components/page-hero";
 import { PageTransition } from "@/components/page-transition";
@@ -137,6 +138,7 @@ export const HomePage = () => (
         <HomeTools className="container pb-16 md:pb-20 lg:pb-24" />
       </section>
     </PageTransition>
+    <HomePresetMenu />
   </>
 );
 export default HomePage;

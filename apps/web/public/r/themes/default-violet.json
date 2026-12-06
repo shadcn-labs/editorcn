@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "cssVars": {
+    "dark": {
+      "accent": "oklch(0.283 0.141 291.089)",
+      "accent-foreground": "oklch(0.894 0.057 293.283)",
+      "primary": "oklch(0.606 0.25 292.717)",
+      "primary-foreground": "oklch(0.283 0.141 291.089)",
+      "ring": "oklch(0.541 0.281 293.009)",
+      "secondary": "oklch(0.283 0.141 291.089)",
+      "secondary-foreground": "oklch(0.894 0.057 293.283)",
+      "selection": "oklch(0.606 0.25 292.717)",
+      "selection-foreground": "oklch(0.283 0.141 291.089)"
+    },
+    "light": {
+      "accent": "oklch(0.943 0.029 294.588)",
+      "accent-foreground": "oklch(0.491 0.27 292.581)",
+      "primary": "oklch(0.541 0.281 293.009)",
+      "primary-foreground": "oklch(0.969 0.016 293.756)",
+      "ring": "oklch(0.606 0.25 292.717)",
+      "secondary": "oklch(0.943 0.029 294.588)",
+      "secondary-foreground": "oklch(0.491 0.27 292.581)",
+      "selection": "oklch(0.541 0.281 293.009)",
+      "selection-foreground": "oklch(0.969 0.016 293.756)"
+    }
+  },
+  "description": "The colors of the Default preset with a violet accent.",
+  "name": "theme",
+  "title": "Default theme in violet",
+  "type": "registry:theme"
+}

@@ -57,7 +57,7 @@ const ADD_SIZE = 20;
 const ADD_GAP = 6;
 
 const GRIP_CLASS =
-  "ext-table-grip group/grip absolute z-2 h-auto min-w-0 animate-ext-table-pop-in rounded-sm border-border bg-popover p-0 text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] before:absolute before:content-[''] hover:bg-accent hover:text-foreground active:scale-100 data-[state=open]:border-primary data-[state=open]:bg-primary data-[state=open]:text-primary-foreground [&>svg]:size-3";
+  "ext-table-grip group/grip absolute z-2 ec-ext-table-grip before:absolute before:content-['']";
 
 const COLUMN_GRIP_CLASS =
   "ext-table-grip--column before:inset-x-0 before:-top-1 before:-bottom-1 [@media(pointer:coarse)]:before:-top-7";
@@ -66,10 +66,9 @@ const ROW_GRIP_CLASS =
   "ext-table-grip--row before:inset-y-0 before:-right-1 before:-left-1 [@media(pointer:coarse)]:before:-left-7";
 
 const DOT_CLASS =
-  "ext-table-add-dot absolute z-3 size-5 min-w-0 animate-ext-table-pop-in rounded-full border-border bg-popover p-0 text-muted-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] before:absolute before:-inset-1 before:rounded-full before:content-[''] hover:bg-accent hover:text-foreground [@media(pointer:coarse)]:before:-inset-3 [&>svg]:size-3";
+  "ext-table-add-dot absolute z-3 ec-ext-table-add-dot before:absolute before:-inset-1 before:content-[''] [@media(pointer:coarse)]:before:-inset-3";
 
-const ADD_CLASS =
-  "ext-table-add absolute h-auto min-w-0 animate-ext-table-pop-in rounded-sm border-border bg-popover p-0 text-muted-foreground hover:bg-accent hover:text-accent-foreground active:scale-100 [&>svg]:size-3.5";
+const ADD_CLASS = "ext-table-add absolute ec-ext-table-add";
 
 const toBox = (
   left: number,
@@ -705,7 +704,7 @@ export const TableHoverOverlay = ({
   return (
     <div
       ref={anchorRef}
-      className="ext-table-overlay absolute top-0 left-0 size-0 overflow-visible"
+      className="ext-table-overlay absolute top-0 left-0 ec-ext-table-overlay overflow-visible"
     >
       {layout ? (
         <div

@@ -25,6 +25,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
+import { PACKAGE_RUNNERS } from "@/constants/package-managers";
 import { UTM_PARAMS } from "@/constants/site";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { trackEvent } from "@/lib/events";
@@ -71,10 +72,10 @@ export const RegistryAddButton = ({
 
   const commands = useMemo(
     () => ({
-      bun: `bunx --bun shadcn@latest registry add ${registryName}`,
-      npm: `npx shadcn@latest registry add ${registryName}`,
-      pnpm: `pnpm dlx shadcn@latest registry add ${registryName}`,
-      yarn: `yarn shadcn@latest registry add ${registryName}`,
+      bun: `${PACKAGE_RUNNERS.bun} shadcn@latest registry add ${registryName}`,
+      npm: `${PACKAGE_RUNNERS.npm} shadcn@latest registry add ${registryName}`,
+      pnpm: `${PACKAGE_RUNNERS.pnpm} shadcn@latest registry add ${registryName}`,
+      yarn: `${PACKAGE_RUNNERS.yarn} shadcn@latest registry add ${registryName}`,
     }),
     [registryName]
   );

@@ -20,7 +20,7 @@ const GRID_MAX_SIZE = 10;
 const GRID_DEFAULT = { cols: 1, rows: 1 };
 
 const SECTION_LABEL_CLASS =
-  "ext-table-toolbar-label px-2 pt-1 pb-1.5 text-[0.75rem] font-medium text-muted-foreground";
+  "ext-table-toolbar-label ec-ext-table-toolbar-label";
 
 const createRange = (length: number) =>
   Array.from({ length }, (_, index) => index + 1);
@@ -261,13 +261,15 @@ export const TableToolbar = ({
     >
       <PopoverContent
         className={cn(
-          "ext-table-toolbar-popover flex flex-col gap-1.5",
-          state.inTable ? "p-1" : "p-2"
+          "ext-table-toolbar-popover flex flex-col ec-ext-table-toolbar-popover",
+          state.inTable
+            ? "ec-ext-table-toolbar-popover-table"
+            : "ec-ext-table-toolbar-popover-insert"
         )}
       >
         {state.inTable ? (
           <div
-            className="ext-table-grid flex min-w-52 flex-col gap-1"
+            className="ext-table-grid flex ec-ext-table-grid flex-col"
             role="menu"
           >
             <p className={SECTION_LABEL_CLASS}>{labels.rows}</p>
@@ -301,9 +303,9 @@ export const TableToolbar = ({
             />
           </div>
         ) : (
-          <div className="ext-table-grid-popover flex flex-col gap-1.5">
+          <div className="ext-table-grid-popover flex flex-col ec-ext-table-grid-popover">
             <div
-              className="ext-table-grid ext-table-grid--picker flex min-w-44 flex-col gap-1"
+              className="ext-table-grid ext-table-grid--picker flex ec-ext-table-grid-picker flex-col"
               onPointerCancel={onPointerCancel}
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -312,16 +314,16 @@ export const TableToolbar = ({
             >
               {createRange(gridSize.rows).map((row) => (
                 <div
-                  className="ext-table-grid-row flex gap-1"
+                  className="ext-table-grid-row flex ec-ext-table-grid-row"
                   key={`table-row-${row}`}
                 >
                   {createRange(gridSize.cols).map((col) => (
                     <div
                       className={cn(
-                        "ext-table-grid-cell size-4 cursor-pointer rounded-[2px] border border-border [transition:background-color_100ms_ease-out,border-color_100ms_ease-out]",
+                        "ext-table-grid-cell ec-ext-table-grid-cell cursor-pointer",
                         col <= selected.cols &&
                           row <= selected.rows &&
-                          "ext-table-grid-cell--selected border-primary bg-primary"
+                          "ext-table-grid-cell--selected ec-ext-table-grid-cell-selected"
                       )}
                       data-cols={col}
                       data-rows={row}
@@ -332,7 +334,7 @@ export const TableToolbar = ({
                 </div>
               ))}
             </div>
-            <div className="ext-table-grid-result rounded-sm bg-muted px-2 py-1 text-center text-[0.75rem] font-medium text-muted-foreground">
+            <div className="ext-table-grid-result ec-ext-table-grid-result">
               {selected.rows} x {selected.cols}
             </div>
           </div>

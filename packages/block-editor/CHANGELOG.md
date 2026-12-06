@@ -1,5 +1,11 @@
 # @editorcn/block-editor
 
+## 0.6.2
+
+### Changes
+
+- The source uses preset slots, which the build turns into the default preset's classes. No change to exports, styles or behavior for npm users.
+
 ## 0.6.0
 
 ### Changes

@@ -66,6 +66,8 @@ Naming:
 
 Base UI and Radix UI primitives live only in `packages/editor/src/primitives/base/` and `primitives/radix/`, with the same file names and exports in both. The registry publishes the matching set at `primitives/<name>` for each style. Everywhere else, importing `@base-ui/*` or `radix-ui` fails lint.
 
+Styling comes from presets. Classes that set the look (spacing, size, color, border, radius, type, motion) go in a slot class such as `ec-rte-toolbar`, and the default preset in `packages/content/src/presets/default/` maps each slot to its Tailwind classes. Layout and behavior classes (display, position, overflow, z-index, cursor) and the class hooks stay inline. The registry build, the npm build, the docs app and the tests replace each slot with the preset's classes, so the code users get is plain Tailwind. A slot the preset doesn't define fails the build. A Base UI primitive and its Radix twin use the same slots: write slot classes with `data-open:` and `data-closed:`, and the Radix files get `data-[state=open]:` and `data-[state=closed]:`.
+
 ## Before opening a pull request
 
 Every pull request must be tied to an issue. Before opening a PR, search the existing issues, discussions, and pull requests so you do not duplicate active work. If there is no existing issue, open one with the relevant template and describe the problem, use case, or bug reproduction.

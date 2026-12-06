@@ -13,21 +13,21 @@ import {
 import { cn } from "../ui/utils";
 
 const SELECTOR_BUTTON =
-  "rte-embed-selector-btn inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm border-none bg-transparent px-2 text-[0.75rem] font-medium text-popover-foreground [transition:background-color_150ms_ease-out,color_150ms_ease-out,scale_100ms_ease-out] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring/50 focus-visible:-outline-offset-2 active:scale-96";
+  "rte-embed-selector-btn inline-flex ec-rte-embed-selector-btn cursor-pointer items-center justify-center";
 
-const SELECTOR_GROUP = "rte-embed-selector-group flex items-center gap-0.5";
+const SELECTOR_GROUP =
+  "rte-embed-selector-group flex items-center ec-rte-embed-selector-group";
 
 const SELECTOR_DIVIDER =
-  "rte-embed-selector-divider mx-0.5 h-4 w-px shrink-0 bg-border";
+  "rte-embed-selector-divider ec-rte-embed-selector-divider shrink-0";
 
-const HANDLE =
-  "rte-resize-handle absolute z-10 opacity-0 group-data-selected/embed:opacity-100";
+const HANDLE = "rte-resize-handle absolute z-10 ec-rte-resize-handle";
 
-const EDGE_HANDLE = `${HANDLE} bg-transparent [transition:opacity_150ms_ease-out,background-color_150ms_ease-out] after:absolute after:rounded-[1px] after:bg-primary after:content-['']`;
+const EDGE_HANDLE = `${HANDLE} ec-rte-resize-handle-edge after:absolute after:content-['']`;
 
-const SIDE_HANDLE = `${EDGE_HANDLE} inset-y-0 w-1.5 cursor-ew-resize after:inset-x-px after:inset-y-1 after:w-0.5 after:[transition:width_150ms_ease-out,inset_150ms_ease-out] hover:after:inset-x-0 hover:after:w-1`;
+const SIDE_HANDLE = `${EDGE_HANDLE} inset-y-0 ec-rte-resize-handle-side cursor-ew-resize after:inset-x-px after:inset-y-1 hover:after:inset-x-0`;
 
-const CORNER_HANDLE = `${HANDLE} rte-resize-handle--corner size-3 rounded-[3px] border-2 border-background bg-primary [transition:transform_150ms_ease-out] hover:[transform:scale(1.1)]`;
+const CORNER_HANDLE = `${HANDLE} rte-resize-handle--corner ec-rte-resize-handle-corner`;
 
 interface ResizableNodeViewProps extends NodeViewProps {
   children: React.ReactNode;
@@ -75,14 +75,14 @@ const EmbedToolbar = ({
 }: EmbedToolbarProps) => {
   if (isEditingUrl) {
     return (
-      <div className="rte-embed-selector-edit-form flex items-center gap-1.5">
+      <div className="rte-embed-selector-edit-form flex items-center ec-rte-embed-selector-edit-form">
         <input
           ref={inputRef}
           type="text"
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
           placeholder="Paste YouTube URL or video ID..."
-          className="rte-embed-selector-input h-8 w-[220px] rounded-md border border-[color:var(--input,var(--border))] bg-background px-2.5 text-[0.8125rem] text-foreground outline-none [transition:border-color_150ms_ease-out,box-shadow_150ms_ease-out] focus:border-ring focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--ring)_50%,transparent)]"
+          className="rte-embed-selector-input ec-rte-embed-selector-input outline-none"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               handleSaveUrl();
@@ -96,7 +96,7 @@ const EmbedToolbar = ({
           onClick={handleSaveUrl}
           className={cn(
             SELECTOR_BUTTON,
-            "rte-embed-selector-btn--save bg-primary px-2 text-primary-foreground hover:bg-primary/85 hover:text-primary-foreground"
+            "rte-embed-selector-btn--save ec-rte-embed-selector-btn-save"
           )}
         >
           Save
@@ -124,7 +124,7 @@ const EmbedToolbar = ({
             className={cn(
               SELECTOR_BUTTON,
               align === dir &&
-                "rte-embed-selector-btn--active bg-muted text-foreground"
+                "rte-embed-selector-btn--active ec-rte-embed-selector-btn-active"
             )}
             onClick={() => updateAttributes({ align: dir })}
           >
@@ -143,7 +143,7 @@ const EmbedToolbar = ({
             title={`${pct}%`}
             className={cn(
               SELECTOR_BUTTON,
-              "rte-embed-selector-btn--preset text-[0.75rem] font-medium tabular-nums"
+              "rte-embed-selector-btn--preset ec-rte-embed-selector-btn-preset"
             )}
             onClick={() => handleApplyPreset(pct)}
           >
@@ -187,7 +187,7 @@ const EmbedToolbar = ({
             aria-label="Delete Embed"
             className={cn(
               SELECTOR_BUTTON,
-              "rte-embed-selector-btn--danger hover:bg-destructive/15 hover:text-destructive"
+              "rte-embed-selector-btn--danger ec-rte-embed-selector-btn-danger"
             )}
             onClick={() => deleteNode()}
           >
@@ -436,7 +436,7 @@ export const ResizableNodeView = ({
 
         {selected && isEditable && (
           <div
-            className="rte-embed-selector pointer-events-auto absolute top-[-46px] left-1/2 z-50 flex h-10 animate-rte-bubble-pop-in items-center gap-1 rounded-lg border border-[color-mix(in_srgb,var(--border)_60%,transparent)] bg-popover px-1 whitespace-nowrap shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] [transform:translateX(-50%)]"
+            className="rte-embed-selector pointer-events-auto absolute top-[-46px] left-1/2 z-50 flex ec-rte-embed-selector items-center whitespace-nowrap"
             contentEditable={false}
           >
             <EmbedToolbar
@@ -458,7 +458,7 @@ export const ResizableNodeView = ({
         )}
 
         {isResizing && currentDimensions && (
-          <div className="rte-embed-resize-badge pointer-events-none absolute right-2 bottom-2 z-40 rounded-sm bg-foreground/85 px-1.5 py-0.5 font-[family-name:var(--font-mono,monospace)] text-[0.75rem] font-medium text-background tabular-nums backdrop-blur-xs">
+          <div className="rte-embed-resize-badge pointer-events-none absolute right-2 bottom-2 z-40 ec-rte-embed-resize-badge">
             {currentDimensions.w} × {currentDimensions.h} px
           </div>
         )}
@@ -476,7 +476,7 @@ export const ResizableNodeView = ({
               role="presentation"
             />
             <div
-              className={`${EDGE_HANDLE} rte-resize-handle--bottom inset-x-0 -bottom-[3px] h-1.5 cursor-ns-resize after:inset-x-1 after:bottom-px after:h-0.5 after:[transition:height_150ms_ease-out,bottom_150ms_ease-out] hover:after:bottom-0 hover:after:h-1`}
+              className={`${EDGE_HANDLE} rte-resize-handle--bottom inset-x-0 -bottom-[3px] ec-rte-resize-handle-bottom cursor-ns-resize after:inset-x-1 after:bottom-px hover:after:bottom-0`}
               onMouseDown={(e) => handleMouseDown(e, "bottom")}
               role="presentation"
             />

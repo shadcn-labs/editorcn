@@ -69,7 +69,7 @@ export const MermaidPreview = ({ className, value }: MermaidPreviewProps) => {
     return (
       <div
         className={cn(
-          "ext-mermaid-empty flex min-h-32 items-center justify-center p-6 text-center text-xs text-muted-foreground",
+          "ext-mermaid-empty flex ec-ext-mermaid-empty items-center justify-center",
           className
         )}
       >
@@ -87,13 +87,15 @@ export const MermaidPreview = ({ className, value }: MermaidPreviewProps) => {
       <div className={cn("ext-mermaid-fallback", className)}>
         <output
           className={cn(
-            "block px-4 pt-3 font-mono text-xs whitespace-pre-wrap",
-            error ? "text-destructive" : "text-muted-foreground"
+            "block ec-ext-mermaid-message whitespace-pre-wrap",
+            error
+              ? "ec-ext-mermaid-message-error"
+              : "ec-ext-mermaid-message-idle"
           )}
         >
           {error ?? labels.renderingDiagram}
         </output>
-        <pre className="m-0 overflow-x-auto bg-transparent p-4 font-mono text-xs">
+        <pre className="ec-ext-mermaid-fallback overflow-x-auto">
           <code>{source}</code>
         </pre>
       </div>
@@ -103,14 +105,14 @@ export const MermaidPreview = ({ className, value }: MermaidPreviewProps) => {
   return (
     <div className={cn("ext-mermaid-preview flex flex-col", className)}>
       {error && (
-        <output className="ext-mermaid-error block px-4 pt-3 font-mono text-xs whitespace-pre-wrap text-destructive">
+        <output className="ext-mermaid-error block ec-ext-mermaid-error whitespace-pre-wrap">
           {error}
         </output>
       )}
       <div
         className={cn(
-          "ext-mermaid-svg flex justify-center overflow-auto p-4 [&_svg]:h-auto [&_svg]:max-w-full",
-          error && "opacity-50"
+          "ext-mermaid-svg flex justify-center overflow-auto ec-ext-mermaid-svg",
+          error && "ec-ext-mermaid-svg-error"
         )}
         dangerouslySetInnerHTML={{ __html: svg }}
       />

@@ -1,8 +1,29 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 
+import {
+  colorNames,
+  colorTheme,
+  combineThemes,
+  defaultPreset,
+  baseContentFiles,
+  liveContentCss,
+  livePresetCss,
+  loadPreset,
+  presetNames,
+  presetTheme,
+  siteDataModule,
+} from "../presets.ts";
+import type { Theme } from "../presets.ts";
 import { forBase, relocate } from "./bases.ts";
-import { bases, defaultBase, outDir, styleName } from "./config.ts";
+import {
+  bases,
+  defaultBase,
+  outDir,
+  presetsDir,
+  styleName,
+  themesDir,
+} from "./config.ts";
 import {
   resolveDependencies,
   resolveRegistryDependencies,
@@ -15,10 +36,25 @@ import { transform } from "./transform.ts";
 import type { BuiltItem, Item } from "./types.ts";
 import { verify } from "./verify.ts";
 
-const build = (item: Item, discovered: Item[], style?: string): BuiltItem => {
+interface Preset {
+  name?: string;
+  slots: Map<string, string>;
+}
+
+const build = (
+  item: Item,
+  discovered: Item[],
+  preset: Preset,
+  style?: string
+): BuiltItem => {
   const files = item.files.map((file) => {
     const label = relative(root, file.source);
-    const content = transform(relocate(readText(file.source), file), label);
+    const content = transform(
+      relocate(readText(file.source), file),
+      label,
+      preset.slots,
+      preset.name
+    );
     const specifiers = isScript(file.source)
       ? scanImports(content, label).map(({ specifier }) => specifier)
       : [];
@@ -34,7 +70,8 @@ const build = (item: Item, discovered: Item[], style?: string): BuiltItem => {
       specifiers,
       discovered,
       sharedHomes,
-      style
+      style,
+      preset.name
     ),
     theme: mergeThemes(
       item.themeFiles.map((path) => readTheme(path, relative(root, path))),
@@ -57,27 +94,102 @@ const write = (dir: string, items: BuiltItem[]) => {
   );
 };
 
+const cssVars = (vars: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(vars)
+      .map(([property, value]) => [property.slice(2), value] as const)
+      .toSorted(([a], [b]) => a.localeCompare(b))
+  );
+
+const capitalize = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+
+const themeItem = (preset: string, { dark, light }: Theme, color?: string) => {
+  const { "--radius": radius, ...darkColors } = dark;
+  const title = color
+    ? `${capitalize(preset)} theme in ${color}`
+    : `${capitalize(preset)} theme`;
+  const description = color
+    ? `The colors of the ${capitalize(preset)} preset with a ${color} accent.`
+    : `The colors and radius of the ${capitalize(preset)} preset.`;
+  return {
+    $schema: "https://ui.shadcn.com/schema/registry-item.json",
+    cssVars: {
+      dark: cssVars(radius === light["--radius"] ? darkColors : dark),
+      light: cssVars(light),
+    },
+    description,
+    name: "theme",
+    title,
+    type: "registry:theme",
+  };
+};
+
 const discovered = discover();
 const target = resolve(root, outDir);
 
-for (const base of bases) {
-  const style = styleName(base);
-  const variant = discovered.map((item) => forBase(item, base));
-  write(
-    resolve(target, "styles", style),
-    variant.map((item) => build(item, variant, style))
-  );
-  if (base.name === defaultBase) {
+const emit = (dir: string, preset: Preset) => {
+  for (const base of bases) {
+    const style = styleName(base);
+    const variant = discovered.map((item) => forBase(item, base));
     write(
-      target,
-      variant.map((item) => build(item, variant))
+      resolve(dir, "styles", style),
+      variant.map((item) => build(item, variant, preset, style))
+    );
+    if (base.name === defaultBase) {
+      write(
+        dir,
+        variant.map((item) => build(item, variant, preset))
+      );
+    }
+  }
+  writeFileSync(
+    resolve(dir, "styles", "index.json"),
+    serialize(
+      bases.map((base) => ({ label: base.label, name: styleName(base) }))
+    )
+  );
+};
+
+rmSync(resolve(target, presetsDir), { force: true, recursive: true });
+rmSync(resolve(target, themesDir), { force: true, recursive: true });
+for (const name of presetNames()) {
+  const slots = loadPreset(name);
+  if (name === defaultPreset) {
+    emit(target, { slots });
+    continue;
+  }
+  emit(resolve(target, presetsDir, name), { name, slots });
+}
+mkdirSync(resolve(target, themesDir), { recursive: true });
+for (const name of presetNames()) {
+  const theme = presetTheme(name);
+  if (theme) {
+    writeFileSync(
+      resolve(target, themesDir, `${name}.json`),
+      serialize(themeItem(name, theme))
+    );
+  }
+  for (const color of colorNames()) {
+    writeFileSync(
+      resolve(target, themesDir, `${name}-${color}.json`),
+      serialize(themeItem(name, combineThemes(theme, colorTheme(color)), color))
     );
   }
 }
 writeFileSync(
-  resolve(target, "styles", "index.json"),
-  serialize(bases.map((base) => ({ label: base.label, name: styleName(base) })))
+  resolve(root, "apps/web/src/styles/presets.css"),
+  livePresetCss()
 );
+writeFileSync(
+  resolve(root, "apps/web/src/constants/presets.generated.ts"),
+  siteDataModule()
+);
+const liveContentDir = resolve(root, "apps/web/src/styles/content");
+mkdirSync(liveContentDir, { recursive: true });
+for (const file of baseContentFiles()) {
+  writeFileSync(resolve(liveContentDir, file), liveContentCss(file));
+}
 
 const errors = verify(target);
 if (errors.length > 0) {
@@ -89,5 +201,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Built and verified ${discovered.length} registry items for ${bases.length} bases in ${outDir}`
+  `Built and verified ${discovered.length} registry items for ${bases.length} bases and ${presetNames().length} presets in ${outDir}`
 );
