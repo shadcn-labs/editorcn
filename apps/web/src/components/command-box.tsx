@@ -8,19 +8,16 @@ import { getIconForPackageManager } from "@/components/icons";
 import { RegistryAddButton } from "@/components/registry-add-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TextFlip } from "@/components/ui/text-flip";
+import { PACKAGE_RUNNERS } from "@/constants/package-managers";
 import { SITE } from "@/constants/site";
 import type { PackageManager } from "@/hooks/use-package-manager";
 import { usePackageManager } from "@/hooks/use-package-manager";
+import { usePresetCommand } from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
 import registry from "../../public/r/registry.json";
 
-const pmCommands = {
-  bun: "bunx --bun",
-  npm: "npx",
-  pnpm: "pnpm dlx",
-  yarn: "yarn",
-};
+const pmCommands = PACKAGE_RUNNERS;
 
 const registryItemNames = registry.items
   .map((item) => item.name)
@@ -32,6 +29,7 @@ const registryItemNames = registry.items
 
 export const CommandBox = ({ className }: { className?: string }) => {
   const [packageManager, setPackageManager] = usePackageManager();
+  const presetCommand = usePresetCommand();
 
   const currentItemRef = useRef(registryItemNames[0]);
 
@@ -49,7 +47,7 @@ export const CommandBox = ({ className }: { className?: string }) => {
         }}
         value={packageManager}
       >
-        <div className="flex h-9 items-center gap-2 pr-20 pl-2">
+        <div className="flex h-9 items-center gap-2 pr-20 pl-2 sm:pr-28">
           <TabsList className="gap-0.5 rounded-none bg-transparent p-0 [&_svg]:me-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
             {getIconForPackageManager(packageManager)}
 
@@ -64,6 +62,11 @@ export const CommandBox = ({ className }: { className?: string }) => {
               </TabsTrigger>
             ))}
           </TabsList>
+          {presetCommand.label ? (
+            <span className="ml-auto truncate text-xs text-muted-foreground max-sm:hidden">
+              {presetCommand.label} preset
+            </span>
+          ) : null}
         </div>
         <pre className="overflow-hidden rounded-lg border border-border/60 bg-card px-4 py-3.5 text-card-foreground">
           <code
@@ -113,7 +116,9 @@ export const CommandBox = ({ className }: { className?: string }) => {
       <CopyButton
         className="absolute top-2 right-2 z-10 size-7 rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100"
         value={() =>
-          `${pmCommands[packageManager]} shadcn@latest add ${SITE.REGISTRY}/${currentItemRef.current}`
+          presetCommand.apply(
+            `${pmCommands[packageManager]} shadcn@latest add ${SITE.REGISTRY}/${currentItemRef.current}`
+          )
         }
         event="copy_npm_command"
       />

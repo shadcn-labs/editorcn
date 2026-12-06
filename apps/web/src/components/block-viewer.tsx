@@ -33,6 +33,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { usePresetCommand } from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
 export interface BlockViewerItem {
@@ -210,6 +211,10 @@ export const BlockViewer = ({
   const inCategory = items.filter((entry) => entry.category === item.category);
   const position = inCategory.findIndex((entry) => entry.name === item.name);
   const registryName = `@editorcn/${item.name}`;
+  const presetCommand = usePresetCommand();
+  const installCommand = presetCommand.apply(
+    `npx shadcn@latest add ${registryName}`
+  );
   const itemGroups = categories.map((category) => ({
     label: category,
     options: items
@@ -315,12 +320,17 @@ export const BlockViewer = ({
           </div>
 
           <div className={cn(GROUP_CLS, "max-md:hidden")}>
-            <span className="max-w-48 truncate px-1.5 font-mono text-xs text-muted-foreground">
+            <span className="max-w-48 truncate pl-1.5 font-mono text-xs text-muted-foreground">
               {registryName}
             </span>
+            {presetCommand.label ? (
+              <span className="shrink-0 pl-1 text-xs text-muted-foreground/70">
+                {presetCommand.label}
+              </span>
+            ) : null}
             <CopyButton
               className="static size-7 rounded-md bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-3.5"
-              value={`npx shadcn@latest add ${registryName}`}
+              value={installCommand}
             />
           </div>
 
@@ -363,9 +373,14 @@ export const BlockViewer = ({
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
           {registryName}
         </span>
+        {presetCommand.label ? (
+          <span className="shrink-0 text-xs text-muted-foreground/70">
+            {presetCommand.label}
+          </span>
+        ) : null}
         <CopyButton
           className="static size-7 shrink-0 rounded-md bg-transparent text-muted-foreground hover:bg-background hover:text-foreground [&_svg]:size-3.5"
-          value={`npx shadcn@latest add ${registryName}`}
+          value={installCommand}
         />
         <span aria-hidden className="h-4 w-px bg-border" />
         <Link

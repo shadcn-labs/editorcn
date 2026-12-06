@@ -3,6 +3,7 @@ import { atomWithStorage } from "jotai/utils";
 
 import { COLORS, PRESETS } from "@/constants/presets";
 import type { ColorName, PresetName } from "@/constants/presets";
+import { useRegistryBase } from "@/hooks/use-registry-base";
 import type { RegistryBase } from "@/hooks/use-registry-base";
 
 const presetAtom = atomWithStorage<PresetName>("preset", "default");
@@ -87,3 +88,13 @@ export const presetLabel = (preset: PresetName, color: ColorName | null) =>
   ]
     .filter(Boolean)
     .join(" · ");
+
+export const usePresetCommand = () => {
+  const [preset] = usePresetChoice();
+  const [color] = usePresetColor();
+  const [base] = useRegistryBase();
+  return {
+    apply: (command: string) => withPreset(command, { base, color, preset }),
+    label: preset === "default" ? null : presetLabel(preset, null),
+  };
+};
