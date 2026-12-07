@@ -61,16 +61,36 @@ export const readAiStream = async function* readAiStream(
   }
 };
 
-const errorMessage = async (response: Response) => {
+const MAX_ERROR_LENGTH = 200;
+
+const errorFromJson = (text: string) => {
   try {
-    const data = (await response.json()) as { error?: unknown };
-    if (data?.error) {
-      return String(data.error);
+    const { error } = JSON.parse(text) as { error?: unknown };
+    if (typeof error === "string") {
+      return error;
     }
+    const message = (error as { message?: unknown } | null)?.message;
+    return typeof message === "string" ? message : null;
   } catch {
-    // The body was not JSON. Fall back to the status code.
+    return null;
   }
-  return `AI request failed (${response.status})`;
+};
+
+const errorMessage = async (response: Response) => {
+  const fallback = `AI request failed (${response.status})`;
+  const body = await response.text().catch(() => "");
+  const text = body.trim();
+  if (!text) {
+    return fallback;
+  }
+  const message = errorFromJson(text);
+  if (message !== null) {
+    return message.trim() || fallback;
+  }
+  if (text.startsWith("{") || text.startsWith("<")) {
+    return fallback;
+  }
+  return text.slice(0, MAX_ERROR_LENGTH);
 };
 
 /**
