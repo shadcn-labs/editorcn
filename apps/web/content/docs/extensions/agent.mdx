@@ -1,0 +1,232 @@
+---
+title: Agent
+seoTitle: "Let AI Agents Edit a Tiptap Editor with UI SDK"
+description: "Connect a shadcn/ui Tiptap editor to the UI SDK agent bridge, so AI agents can read the document as markdown and edit it in steps your app can see, cancel or send to a person."
+---
+
+The Agent item lets AI agents read and edit the editor through [UI SDK](https://ui-sdk.dev/docs)'s agent bridge. An agent calls `snapshot()` to see the editor next to the other components on the page, with its content as markdown and the actions it offers. It then edits the editor with `act()`, the same way it sets a select or presses a button.
+
+Agents never type into the page or read screenshots. Every edit runs through the editor's commands, counts as one undo step, and reaches your `onValueChange` marked as coming from the agent, so you can log it, cancel it or leave it to a person.
+
+<Callout>
+  UI SDK is in beta (`0.1.0-beta.24`) and its API may still change. This item
+  pins that version. It needs React 19.
+</Callout>
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/agent.json"
+```
+
+This installs `extensions/agent`, `extensions/core/`, and the `@ui-sdk/core` and `@ui-sdk/react` packages.
+
+To install the files manually instead, install these packages and copy the `agent` and `core` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src):
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm @ui-sdk/core@0.1.0-beta.24 @ui-sdk/react@0.1.0-beta.24
+```
+
+Add the [Markdown extension](/docs/extensions/markdown) too. Agents then read and write markdown, and without it they work with plain text.
+
+## Usage
+
+Wrap the editor in `EditorAgent` and give it a `label`. The label is the name agents see and use to refer to the editor, so make it describe the content, like "Release notes".
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { EditorAgent } from "@/components/extensions/agent/editor-agent";
+import { Markdown } from "@/components/extensions/markdown";
+
+import "@/components/editor/style.css";
+
+export function ReleaseNotesEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, Markdown],
+  });
+
+  return (
+    <EditorAgent editor={editor} label="Release notes">
+      <RichTextEditor editor={editor}>
+        <RichTextEditor.Content />
+      </RichTextEditor>
+    </EditorAgent>
+  );
+}
+```
+
+`EditorAgent` renders a `div` with `role="group"` and the label as its `aria-label`. It takes any other `div` props, like `className`.
+
+### With `@editorcn/block-editor`
+
+The block editor takes the same `editor` instance:
+
+```tsx
+<EditorAgent editor={editor} label="Meeting notes">
+  <BlockEditor editor={editor} />
+</EditorAgent>
+```
+
+## Connect an agent
+
+Create one agent for the page with `createAgent()`, before the page renders. It finds every UI SDK component as it mounts, the editor included.
+
+```ts title="lib/agent.ts"
+import { createAgent } from "@ui-sdk/react/agent";
+
+export const agent = createAgent();
+```
+
+`agentTools` describes the agent's three tools, `snapshot`, `query` and `act`, as JSON Schema. Send them to your model with each request. When the model calls one, run it in the browser and send the result back. This example maps them to the Claude API's tool format:
+
+```ts
+import { agentTools } from "@ui-sdk/react/agent";
+
+import { agent } from "@/lib/agent";
+
+const tools = agentTools.map(({ name, description, inputSchema }) => ({
+  description,
+  input_schema: inputSchema,
+  name,
+}));
+
+const runTool = (call: { name: string; input: unknown }) =>
+  agent[call.name as "act" | "query" | "snapshot"](call.input as never);
+```
+
+The tools run in the browser, because that's where the editor is. Keep your model API key on the server, and pass the model's tool calls back to the client to run.
+
+### What the agent sees
+
+`agent.snapshot()` lists the editor like this:
+
+```json
+{
+  "ref": "c3",
+  "component": "rich-text-editor",
+  "label": "Release notes",
+  "value": "# v2.4\n\nShips **Friday**.",
+  "selection": "",
+  "format": "markdown",
+  "actions": [
+    "setValue",
+    "clear",
+    "insert",
+    "replaceSelection",
+    "replaceText",
+    "selectText",
+    "undo",
+    "redo"
+  ]
+}
+```
+
+`value` is the whole document, as markdown when the Markdown extension is installed and as plain text otherwise, and `format` says which. `selection` is the selected text. A read-only editor has no actions.
+
+### What the agent can do
+
+The agent runs actions with `act()`, naming the editor by its `ref` or its label:
+
+```ts
+await agent.act({
+  steps: [
+    { ref: "Release notes", action: "replaceText", args: ["Friday", "Monday"] },
+    {
+      ref: "Release notes",
+      action: "insert",
+      args: ["## Known issues", "end"],
+    },
+  ],
+});
+```
+
+| Action             | Arguments                                     | Description                                                                        |
+| ------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `setValue`         | `content`                                     | Replaces the whole document.                                                       |
+| `clear`            |                                               | Empties the document.                                                              |
+| `insert`           | `content`, `"end"` \| `"start"` \| `"cursor"` | Inserts content. At the end by default.                                            |
+| `replaceSelection` | `content`                                     | Replaces the selected content. Fails when nothing is selected.                     |
+| `replaceText`      | `search`, `replacement`                       | Replaces the first match of `search` inside one paragraph, heading or list item.   |
+| `selectText`       | `search`                                      | Selects the first match of `search`, so a person can see what the agent points at. |
+| `undo`, `redo`     |                                               | Undoes or redoes the last change.                                                  |
+
+`content` is markdown when the Markdown extension is installed, and plain text otherwise. A step fails with a message the agent can read, like `"Friday" isn't in the document.`, and later steps don't run.
+
+## Control what agents do
+
+### `onValueChange`
+
+Called on every change, from a person or an agent. `details.source` is `"agent"` for an agent's edit. Call `details.cancel()` to refuse an agent's edit, and the document goes back to how it was:
+
+```tsx
+<EditorAgent
+  editor={editor}
+  label="Release notes"
+  onValueChange={(value, details) => {
+    if (details.source === "agent" && value.length > 20_000) {
+      details.cancel();
+    }
+  }}
+>
+```
+
+Changes a person makes have already happened when `onValueChange` runs, so `cancel()` only works on agent edits.
+
+### Ask a person first
+
+Add `data-agent-confirm` with a short description of the change, and every edit to that editor needs a person's approval. Without an `allow` option on `createAgent`, the step fails and leaves the edit to the person. With `allow`, the step waits for its answer:
+
+```tsx
+<EditorAgent
+  data-agent-confirm="Edits the published release notes"
+  editor={editor}
+  label="Release notes"
+>
+```
+
+```ts
+export const agent = createAgent({
+  allow: (step) => (step.confirm ? window.confirm(step.confirm) : true),
+});
+```
+
+Agents never see components inside `data-agent-hidden`, so put that on an editor that agents shouldn't read at all. See [UI SDK permissions](https://ui-sdk.dev/docs) for more.
+
+### The browser's own agent
+
+`registerTools` hands the three tools to an agent built into the browser through WebMCP, where the browser supports it. It needs an `allow` function, since that agent isn't one you wrote:
+
+```ts
+import { registerTools } from "@ui-sdk/react/agent";
+
+registerTools(agent, {
+  allow: (step) =>
+    window.confirm(step.confirm ?? `${step.action} ${step.label}?`),
+});
+```
+
+## API
+
+### `EditorAgent`
+
+| Prop            | Description                                                                             |
+| --------------- | --------------------------------------------------------------------------------------- |
+| `editor`        | The editor from `useEditor`. `null` while it loads.                                     |
+| `label`         | The name agents see and use in steps. Required.                                         |
+| `onValueChange` | `(value, details) => void`. Called on every change, with `details.source` and `cancel`. |
+
+### `editorAgent`
+
+The UI SDK primitive that `EditorAgent` renders, from `@/components/extensions/agent`. Use it with UI SDK's `usePrimitive` and `usePart` to render your own root element.
+
+## Limits
+
+- The whole document is in `value`, so a very long document makes snapshots large.
+- `replaceText` and `selectText` match text inside one block. They don't match across paragraphs, and `search` is plain text, not markdown.
+- `replaceText` inserts plain text. Use `selectText` and then `replaceSelection` to replace a match with formatted content.

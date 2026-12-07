@@ -4,6 +4,58 @@
   "items": [
     {
       "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "Lets AI agents read and edit the editor through the UI SDK agent bridge. Wrap the editor in EditorAgent and createAgent().snapshot() lists it with its markdown value, selection and actions (setValue, insert, replaceSelection, replaceText, selectText, undo, redo). Agent edits reach onValueChange with source \"agent\", and cancelling one restores the document.",
+      "files": [
+        {
+          "path": "extensions/agent/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/agent/editor-agent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "agent",
+      "title": "Agent",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
         "@floating-ui/dom@^1.6.0",
         "@tiptap/core@>=3.0.0 <4",
         "@tiptap/extension-color@>=3.0.0 <4",

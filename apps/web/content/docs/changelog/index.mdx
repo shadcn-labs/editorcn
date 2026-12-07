@@ -3,6 +3,10 @@ title: Changelog
 description: Latest updates and announcements for editorcn.
 ---
 
+## December 7, 2026 - Agent: let AI agents edit the editor
+
+The new [Agent item](/docs/extensions/agent) connects the editor to the UI SDK agent bridge. Agents read the document as markdown and edit it with `setValue`, `insert`, `replaceText` and more, and every edit reaches `onValueChange` marked as an agent's, where you can cancel it. See the [full entry](/docs/changelog/2026-12-07-agent).
+
 ## November 28, 2026 - Editor file layout
 
 The rich text editor and the block editor now use the same folder layout as the extensions (`core/`, `ui/`, `icons/` and a folder per feature), with plain component names like `Button` and `Dropdown`. Nothing looks different. Registry users get new file paths when they re-add the editors; npm users have nothing to change. See the [full entry](/docs/changelog/2026-11-28-ui-structure).
