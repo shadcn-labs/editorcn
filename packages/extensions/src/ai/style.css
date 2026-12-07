@@ -16,13 +16,16 @@
 }
 
 .ext-ai-preview {
+  --ext-ai-draft-fg: var(--muted-foreground);
   position: relative;
   margin: 0.5rem 0;
-  padding: 0.25rem 0 0.25rem 0.875rem;
-  border-left: 2px solid color-mix(in oklch, var(--primary) 70%, transparent);
-  color: var(--foreground);
+  color: var(--ext-ai-draft-fg);
   cursor: default;
   user-select: text;
+}
+
+.ext-ai-preview :is(strong, h1, h2, h3, h4, h5, h6, a, code) {
+  color: inherit;
 }
 
 .ext-ai-preview[data-status="streaming"] > :last-child::after {
@@ -35,10 +38,6 @@
   border-radius: 1px;
   background: currentColor;
   animation: ext-ai-caret 1s steps(2, start) infinite;
-}
-
-.ext-ai-preview[data-status="error"] {
-  border-left-color: var(--destructive);
 }
 
 .ext-ai-preview > :first-child {

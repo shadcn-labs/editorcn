@@ -9,6 +9,7 @@ import {
   Feather,
   ListTodo,
   LoaderCircle,
+  MessageSquareText,
   PenLine,
   RotateCcw,
   Shrink,
@@ -130,7 +131,7 @@ const usePlacement = (editor: Editor) => {
           MAX_WIDTH,
           window.innerWidth - GAP * 2
         );
-        const bar = element.firstElementChild as HTMLElement | null;
+        const bar = element.querySelector<HTMLElement>(".ext-ai-bar");
         const barHeight = bar?.offsetHeight ?? 0;
         const listHeight = element.offsetHeight - barHeight;
         const bottom = window.innerHeight - GAP;
@@ -185,6 +186,7 @@ const AiMenuPanel = ({
   const { labels } = useToolbar();
   const ref = usePlacement(editor);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [prompting, setPrompting] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
   const [activeStatus, setActiveStatus] = useState(ai.status);
@@ -196,6 +198,7 @@ const AiMenuPanel = ({
   if (activeStatus !== ai.status) {
     setActiveStatus(ai.status);
     setActive(-1);
+    setPrompting(false);
   }
   const trimmed = query.trim();
 
@@ -204,6 +207,7 @@ const AiMenuPanel = ({
       editor.commands.aiSubmit(options);
       setQuery("");
       setActive(-1);
+      setPrompting(false);
     },
     [editor]
   );
@@ -219,25 +223,44 @@ const AiMenuPanel = ({
     editor.chain().focus().aiAccept().run();
   }, [editor]);
 
+  const openPrompt = useCallback((text = "") => {
+    setQuery(text);
+    setActive(-1);
+    setPrompting(true);
+  }, []);
+
   const items: MenuItem[] = (() => {
     if (ai.status === "idle") {
       const hasSelection = ai.from < ai.to;
-      const needle = trimmed.toLowerCase();
-      return presets
-        .filter((preset) => hasSelection || preset.mode !== "replace")
-        .filter((preset) => preset.label.toLowerCase().includes(needle))
-        .map((preset) => ({
-          group: preset.group,
-          icon: icons[preset.id] ?? <Sparkles />,
-          id: preset.id,
-          label: preset.label,
-          run: () =>
-            submit({
-              mode: preset.mode,
-              prompt: preset.prompt,
-              task: preset.id,
-            }),
-        }));
+      const needle = prompting ? trimmed.toLowerCase() : "";
+      const custom: MenuItem[] = prompting
+        ? []
+        : [
+            {
+              icon: <MessageSquareText />,
+              id: "custom",
+              label: labels.aiCustom,
+              run: () => openPrompt(),
+            },
+          ];
+      return [
+        ...custom,
+        ...presets
+          .filter((preset) => hasSelection || preset.mode !== "replace")
+          .filter((preset) => preset.label.toLowerCase().includes(needle))
+          .map((preset) => ({
+            group: preset.group,
+            icon: icons[preset.id] ?? <Sparkles />,
+            id: preset.id,
+            label: preset.label,
+            run: () =>
+              submit({
+                mode: preset.mode,
+                prompt: preset.prompt,
+                task: preset.id,
+              }),
+          })),
+      ];
     }
     if (ai.status === "done") {
       return [
@@ -285,12 +308,17 @@ const AiMenuPanel = ({
 
   let selected = active < items.length ? active : -1;
   if (selected === -1) {
-    selected = trimmed ? -1 : 0;
+    selected = prompting && trimmed ? -1 : 0;
   }
 
+  const showBar = streaming || (prompting && ai.status === "idle");
+
   useEffect(() => {
-    inputRef.current?.focus({ preventScroll: true });
-  }, []);
+    const target = showBar && !streaming ? inputRef.current : ref.current;
+    if (target && !target.contains(document.activeElement)) {
+      target.focus({ preventScroll: true });
+    }
+  }, [ai.status, ref, showBar, streaming]);
 
   useEffect(() => {
     if (ai.status !== "idle") {
@@ -307,28 +335,43 @@ const AiMenuPanel = ({
     };
   }, [ai.status, editor, ref]);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const count = items.length;
-    if (event.key === "Escape") {
-      if (shortcuts || ai.status === "idle") {
-        event.preventDefault();
-        close();
-      }
-    } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+  const handleEscape = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (prompting && ai.status === "idle") {
       event.preventDefault();
+      setPrompting(false);
+      setQuery("");
+      setActive(-1);
+    } else if (shortcuts || ai.status === "idle") {
+      event.preventDefault();
+      close();
+    }
+  };
+
+  const handleEnter = (event: KeyboardEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    if (event.metaKey || event.ctrlKey) {
       if (shortcuts && ai.status === "done") {
         accept();
       }
-    } else if (event.key === "Enter") {
+    } else if (!streaming && selected === -1) {
+      submit({ prompt: trimmed });
+    } else if (!streaming) {
+      items[selected]?.run();
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const count = items.length;
+    const typing =
+      event.key.length === 1 &&
+      !(event.metaKey || event.ctrlKey || event.altKey);
+    if (typing && !prompting && ai.status === "idle") {
       event.preventDefault();
-      if (streaming) {
-        return;
-      }
-      if (selected === -1) {
-        submit({ prompt: trimmed });
-      } else {
-        items[selected]?.run();
-      }
+      openPrompt(event.key.trim());
+    } else if (event.key === "Escape") {
+      handleEscape(event);
+    } else if (event.key === "Enter") {
+      handleEnter(event);
     } else if (event.key === "ArrowDown" && count > 0) {
       event.preventDefault();
       setActive((selected + 1) % count);
@@ -338,16 +381,12 @@ const AiMenuPanel = ({
     }
   };
 
-  let status: ReactNode = <Sparkles />;
-  let placeholder = labels.aiPlaceholder;
-  if (streaming) {
-    status = (
-      <LoaderCircle className="animate-spin motion-reduce:animate-none" />
-    );
-    placeholder = labels.aiWriting;
-  } else if (ai.status === "error") {
-    placeholder = ai.error ?? labels.aiError;
-  }
+  const status: ReactNode = streaming ? (
+    <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+  ) : (
+    <Sparkles />
+  );
+  const placeholder = streaming ? labels.aiWriting : labels.aiPlaceholder;
 
   const groups: { name?: string; items: [MenuItem, number][] }[] = [];
   for (const [index, item] of items.entries()) {
@@ -365,51 +404,54 @@ const AiMenuPanel = ({
       data-ext-floating
       role="dialog"
       aria-label={labels.aiAsk}
-      className="ext-ai-menu fixed top-0 left-0 z-60 flex flex-col items-start gap-1.5 text-popover-foreground data-[side=top]:flex-col-reverse"
+      className="ext-ai-menu fixed top-0 left-0 z-60 flex flex-col items-start gap-1.5 text-popover-foreground outline-none data-[side=top]:flex-col-reverse"
+      onKeyDown={handleKeyDown}
       style={{ visibility: "hidden" }}
+      tabIndex={-1}
     >
-      <div
-        className={cn(
-          "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
-          FLOATING_SHADOW
-        )}
-      >
-        {status}
-        <input
-          ref={inputRef}
-          aria-label={labels.aiAsk}
-          className="ext-ai-input h-full min-w-0 flex-1 border-none bg-transparent text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground read-only:cursor-default"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setActive(-1);
-          }}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          readOnly={streaming}
-          value={streaming ? "" : query}
-        />
-        {streaming ? (
-          <Button
-            className="h-7 text-muted-foreground"
-            onClick={() => editor.commands.aiStop()}
-            onMouseDown={(event) => event.preventDefault()}
-          >
-            <Square className="size-3! fill-current" />
-            {labels.aiStop}
-          </Button>
-        ) : (
-          <Button
-            className="h-7 w-7 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-            disabled={!trimmed}
-            onClick={() => submit({ prompt: trimmed })}
-            onMouseDown={(event) => event.preventDefault()}
-            size="icon-sm"
-            tooltip={labels.aiSend}
-          >
-            <ArrowUp />
-          </Button>
-        )}
-      </div>
+      {showBar && (
+        <div
+          className={cn(
+            "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
+            FLOATING_SHADOW
+          )}
+        >
+          {status}
+          <input
+            ref={inputRef}
+            aria-label={labels.aiAsk}
+            className="ext-ai-input h-full min-w-0 flex-1 border-none bg-transparent text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground read-only:cursor-default"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(-1);
+            }}
+            placeholder={placeholder}
+            readOnly={streaming}
+            value={streaming ? "" : query}
+          />
+          {streaming ? (
+            <Button
+              className="h-7 text-muted-foreground"
+              onClick={() => editor.commands.aiStop()}
+              onMouseDown={(event) => event.preventDefault()}
+            >
+              <Square className="size-3! fill-current" />
+              {labels.aiStop}
+            </Button>
+          ) : (
+            <Button
+              className="h-7 w-7 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+              disabled={!trimmed}
+              onClick={() => submit({ prompt: trimmed })}
+              onMouseDown={(event) => event.preventDefault()}
+              size="icon-sm"
+              tooltip={labels.aiSend}
+            >
+              <ArrowUp />
+            </Button>
+          )}
+        </div>
+      )}
       {items.length > 0 && (
         <div
           role="menu"

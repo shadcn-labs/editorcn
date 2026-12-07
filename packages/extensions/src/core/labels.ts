@@ -7,6 +7,7 @@ export interface ExtensionLabels {
   addRowBelow: string;
   aiAccept: string;
   aiAsk: string;
+  aiCustom: string;
   aiDiscard: string;
   aiError: string;
   aiPlaceholder: string;
@@ -101,6 +102,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   addRowBelow: "Insert row below",
   aiAccept: "Accept",
   aiAsk: "Ask AI",
+  aiCustom: "Write a prompt…",
   aiDiscard: "Discard",
   aiError: "Something went wrong.",
   aiPlaceholder: "Ask AI to edit or write…",
