@@ -7,7 +7,8 @@ description: "Add AI writing to a Tiptap editor with any model provider. Streams
 The AI extension adds writing help to the editor with the model provider of your choice. A reply streams into a preview first, so the document and the undo history stay untouched until you accept it.
 
 - Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
-- Pick a preset such as **Improve writing** or **Continue writing**, or type your own instruction.
+- Pick a preset such as **Improve writing** or **Continue writing**. For your own instruction, choose **Write a prompt…** or just start typing.
+- The reply shows in a muted text color until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
 - While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again.
 - The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
@@ -214,12 +215,12 @@ Read the current state with `getAiState(editor)`. It returns `{ status, open, te
 
 ## Keyboard Shortcuts
 
-| Shortcut                        | Description                                         |
-| ------------------------------- | --------------------------------------------------- |
-| <kbd>Mod</kbd>+<kbd>J</kbd>     | Opens the AI menu.                                  |
-| <kbd>Enter</kbd>                | Sends the instruction or runs the highlighted item. |
-| <kbd>Mod</kbd>+<kbd>Enter</kbd> | Accepts the reply.                                  |
-| <kbd>Escape</kbd>               | Discards the reply or closes the menu.              |
+| Shortcut                        | Description                                               |
+| ------------------------------- | --------------------------------------------------------- |
+| <kbd>Mod</kbd>+<kbd>J</kbd>     | Opens the AI menu.                                        |
+| <kbd>Enter</kbd>                | Sends the instruction or runs the highlighted item.       |
+| <kbd>Mod</kbd>+<kbd>Enter</kbd> | Accepts the reply.                                        |
+| <kbd>Escape</kbd>               | Discards the reply, leaves the prompt or closes the menu. |
 
 `shortcuts: false` turns off <kbd>Mod</kbd>+<kbd>J</kbd>, <kbd>Mod</kbd>+<kbd>Enter</kbd> and <kbd>Escape</kbd> on a reply, in the editor and in the menu. <kbd>Escape</kbd> still closes the menu before you send anything.
 
