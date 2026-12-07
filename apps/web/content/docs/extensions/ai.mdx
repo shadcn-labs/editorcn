@@ -10,7 +10,7 @@ The AI extension adds writing help to the editor with the model provider of your
 - Pick a preset such as **Improve writing** or **Continue writing**. For your own instruction, choose **Write a prompt…** or just start typing.
 - The reply shows in a muted text color until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
-- While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again.
+- While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again. **Write a prompt…** asks for changes to the reply, such as "make it shorter".
 - The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
 
 ## Installation
@@ -191,7 +191,7 @@ Ai.configure({
 });
 ```
 
-Each request carries the `prompt`, the `mode` (`replace` or `insert`), the `selection`, the text `before` and `after` it (each capped by `contextLimit`), the preset id as `task`, the `system` prompt and any `data` you passed.
+Each request carries the `prompt`, the `mode` (`replace` or `insert`), the `selection`, the text `before` and `after` it (each capped by `contextLimit`), the preset id as `task`, the `system` prompt and any `data` you passed. A follow-up to a finished reply also carries that reply as `draft`, and `buildAiPrompt` asks the model to revise it.
 
 ## Commands
 
