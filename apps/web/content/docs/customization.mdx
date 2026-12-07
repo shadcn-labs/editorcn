@@ -64,12 +64,14 @@ Wrap the editor in a div with custom CSS variables to scope a theme to a single 
 
 ```tsx
 <div
-  style={{
-    "--primary": "oklch(0.6 0.2 25)",
-    "--radius": "0.75rem",
-    "--border": "oklch(0.6 0.15 25 / 0.3)",
-    "--accent": "oklch(0.9 0.05 25)",
-  }}
+  style={
+    {
+      "--primary": "oklch(0.6 0.2 25)",
+      "--radius": "0.75rem",
+      "--border": "oklch(0.6 0.15 25 / 0.3)",
+      "--accent": "oklch(0.9 0.05 25)",
+    } as React.CSSProperties
+  }
 >
   <RichTextEditor editor={editor}>
     <RichTextEditor.Toolbar>{/* toolbar controls */}</RichTextEditor.Toolbar>
@@ -112,6 +114,7 @@ function InsertStar() {
     <RichTextEditor.Control
       onClick={() => editor?.chain().focus().insertContent("⭐ ").run()}
       title="Insert star emoji"
+      aria-label="Insert star emoji"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -277,11 +280,13 @@ Same as the editor — wrap in a div with overridden shadcn tokens to theme a sp
 
 ```tsx
 <div
-  style={{
-    "--primary": "oklch(0.55 0.25 280)",
-    "--radius": "0.5rem",
-    "--accent": "oklch(0.9 0.06 280)",
-  }}
+  style={
+    {
+      "--primary": "oklch(0.55 0.25 280)",
+      "--radius": "0.5rem",
+      "--accent": "oklch(0.9 0.06 280)",
+    } as React.CSSProperties
+  }
 >
   <BlockEditor editor={editor} />
 </div>

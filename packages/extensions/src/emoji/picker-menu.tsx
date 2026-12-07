@@ -81,7 +81,11 @@ const EmojiPickerMenu = ({
         zIndex: 60,
       }}
     >
-      <PopoverContent role="dialog" aria-label="Emoji" className="p-0">
+      <PopoverContent
+        role="dialog"
+        aria-label="Emoji"
+        className="ec-ext-emoji-popover"
+      >
         <EmojiPicker
           onSelect={(emoji) => {
             onClose();

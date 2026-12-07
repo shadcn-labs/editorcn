@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "cssVars": {
+    "dark": {
+      "accent": "oklch(0.266 0.079 36.259)",
+      "accent-foreground": "oklch(0.901 0.076 70.697)",
+      "primary": "oklch(0.705 0.213 47.604)",
+      "primary-foreground": "oklch(0.266 0.079 36.259)",
+      "ring": "oklch(0.646 0.222 41.116)",
+      "secondary": "oklch(0.266 0.079 36.259)",
+      "secondary-foreground": "oklch(0.901 0.076 70.697)",
+      "selection": "oklch(0.705 0.213 47.604)",
+      "selection-foreground": "oklch(0.266 0.079 36.259)"
+    },
+    "light": {
+      "accent": "oklch(0.954 0.038 75.164)",
+      "accent-foreground": "oklch(0.553 0.195 38.402)",
+      "primary": "oklch(0.646 0.222 41.116)",
+      "primary-foreground": "oklch(0.98 0.016 73.684)",
+      "ring": "oklch(0.705 0.213 47.604)",
+      "secondary": "oklch(0.954 0.038 75.164)",
+      "secondary-foreground": "oklch(0.553 0.195 38.402)",
+      "selection": "oklch(0.646 0.222 41.116)",
+      "selection-foreground": "oklch(0.98 0.016 73.684)"
+    }
+  },
+  "description": "The colors of the Default preset with a orange accent.",
+  "name": "theme",
+  "title": "Default theme in orange",
+  "type": "registry:theme"
+}

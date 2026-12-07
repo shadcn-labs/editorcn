@@ -59,6 +59,27 @@ npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json"
 
 Install commands in these docs show a base switch next to the package manager tabs, so you can copy the URL for your base. The older URLs without `/styles/` (`https://www.rtecn.space/r/editor.json`) still work and always install the Base UI build.
 
+### Presets
+
+Components install in the default preset unless you pick another one. The other built-in presets are:
+
+<PresetList />
+
+To install in a preset, add `params` to the registry:
+
+```json
+{
+  "registries": {
+    "@editorcn": {
+      "url": "https://www.rtecn.space/r/styles/{style}/{name}.json",
+      "params": { "preset": "soft" }
+    }
+  }
+}
+```
+
+See [Presets](/docs/presets) for the preset themes, accent colors, custom themes from the playground and installing without `params`.
+
 ## Available packages
 
 | Item                                                         | Command                                                  |
@@ -211,6 +232,7 @@ When you run `shadcn add @editorcn/editor` in a project with `"style": "radix-no
 | Customizable             | No (published dist)                 | Yes (edit the source)                  |
 | Versioning               | Semver via npm                      | Latest from source                     |
 | Peer dependency handling | Manual install                      | Installed by the CLI                   |
+| Presets                  | Default only                        | All presets                            |
 | Use case                 | Quick setup, no source edits needed | Full control over styling and behavior |
 
 Use the registry unless you have a specific reason to prefer a versioned npm dependency (for example, pinning to an exact release in a monorepo with strict dependency management).
