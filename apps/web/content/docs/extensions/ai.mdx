@@ -9,7 +9,7 @@ The AI extension adds writing help to the editor with the model provider of your
 - Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
 - Pick a preset such as **Improve writing** or **Continue writing**, or type your own instruction.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
-- **Accept** writes the reply in one transaction, so one undo removes it. **Discard**, **Stop** and **Try again** work while it streams or after.
+- While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again.
 - The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
 
 ## Installation
@@ -19,6 +19,8 @@ npx shadcn@latest add "https://www.rtecn.space/r/ai.json"
 ```
 
 This installs `extensions/ai`, `extensions/core/`, and the styles at `extensions/ai/style.css`.
+
+If you installed another extension before, the CLI asks to overwrite `extensions/core/labels.ts`. Accept it: the AI menu reads its labels from that file.
 
 ## Usage
 
@@ -180,7 +182,10 @@ Ai.configure({
       method: "POST",
       signal,
     });
-    return response.body!;
+    if (!response.ok) {
+      throw new Error(`AI request failed (${response.status})`);
+    }
+    return response.body ?? "";
   },
 });
 ```
@@ -216,7 +221,7 @@ Read the current state with `getAiState(editor)`. It returns `{ status, open, te
 | <kbd>Mod</kbd>+<kbd>Enter</kbd> | Accepts the reply.                                  |
 | <kbd>Escape</kbd>               | Discards the reply or closes the menu.              |
 
-Turn off the editor shortcuts with `shortcuts: false`.
+`shortcuts: false` turns off <kbd>Mod</kbd>+<kbd>J</kbd>, <kbd>Mod</kbd>+<kbd>Enter</kbd> and <kbd>Escape</kbd> on a reply, in the editor and in the menu. <kbd>Escape</kbd> still closes the menu before you send anything.
 
 ## Settings
 
