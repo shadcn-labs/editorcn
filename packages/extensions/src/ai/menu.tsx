@@ -69,6 +69,8 @@ const isMac = () =>
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.platform);
 
+const acceptHint = () => (isMac() ? "⌘↵" : "Ctrl ↵");
+
 const FLOATING_SHADOW = "shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]";
 
 const readState = (editor: Editor): AiState | undefined =>
@@ -185,7 +187,16 @@ const AiMenuPanel = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
+  const [activeStatus, setActiveStatus] = useState(ai.status);
   const streaming = ai.status === "streaming";
+  const shortcuts =
+    editor.extensionManager.extensions.find((ext) => ext.name === "ai")?.options
+      .shortcuts !== false;
+
+  if (activeStatus !== ai.status) {
+    setActiveStatus(ai.status);
+    setActive(-1);
+  }
   const trimmed = query.trim();
 
   const submit = useCallback(
@@ -231,14 +242,14 @@ const AiMenuPanel = ({
     if (ai.status === "done") {
       return [
         {
-          hint: isMac() ? "⌘↵" : "Ctrl ↵",
+          hint: shortcuts ? acceptHint() : undefined,
           icon: <Check />,
           id: "accept",
           label: labels.aiAccept,
           run: accept,
         },
         {
-          hint: "Esc",
+          hint: shortcuts ? "Esc" : undefined,
           icon: <X />,
           id: "discard",
           label: labels.aiDiscard,
@@ -261,7 +272,7 @@ const AiMenuPanel = ({
           run: () => editor.commands.aiRetry(),
         },
         {
-          hint: "Esc",
+          hint: shortcuts ? "Esc" : undefined,
           icon: <X />,
           id: "discard",
           label: labels.aiDiscard,
@@ -272,8 +283,8 @@ const AiMenuPanel = ({
     return [];
   })();
 
-  let selected = active;
-  if (active === -1) {
+  let selected = active < items.length ? active : -1;
+  if (selected === -1) {
     selected = trimmed ? -1 : 0;
   }
 
@@ -299,11 +310,13 @@ const AiMenuPanel = ({
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const count = items.length;
     if (event.key === "Escape") {
-      event.preventDefault();
-      close();
+      if (shortcuts || ai.status === "idle") {
+        event.preventDefault();
+        close();
+      }
     } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
-      if (ai.status === "done") {
+      if (shortcuts && ai.status === "done") {
         accept();
       }
     } else if (event.key === "Enter") {
