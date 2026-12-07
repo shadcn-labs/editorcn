@@ -1,0 +1,21 @@
+---
+title: "December 7, 2026 - Agent: let AI agents edit the editor"
+description: "A new Agent item connects the editor to the UI SDK agent bridge, so AI agents can read the document as markdown and edit it in steps your app can see, cancel or send to a person."
+date: "2026-12-07"
+---
+
+AI agents in your app can now read and edit the editor with the new [Agent item](/docs/extensions/agent). It connects the editor to [UI SDK](https://ui-sdk.dev/docs)'s agent bridge, so an agent sees it next to the page's other components and edits it with the same `act()` call.
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/agent.json"
+```
+
+## Highlights
+
+- **One wrapper**: put the editor inside `<EditorAgent editor={editor} label="Release notes">`. It works with the rich text editor and the block editor.
+- **Markdown in, markdown out**: with the Markdown extension, agents read the document as markdown and write markdown. Without it they use plain text.
+- **Actions**: `setValue`, `clear`, `insert`, `replaceSelection`, `replaceText`, `selectText`, `undo` and `redo`. A read-only editor offers none.
+- **Your app stays in control**: every agent edit reaches `onValueChange` with `source: "agent"`, and `details.cancel()` puts the document back. `data-agent-confirm` leaves edits to a person.
+- **One undo step**: each agent edit is undone on its own, apart from what the person typed around it.
+
+UI SDK is in beta, so this item pins `@ui-sdk/core` and `@ui-sdk/react` to `0.1.0-beta.24`. It needs React 19.
