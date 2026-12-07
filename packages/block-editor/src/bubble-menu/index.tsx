@@ -1,5 +1,5 @@
 import { isTextSelection } from "@tiptap/core";
-import type { Transaction } from "@tiptap/pm/state";
+import type { Selection, Transaction } from "@tiptap/pm/state";
 import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
@@ -25,21 +25,25 @@ export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
   const context = useOptionalBlockEditorContext();
   const items = children ?? context?.bubbleMenuItems;
   const [pluginKey] = useState(() => new PluginKey("blockEditorBubbleMenu"));
+  const [hiddenFor, setHiddenFor] = useState<Selection | null>(null);
 
   useEffect(() => {
     if (!editor) {
       return;
     }
     const hide = ({ transaction }: { transaction: Transaction }) => {
-      if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
-        editor.view.dispatch(editor.state.tr.setMeta(pluginKey, "hide"));
-      }
+      setHiddenFor((current) => {
+        if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
+          return transaction.selection;
+        }
+        return current?.eq(transaction.selection) ? current : null;
+      });
     };
     editor.on("transaction", hide);
     return () => {
       editor.off("transaction", hide);
     };
-  }, [editor, pluginKey]);
+  }, [editor]);
 
   const shouldShow = useCallback(
     ({
@@ -100,14 +104,16 @@ export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
       pluginKey={pluginKey}
       shouldShow={shouldShow}
     >
-      <div className="block-editor-bubble-menu flex ec-block-editor-bubble-menu items-center [@media(hover:none)_and_(pointer:coarse)]:hidden">
-        {sections.map((section, index) => (
-          <Fragment key={section.id}>
-            {index > 0 && <Separator />}
-            {section.node}
-          </Fragment>
-        ))}
-      </div>
+      {hiddenFor === null && (
+        <div className="block-editor-bubble-menu flex ec-block-editor-bubble-menu items-center [@media(hover:none)_and_(pointer:coarse)]:hidden">
+          {sections.map((section, index) => (
+            <Fragment key={section.id}>
+              {index > 0 && <Separator />}
+              {section.node}
+            </Fragment>
+          ))}
+        </div>
+      )}
     </TiptapBubbleMenu>
   );
 };

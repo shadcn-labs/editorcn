@@ -1,5 +1,5 @@
 import { isTextSelection } from "@tiptap/core";
-import type { Transaction } from "@tiptap/pm/state";
+import type { Selection, Transaction } from "@tiptap/pm/state";
 import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
@@ -19,21 +19,25 @@ const HIDE_BUBBLE_MENU_META = "hideBubbleMenu";
 
 export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
   const [pluginKey] = useState(() => new PluginKey("richTextEditorBubbleMenu"));
+  const [hiddenFor, setHiddenFor] = useState<Selection | null>(null);
 
   useEffect(() => {
     if (!editor) {
       return;
     }
     const hide = ({ transaction }: { transaction: Transaction }) => {
-      if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
-        editor.view.dispatch(editor.state.tr.setMeta(pluginKey, "hide"));
-      }
+      setHiddenFor((current) => {
+        if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
+          return transaction.selection;
+        }
+        return current?.eq(transaction.selection) ? current : null;
+      });
     };
     editor.on("transaction", hide);
     return () => {
       editor.off("transaction", hide);
     };
-  }, [editor, pluginKey]);
+  }, [editor]);
 
   const shouldShow = useCallback(
     ({
@@ -79,13 +83,15 @@ export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
       pluginKey={pluginKey}
       shouldShow={shouldShow}
     >
-      <div className="rte-bubble-menu flex ec-rte-bubble-menu items-center">
-        {children}
-        {children && (hasText || hasColor) && <Separator />}
-        {hasText && <TextButtons editor={editor} />}
-        {hasText && hasColor && <Separator />}
-        {hasColor && <ColorSelector editor={editor} />}
-      </div>
+      {hiddenFor === null && (
+        <div className="rte-bubble-menu flex ec-rte-bubble-menu items-center">
+          {children}
+          {children && (hasText || hasColor) && <Separator />}
+          {hasText && <TextButtons editor={editor} />}
+          {hasText && hasColor && <Separator />}
+          {hasColor && <ColorSelector editor={editor} />}
+        </div>
+      )}
     </TiptapBubbleMenu>
   );
 };
