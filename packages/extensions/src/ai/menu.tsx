@@ -262,6 +262,9 @@ const AiMenuPanel = ({
           })),
       ];
     }
+    if (ai.status === "done" && prompting) {
+      return [];
+    }
     if (ai.status === "done") {
       return [
         {
@@ -283,6 +286,12 @@ const AiMenuPanel = ({
           id: "retry",
           label: labels.aiRetry,
           run: () => editor.commands.aiRetry(),
+        },
+        {
+          icon: <MessageSquareText />,
+          id: "custom",
+          label: labels.aiCustom,
+          run: () => openPrompt(),
         },
       ];
     }
@@ -311,7 +320,8 @@ const AiMenuPanel = ({
     selected = prompting && trimmed ? -1 : 0;
   }
 
-  const showBar = streaming || (prompting && ai.status === "idle");
+  const canPrompt = ai.status === "idle" || ai.status === "done";
+  const showBar = streaming || (prompting && canPrompt);
 
   useEffect(() => {
     const target = showBar && !streaming ? inputRef.current : ref.current;
@@ -336,7 +346,7 @@ const AiMenuPanel = ({
   }, [ai.status, editor, ref]);
 
   const handleEscape = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (prompting && ai.status === "idle") {
+    if (prompting && canPrompt) {
       event.preventDefault();
       setPrompting(false);
       setQuery("");
@@ -365,7 +375,7 @@ const AiMenuPanel = ({
     const typing =
       event.key.length === 1 &&
       !(event.metaKey || event.ctrlKey || event.altKey);
-    if (typing && !prompting && ai.status === "idle") {
+    if (typing && !prompting && canPrompt) {
       event.preventDefault();
       openPrompt(event.key.trim());
     } else if (event.key === "Escape") {
@@ -386,7 +396,12 @@ const AiMenuPanel = ({
   ) : (
     <Sparkles />
   );
-  const placeholder = streaming ? labels.aiWriting : labels.aiPlaceholder;
+  let placeholder = labels.aiPlaceholder;
+  if (streaming) {
+    placeholder = labels.aiWriting;
+  } else if (ai.status === "done") {
+    placeholder = labels.aiFollowUp;
+  }
 
   const groups: { name?: string; items: [MenuItem, number][] }[] = [];
   for (const [index, item] of items.entries()) {

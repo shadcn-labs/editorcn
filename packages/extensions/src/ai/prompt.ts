@@ -15,7 +15,7 @@ export const AI_SYSTEM_PROMPT = [
 ].join(" ");
 
 export const buildAiPrompt = (request: AiRequest) => {
-  const { after, before, mode, prompt, selection } = request;
+  const { after, before, draft, mode, prompt, selection } = request;
   const marker = selection
     ? `<selection>\n${selection}\n</selection>`
     : "<cursor/>";
@@ -23,6 +23,14 @@ export const buildAiPrompt = (request: AiRequest) => {
     mode === "replace"
       ? "Return only the content that replaces <selection>."
       : `Return only the new content to insert at ${selection ? "the end of <selection>" : "<cursor/>"}.`;
+  if (draft) {
+    return [
+      `<document>\n${before}${marker}${after}\n</document>`,
+      `<draft>\n${draft}\n</draft>`,
+      `Instruction: ${prompt}`,
+      "Revise <draft> following the instruction. Return only the revised content, which replaces <draft>.",
+    ].join("\n\n");
+  }
   return [
     `<document>\n${before}${marker}${after}\n</document>`,
     `Instruction: ${prompt}`,

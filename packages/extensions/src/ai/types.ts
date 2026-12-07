@@ -17,6 +17,8 @@ export interface AiRequest {
   before: string;
   /** Content after the selection or cursor, trimmed to `contextLimit`. */
   after: string;
+  /** The reply being revised, when this is a follow-up to a finished reply. */
+  draft?: string;
   /** Preset id, when the request came from a preset. */
   task?: string;
   system?: string;

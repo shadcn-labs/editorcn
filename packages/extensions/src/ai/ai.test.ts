@@ -247,6 +247,36 @@ describe("ai", () => {
     consoleError.mockRestore();
   });
 
+  it("revises a finished reply with a follow-up prompt", async () => {
+    const requests: AiRequest[] = [];
+    const replies = ["First draft", "Shorter"];
+    const target = create("<p>Hello world</p>", (sent) => {
+      requests.push(sent);
+      return replies[requests.length - 1] ?? "";
+    });
+    select(target, "world");
+    target.commands.aiSubmit({ prompt: "Improve" });
+    await settle(target);
+    const { from, to } = getAiState(target);
+    expect(
+      target.commands.aiSubmit({ prompt: "Make it shorter" })
+    ).toBeTruthy();
+    await settle(target);
+    expect(requests[1]).toMatchObject({
+      draft: "First draft",
+      mode: "replace",
+      prompt: "Make it shorter",
+      selection: "world",
+    });
+    expect(getAiState(target)).toMatchObject({ from, text: "Shorter", to });
+    const [, sent] = requests;
+    expect(sent && buildAiPrompt(sent)).toContain(
+      "<draft>\nFirst draft\n</draft>"
+    );
+    target.commands.aiAccept();
+    expect(target.getHTML()).toBe("<p>Hello Shorter</p>");
+  });
+
   it("discards the preview and aborts the request", async () => {
     let signal: AbortSignal | null = null;
     const target = create("<p>Hello</p>", (_, options) => {

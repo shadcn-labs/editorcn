@@ -515,6 +515,23 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           if (!dispatch) {
             return true;
           }
+          const ai = aiPluginKey.getState(state);
+          if (ai?.status === "done" && ai.request) {
+            const request: AiRequest = {
+              ...ai.request,
+              data: options.data ?? ai.request.data,
+              draft: ai.text,
+              prompt: options.prompt.trim(),
+              system: options.system ?? ai.request.system,
+              task: options.task,
+            };
+            const { from, mode, to } = ai;
+            tr.setMeta(aiPluginKey, { from, mode, request, to, type: "start" });
+            queueMicrotask(() => {
+              stream(request);
+            });
+            return true;
+          }
           const { from, mode, to } = resolveRange(state, options.mode);
           const { doc } = state;
           const limit = this.options.contextLimit;

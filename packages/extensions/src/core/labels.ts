@@ -8,6 +8,7 @@ export interface ExtensionLabels {
   aiAccept: string;
   aiAsk: string;
   aiCustom: string;
+  aiFollowUp: string;
   aiDiscard: string;
   aiError: string;
   aiPlaceholder: string;
@@ -105,6 +106,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   aiCustom: "Write a prompt…",
   aiDiscard: "Discard",
   aiError: "Something went wrong.",
+  aiFollowUp: "Tell AI what to change…",
   aiPlaceholder: "Ask AI to edit or write…",
   aiRetry: "Try again",
   aiSend: "Send",
