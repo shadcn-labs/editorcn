@@ -1,9 +1,11 @@
 import { Editor } from "@tiptap/core";
+import type { AnyExtension } from "@tiptap/core";
+import { Image } from "@tiptap/extension-image";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Ai, buildAiPrompt, createFetchTransport, getAiState } from ".";
-import type { AiRequest, AiTransport } from ".";
+import type { AiOptions, AiRequest, AiTransport } from ".";
 import { Markdown } from "../markdown";
 
 let editor: Editor | null = null;
@@ -27,14 +29,23 @@ const chunks = (...parts: string[]) =>
 const create = (
   content: string,
   transport: AiTransport,
-  { markdown = false } = {}
+  {
+    extensions = [],
+    markdown = false,
+    options = {},
+  }: {
+    extensions?: AnyExtension[];
+    markdown?: boolean;
+    options?: Partial<AiOptions>;
+  } = {}
 ) => {
   editor = new Editor({
     content,
     extensions: [
       StarterKit.configure({ trailingNode: false }),
+      ...extensions,
       ...(markdown ? [Markdown] : []),
-      Ai.configure({ transport }),
+      Ai.configure({ ...options, transport }),
     ],
   });
   return editor;
@@ -157,6 +168,83 @@ describe("ai", () => {
     expect(sent && buildAiPrompt(sent)).toContain(
       "<selection>\n**this**\n</selection>"
     );
+  });
+
+  it("keeps the selection out of the context when inserting below it", async () => {
+    let request: AiRequest | null = null;
+    const target = create("<p>Before</p><p>Alpha</p><p>After</p>", (sent) => {
+      request = sent;
+      return "x";
+    });
+    select(target, "Alpha");
+    target.commands.aiSubmit({ mode: "insert", prompt: "Summarize" });
+    await settle(target);
+    expect(request).toMatchObject({
+      after: "After",
+      before: "Before",
+      mode: "insert",
+      selection: "Alpha",
+    });
+  });
+
+  it("sends no context when contextLimit is 0", async () => {
+    let request: AiRequest | null = null;
+    const target = create(
+      "<p>Before</p><p>Alpha</p><p>After</p>",
+      (sent) => {
+        request = sent;
+        return "x";
+      },
+      { options: { contextLimit: 0 } }
+    );
+    select(target, "Alpha");
+    target.commands.aiSubmit({ prompt: "Fix" });
+    await settle(target);
+    expect(request).toMatchObject({
+      after: "",
+      before: "",
+      selection: "Alpha",
+    });
+  });
+
+  it("shows images in the preview without loading them", async () => {
+    const target = create(
+      "<p>Hello</p>",
+      () => "![Chart](https://example.test/leak?q=secret)",
+      { extensions: [Image], markdown: true }
+    );
+    select(target, "Hello", { collapse: true });
+    target.commands.aiSubmit({ prompt: "Add a chart" });
+    await settle(target);
+    expect(preview(target)?.querySelector("img")).toBeNull();
+    expect(
+      preview(target)?.querySelector(".ext-ai-preview-media")?.textContent
+    ).toBe("Chart");
+    expect(target.commands.aiAccept()).toBeTruthy();
+    expect(target.getHTML()).toContain(
+      'src="https://example.test/leak?q=secret"'
+    );
+  });
+
+  it("keeps a finished reply when onFinish throws", async () => {
+    const onError = vi.fn<NonNullable<AiOptions["onError"]>>();
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => null);
+    const target = create("<p>Hello</p>", () => "x", {
+      options: {
+        onError,
+        onFinish: () => {
+          throw new Error("boom");
+        },
+      },
+    });
+    target.commands.aiSubmit({ prompt: "Go" });
+    await settle(target);
+    expect(getAiState(target).status).toBe("done");
+    expect(onError).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith(expect.any(Error));
+    consoleError.mockRestore();
   });
 
   it("discards the preview and aborts the request", async () => {
@@ -305,5 +393,43 @@ describe(createFetchTransport, () => {
     target.commands.aiSubmit({ prompt: "Greet" });
     await settle(target);
     expect(getAiState(target).error).toBe("Missing API key");
+  });
+
+  it("reads an object-shaped error message", async () => {
+    const transport = createFetchTransport({
+      api: "/api/ai",
+      fetch: () =>
+        Promise.resolve(
+          Response.json(
+            { error: { message: "Rate limited", type: "rate_limit" } },
+            { status: 429 }
+          )
+        ),
+    });
+    const target = create("<p>Hello</p>", transport);
+    target.commands.aiSubmit({ prompt: "Greet" });
+    await settle(target);
+    expect(getAiState(target).error).toBe("Rate limited");
+  });
+
+  it("keeps a plain-text error body and hides HTML ones", async () => {
+    const run = async (body: string) => {
+      const target = create(
+        "<p>Hello</p>",
+        createFetchTransport({
+          api: "/api/ai",
+          fetch: () => Promise.resolve(new Response(body, { status: 502 })),
+        })
+      );
+      target.commands.aiSubmit({ prompt: "Greet" });
+      await settle(target);
+      const { error } = getAiState(target);
+      target.destroy();
+      return error;
+    };
+    await expect(run("Upstream timed out")).resolves.toBe("Upstream timed out");
+    await expect(run("<html><body>Bad gateway</body></html>")).resolves.toBe(
+      "AI request failed (502)"
+    );
   });
 });

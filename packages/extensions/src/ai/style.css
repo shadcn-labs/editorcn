@@ -76,6 +76,15 @@
   font-size: 0.875em;
 }
 
+.ext-ai-preview-media {
+  display: inline-block;
+  padding: 0.125em 0.5em;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  color: var(--muted-foreground);
+  font-size: 0.875em;
+}
+
 @keyframes ext-ai-caret {
   to {
     visibility: hidden;

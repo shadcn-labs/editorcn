@@ -229,6 +229,43 @@ const mapRange = (state: AiState, tr: Transaction): AiState => {
   };
 };
 
+const LOADING_ELEMENTS =
+  "img, picture, video, audio, source, track, iframe, embed, object, link, image";
+const URL_ATTRIBUTES = [
+  "src",
+  "srcset",
+  "poster",
+  "data",
+  "href",
+  "xlink:href",
+];
+
+const inertPreview = (editor: Editor, doc: PMNode) => {
+  const inert = document.implementation.createHTMLDocument("");
+  const fragment = DOMSerializer.fromSchema(editor.schema).serializeFragment(
+    doc.content,
+    { document: inert }
+  );
+  for (const element of fragment.querySelectorAll(LOADING_ELEMENTS)) {
+    if (element.localName === "img") {
+      const placeholder = inert.createElement("span");
+      placeholder.className = "ext-ai-preview-media";
+      placeholder.textContent = element.getAttribute("alt") || "Image";
+      element.replaceWith(placeholder);
+    } else {
+      for (const name of URL_ATTRIBUTES) {
+        element.removeAttribute(name);
+      }
+    }
+  }
+  for (const element of fragment.querySelectorAll("[style]")) {
+    if (/url\s*\(/i.test(element.getAttribute("style") ?? "")) {
+      element.removeAttribute("style");
+    }
+  }
+  return document.importNode(fragment, true);
+};
+
 const renderPreview = (editor: Editor, state: AiState) => {
   const dom = document.createElement("div");
   dom.className = "ext-ai-preview";
@@ -249,9 +286,7 @@ const renderPreview = (editor: Editor, state: AiState) => {
       content: parseAiResult(editor, state.text),
       type: "doc",
     });
-    dom.append(
-      DOMSerializer.fromSchema(editor.schema).serializeFragment(doc.content)
-    );
+    dom.append(inertPreview(editor, doc));
   } catch {
     dom.textContent = state.text;
   }
@@ -334,12 +369,20 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
         }
         if (live()) {
           send({ type: "finish" });
-          onFinish?.({ request, text });
+          try {
+            onFinish?.({ request, text });
+          } catch (error) {
+            console.error(error);
+          }
         }
       } catch (error) {
         if (live()) {
           send({ error: errorText(error), type: "error" });
-          onError?.(error, request);
+          try {
+            onError?.(error, request);
+          } catch (callbackError) {
+            console.error(callbackError);
+          }
         }
       } finally {
         if (this.storage.controller === controller) {
@@ -368,7 +411,6 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           if (!dispatch) {
             return true;
           }
-          abort();
           const [first] = blocks;
           const $from = state.doc.resolve(ai.from);
           const inline =
@@ -377,11 +419,15 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
             first?.type === "paragraph" &&
             $from.parent.isTextblock &&
             $from.sameParent(state.doc.resolve(ai.to));
-          tr.setMeta(aiPluginKey, { type: "clear" });
-          return commands.insertContentAt(
+          const inserted = commands.insertContentAt(
             { from: ai.from, to: ai.to },
             inline ? (first.content ?? []) : blocks
           );
+          if (inserted) {
+            abort();
+            tr.setMeta(aiPluginKey, { type: "clear" });
+          }
+          return inserted;
         },
 
       aiClose:
@@ -472,12 +518,19 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           const { from, mode, to } = resolveRange(state, options.mode);
           const { doc } = state;
           const limit = this.options.contextLimit;
-          const selection = state.selection.empty
+          const { empty } = state.selection;
+          const contextFrom = empty ? from : state.selection.from;
+          const contextTo = empty ? to : state.selection.to;
+          const selection = empty
             ? ""
-            : serialize(editor, doc, state.selection.from, state.selection.to);
+            : serialize(editor, doc, contextFrom, contextTo);
+          const before = serialize(editor, doc, 0, contextFrom);
           const request: AiRequest = {
-            after: serialize(editor, doc, to, doc.content.size).slice(0, limit),
-            before: serialize(editor, doc, 0, from).slice(-limit),
+            after: serialize(editor, doc, contextTo, doc.content.size).slice(
+              0,
+              Math.max(0, limit)
+            ),
+            before: limit > 0 ? before.slice(-limit) : "",
             data: options.data,
             mode,
             prompt: options.prompt.trim(),
