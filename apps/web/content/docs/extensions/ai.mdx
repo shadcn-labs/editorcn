@@ -33,6 +33,7 @@ Add `Ai` with a transport, then render `AiMenu` next to the editor. `AiToolbar` 
 
 import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
 
 import { RichTextEditor } from "@/components/editor";
 import { Ai, createFetchTransport } from "@/components/extensions/ai";
@@ -43,7 +44,7 @@ import { Markdown } from "@/components/extensions/markdown";
 import "@/components/editor/style.css";
 import "@/components/extensions/ai/style.css";
 
-export function MyEditor() {
+function MyEditorInner() {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -72,7 +73,17 @@ export function MyEditor() {
     </>
   );
 }
+
+export function MyEditor() {
+  return (
+    <Suspense fallback={null}>
+      <MyEditorInner />
+    </Suspense>
+  );
+}
 ```
+
+The `<Suspense>` boundary keeps the build working in Next.js apps with `cacheComponents`, as in [Getting Started](/docs/getting-started).
 
 Install the [Markdown extension](/docs/extensions/markdown) too, so the model sees headings, lists and links as markdown, and its replies come back with the same formatting. Without it, context and replies are plain text.
 
@@ -89,6 +100,7 @@ Add the **Ask AI** slash item, and pass `AiBubbleButton` to `bubbleMenuItems`.
 
 import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
 
 import {
   BlockEditor,
@@ -107,7 +119,7 @@ import { Markdown } from "@/components/extensions/markdown";
 import "@/components/block-editor/style.css";
 import "@/components/extensions/ai/style.css";
 
-export function MyBlockEditor() {
+function MyBlockEditorInner() {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -133,6 +145,14 @@ export function MyBlockEditor() {
       />
       <AiMenu editor={editor} />
     </>
+  );
+}
+
+export function MyBlockEditor() {
+  return (
+    <Suspense fallback={null}>
+      <MyBlockEditorInner />
+    </Suspense>
   );
 }
 ```
