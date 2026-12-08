@@ -8,7 +8,7 @@ The AI extension adds writing help to the editor with the model provider of your
 
 - Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
 - Pick a preset such as **Improve writing** or **Continue writing**. For your own instruction, choose **Write a prompt…** or just start typing.
-- The reply shows in a muted text color until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
+- The reply shows in the theme's accent color (`--primary`) until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
 - While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again. **Write a prompt…** asks for changes to the reply, such as "make it shorter".
 - The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
