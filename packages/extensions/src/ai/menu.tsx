@@ -26,7 +26,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 
 import { aiPluginKey } from ".";
@@ -111,12 +111,50 @@ const anchorRect = (editor: Editor, ai: AiState) => {
   }
 };
 
-const usePlacement = (editor: Editor) => {
+const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
+
+const useSheet = () => {
+  const [sheet, setSheet] = useState(
+    () =>
+      typeof window !== "undefined" && window.matchMedia(TOUCH_QUERY).matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia(TOUCH_QUERY);
+    const update = () => setSheet(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return sheet;
+};
+
+const placeSheet = (element: HTMLElement) => {
+  const viewport = window.visualViewport;
+  const viewTop = viewport?.offsetTop ?? 0;
+  const viewLeft = viewport?.offsetLeft ?? 0;
+  const viewHeight = viewport?.height ?? window.innerHeight;
+  const viewWidth = viewport?.width ?? window.innerWidth;
+  element.style.setProperty(
+    "--ext-ai-list-max",
+    `${Math.max(MIN_LIST, viewHeight * 0.45)}px`
+  );
+  element.dataset.side = "top";
+  element.style.width = `${viewWidth - GAP * 2}px`;
+  element.style.left = `${viewLeft + GAP}px`;
+  element.style.top = `${viewTop + viewHeight - GAP - element.offsetHeight}px`;
+  element.style.visibility = "visible";
+};
+
+const usePlacement = (editor: Editor, sheet: boolean) => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     let frame = 0;
     const place = () => {
       const element = ref.current;
+      if (sheet && element && !editor.isDestroyed) {
+        placeSheet(element);
+        frame = requestAnimationFrame(place);
+        return;
+      }
       const ai = readState(editor);
       const rect = ai && anchorRect(editor, ai);
       if (element && rect && !editor.isDestroyed) {
@@ -168,8 +206,33 @@ const usePlacement = (editor: Editor) => {
     };
     place();
     return () => cancelAnimationFrame(frame);
-  }, [editor]);
+  }, [editor, sheet]);
   return ref;
+};
+
+const useSheetScroll = (
+  editor: Editor,
+  ref: RefObject<HTMLDivElement | null>,
+  sheet: boolean,
+  ai: AiState
+) => {
+  useEffect(() => {
+    if (!sheet || ai.status === "idle") {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const preview =
+        editor.view.dom.querySelector<HTMLElement>(".ext-ai-preview");
+      const menu = ref.current;
+      if (!(preview && menu)) {
+        return;
+      }
+      const covered = window.innerHeight - menu.getBoundingClientRect().top;
+      preview.style.scrollMarginBottom = `${covered + GAP}px`;
+      preview.scrollIntoView({ block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [ai.status, ai.text, editor, ref, sheet]);
 };
 
 const AiMenuPanel = ({
@@ -184,7 +247,8 @@ const AiMenuPanel = ({
   presets: AiPreset[];
 }) => {
   const { labels } = useToolbar();
-  const ref = usePlacement(editor);
+  const sheet = useSheet();
+  const ref = usePlacement(editor, sheet);
   const inputRef = useRef<HTMLInputElement>(null);
   const [prompting, setPrompting] = useState(false);
   const [query, setQuery] = useState("");
@@ -194,6 +258,7 @@ const AiMenuPanel = ({
   const shortcuts =
     editor.extensionManager.extensions.find((ext) => ext.name === "ai")?.options
       .shortcuts !== false;
+  const showHints = shortcuts && !sheet;
 
   if (activeStatus !== ai.status) {
     setActiveStatus(ai.status);
@@ -268,14 +333,14 @@ const AiMenuPanel = ({
     if (ai.status === "done") {
       return [
         {
-          hint: shortcuts ? acceptHint() : undefined,
+          hint: showHints ? acceptHint() : undefined,
           icon: <Check />,
           id: "accept",
           label: labels.aiAccept,
           run: accept,
         },
         {
-          hint: shortcuts ? "Esc" : undefined,
+          hint: showHints ? "Esc" : undefined,
           icon: <X />,
           id: "discard",
           label: labels.aiDiscard,
@@ -304,7 +369,7 @@ const AiMenuPanel = ({
           run: () => editor.commands.aiRetry(),
         },
         {
-          hint: shortcuts ? "Esc" : undefined,
+          hint: showHints ? "Esc" : undefined,
           icon: <X />,
           id: "discard",
           label: labels.aiDiscard,
@@ -329,6 +394,8 @@ const AiMenuPanel = ({
       target.focus({ preventScroll: true });
     }
   }, [ai.status, ref, showBar, streaming]);
+
+  useSheetScroll(editor, ref, sheet, ai);
 
   useEffect(() => {
     if (ai.status !== "idle") {
@@ -396,12 +463,12 @@ const AiMenuPanel = ({
   ) : (
     <Sparkles />
   );
-  let placeholder = labels.aiPlaceholder;
-  if (streaming) {
-    placeholder = labels.aiWriting;
-  } else if (ai.status === "done") {
-    placeholder = labels.aiFollowUp;
-  }
+  const placeholder = {
+    done: labels.aiFollowUp,
+    error: labels.aiPlaceholder,
+    idle: labels.aiPlaceholder,
+    streaming: labels.aiWriting,
+  }[ai.status];
 
   const groups: { name?: string; items: [MenuItem, number][] }[] = [];
   for (const [index, item] of items.entries()) {
@@ -471,7 +538,8 @@ const AiMenuPanel = ({
         <div
           role="menu"
           className={cn(
-            "ext-ai-list max-h-[min(18rem,var(--ext-ai-list-max))] w-60 max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
+            sheet ? "w-full" : "w-60",
+            "ext-ai-list max-h-[min(18rem,var(--ext-ai-list-max))] max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
             FLOATING_SHADOW
           )}
         >
@@ -488,7 +556,10 @@ const AiMenuPanel = ({
                   type="button"
                   role="menuitem"
                   data-active={index === selected || undefined}
-                  className="ext-ai-item flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+                  className={cn(
+                    sheet ? "h-10" : "h-8",
+                    "ext-ai-item flex w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+                  )}
                   onClick={item.run}
                   onMouseDown={(event) => event.preventDefault()}
                   onPointerMove={() => setActive(index)}
