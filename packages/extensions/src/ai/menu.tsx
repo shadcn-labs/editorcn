@@ -552,9 +552,7 @@ export const AiBubbleButton = ({
   return (
     <Button
       className={cn("ext-ai-bubble-btn", className)}
-      onClick={() =>
-        editor.chain().aiOpen().setMeta("hideBubbleMenu", true).run()
-      }
+      onClick={() => editor.commands.aiOpen()}
       onMouseDown={(event) => event.preventDefault()}
     >
       <Sparkles />
