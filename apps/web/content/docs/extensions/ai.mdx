@@ -7,6 +7,7 @@ description: "Add AI writing to a Tiptap editor with any model provider. Streams
 The AI extension adds writing help to the editor with the model provider of your choice. A reply streams into a preview first, so the document and the undo history stay untouched until you accept it.
 
 - Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
+- On touch devices, the block editor's bottom bar shows **Ask AI** (any `bubbleMenuItems` appear there too), and the AI menu opens as a full-width sheet docked above the keyboard.
 - Pick a preset such as **Improve writing** or **Continue writing**. For your own instruction, choose **Write a prompt…** or just start typing.
 - The reply shows in the theme's accent color (`--primary`) until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
 - With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
