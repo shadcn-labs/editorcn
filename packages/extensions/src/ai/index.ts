@@ -468,6 +468,7 @@ export const Ai = Extension.create<AiOptions, AiStorage>({
           if (dispatch) {
             const { from, to } = state.selection;
             tr.setMeta(aiPluginKey, { from, to, type: "open" });
+            tr.setMeta("hideBubbleMenu", true);
           }
           return true;
         },

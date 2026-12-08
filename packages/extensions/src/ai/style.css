@@ -24,6 +24,16 @@
   user-select: text;
 }
 
+@supports (color: oklch(from red l c h)) {
+  .ext-ai-preview {
+    --ext-ai-draft-fg: oklch(from var(--primary) 0.55 c h);
+  }
+
+  .dark .ext-ai-preview {
+    --ext-ai-draft-fg: oklch(from var(--primary) 0.72 c h);
+  }
+}
+
 .ext-ai-preview :is(strong, h1, h2, h3, h4, h5, h6, a, code) {
   color: inherit;
 }
