@@ -74,8 +74,6 @@ const isMac = () =>
 
 const acceptHint = () => (isMac() ? "⌘↵" : "Ctrl ↵");
 
-const FLOATING_SHADOW = "shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]";
-
 const readState = (editor: Editor): AiState | undefined =>
   aiPluginKey.getState(editor.state);
 
@@ -261,20 +259,25 @@ interface MenuGroup {
   name?: string;
 }
 
-const SheetList = ({
+const AiList = ({
   groups,
   selected,
   setActive,
+  sheet,
 }: {
   groups: MenuGroup[];
   selected: number;
   setActive: (index: number) => void;
+  sheet: boolean;
 }) => {
   const [activeItem, setActiveItem] = useState<HTMLElement | null>(null);
   return (
     <DropdownMenuContent
       activeItem={activeItem}
-      className="ext-ai-list w-full max-h-(--ext-ai-list-max) origin-bottom-left overflow-y-auto [scrollbar-width:thin]"
+      className={cn(
+        sheet ? "w-full origin-bottom-left" : "w-60 max-w-full",
+        "ext-ai-list max-h-[min(18rem,var(--ext-ai-list-max))] overflow-y-auto [scrollbar-width:thin]"
+      )}
     >
       {groups.map((group) => (
         <div key={group.name ?? group.items[0]?.[0].id} role="group">
@@ -294,6 +297,11 @@ const SheetList = ({
             >
               {item.icon}
               <span className="flex-1 truncate">{item.label}</span>
+              {item.hint && (
+                <kbd className="font-sans text-xs text-muted-foreground">
+                  {item.hint}
+                </kbd>
+              )}
             </DropdownMenuItem>
           ))}
         </div>
@@ -322,17 +330,12 @@ const PromptBar = ({
   streaming: boolean;
 }) => {
   const { labels } = useToolbar();
-  const surface = sheet
-    ? "ext-dropdown-content ec-ext-dropdown-content w-full py-0 pr-1 pl-2"
-    : cn(
-        "rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60",
-        FLOATING_SHADOW
-      );
   return (
     <div
       className={cn(
-        surface,
-        "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+        "ext-dropdown-content ec-ext-dropdown-content",
+        sheet ? "pl-2" : "pl-3",
+        "ext-ai-bar flex h-9 w-full py-0 pr-1 animate-ext-pop-in items-center gap-2 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
       )}
     >
       {streaming ? (
@@ -633,49 +636,13 @@ const AiMenuPanel = ({
           streaming={streaming}
         />
       )}
-      {sheet && items.length > 0 && (
-        <SheetList groups={groups} selected={selected} setActive={setActive} />
-      )}
-      {!sheet && items.length > 0 && (
-        <div
-          role="menu"
-          className={cn(
-            "ext-ai-list w-60 max-h-[min(18rem,var(--ext-ai-list-max))] max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
-            FLOATING_SHADOW
-          )}
-        >
-          {groups.map((group) => (
-            <div key={group.name ?? group.items[0]?.[0].id} role="group">
-              {group.name && (
-                <div className="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
-                  {group.name}
-                </div>
-              )}
-              {group.items.map(([item, index]) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="menuitem"
-                  data-active={index === selected || undefined}
-                  className={cn(
-                    "ext-ai-item flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
-                  )}
-                  onClick={item.run}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onPointerMove={() => setActive(index)}
-                >
-                  {item.icon}
-                  <span className="flex-1 truncate">{item.label}</span>
-                  {item.hint && (
-                    <kbd className="font-sans text-xs text-muted-foreground">
-                      {item.hint}
-                    </kbd>
-                  )}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
+      {items.length > 0 && (
+        <AiList
+          groups={groups}
+          selected={selected}
+          setActive={setActive}
+          sheet={sheet}
+        />
       )}
     </div>
   );
