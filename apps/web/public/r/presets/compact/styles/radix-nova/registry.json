@@ -78,6 +78,18 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/dropdown-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-item.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-pill.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/tooltip.tsx",
           "type": "registry:component"
         },
