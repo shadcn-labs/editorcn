@@ -434,24 +434,20 @@ const AiMenuPanel = ({
   }, []);
 
   const items: MenuItem[] = (() => {
+    if (prompting) {
+      return [];
+    }
     if (ai.status === "idle") {
       const hasSelection = ai.from < ai.to;
-      const needle = prompting ? trimmed.toLowerCase() : "";
-      const custom: MenuItem[] = prompting
-        ? []
-        : [
-            {
-              icon: <MessageSquareText />,
-              id: "custom",
-              label: labels.aiCustom,
-              run: () => openPrompt(),
-            },
-          ];
       return [
-        ...custom,
+        {
+          icon: <MessageSquareText />,
+          id: "custom",
+          label: labels.aiCustom,
+          run: () => openPrompt(),
+        },
         ...presets
           .filter((preset) => hasSelection || preset.mode !== "replace")
-          .filter((preset) => preset.label.toLowerCase().includes(needle))
           .map((preset) => ({
             group: preset.group,
             icon: icons[preset.id] ?? <Sparkles />,
@@ -465,9 +461,6 @@ const AiMenuPanel = ({
               }),
           })),
       ];
-    }
-    if (ai.status === "done" && prompting) {
-      return [];
     }
     if (ai.status === "done") {
       return [
