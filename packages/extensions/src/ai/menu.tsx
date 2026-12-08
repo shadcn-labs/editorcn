@@ -34,6 +34,8 @@ import { useToolbar, useToolbarEditor } from "../core/context";
 import { extensionPresent } from "../core/detection";
 import type { ToolbarComponentProps } from "../core/types";
 import { Button } from "../ui/button";
+import { DropdownMenuContent } from "../ui/dropdown-content";
+import { DropdownMenuItem } from "../ui/dropdown-item";
 import { cn } from "../ui/utils";
 import { DEFAULT_AI_PRESETS } from "./prompt";
 import type { AiPreset, AiState } from "./types";
@@ -127,20 +129,39 @@ const useSheet = () => {
   return sheet;
 };
 
-const placeSheet = (element: HTMLElement) => {
+const DOCK_GAP = 4;
+
+const findDock = (editor: Editor) => {
+  let node = editor.view.dom.parentElement;
+  while (node) {
+    const dock = node.querySelector<HTMLElement>(":scope > [data-editor-dock]");
+    if (dock) {
+      const rect = dock.getBoundingClientRect();
+      return rect.height > 0 ? rect : null;
+    }
+    node = node.parentElement;
+  }
+  return null;
+};
+
+const placeSheet = (editor: Editor, element: HTMLElement) => {
   const viewport = window.visualViewport;
   const viewTop = viewport?.offsetTop ?? 0;
-  const viewLeft = viewport?.offsetLeft ?? 0;
   const viewHeight = viewport?.height ?? window.innerHeight;
-  const viewWidth = viewport?.width ?? window.innerWidth;
+  const dock = findDock(editor);
+  const left = dock ? dock.left : (viewport?.offsetLeft ?? 0);
+  const width = dock ? dock.width : (viewport?.width ?? window.innerWidth);
+  const bottom = dock ? dock.top - DOCK_GAP : viewTop + viewHeight - GAP;
+  const bar = element.querySelector<HTMLElement>(".ext-ai-bar");
+  const room = bottom - viewTop - GAP * 2 - (bar?.offsetHeight ?? 0);
   element.style.setProperty(
     "--ext-ai-list-max",
-    `${Math.max(MIN_LIST, viewHeight * 0.45)}px`
+    `${Math.max(MIN_LIST, Math.min(viewHeight * 0.5, room))}px`
   );
   element.dataset.side = "top";
-  element.style.width = `${viewWidth - GAP * 2}px`;
-  element.style.left = `${viewLeft + GAP}px`;
-  element.style.top = `${viewTop + viewHeight - GAP - element.offsetHeight}px`;
+  element.style.width = `${width - GAP * 2}px`;
+  element.style.left = `${left + GAP}px`;
+  element.style.top = `${bottom - element.offsetHeight}px`;
   element.style.visibility = "visible";
 };
 
@@ -151,7 +172,7 @@ const usePlacement = (editor: Editor, sheet: boolean) => {
     const place = () => {
       const element = ref.current;
       if (sheet && element && !editor.isDestroyed) {
-        placeSheet(element);
+        placeSheet(editor, element);
         frame = requestAnimationFrame(place);
         return;
       }
@@ -233,6 +254,124 @@ const useSheetScroll = (
     });
     return () => cancelAnimationFrame(frame);
   }, [ai.status, ai.text, editor, ref, sheet]);
+};
+
+interface MenuGroup {
+  items: [MenuItem, number][];
+  name?: string;
+}
+
+const SheetList = ({
+  groups,
+  selected,
+  setActive,
+}: {
+  groups: MenuGroup[];
+  selected: number;
+  setActive: (index: number) => void;
+}) => {
+  const [activeItem, setActiveItem] = useState<HTMLElement | null>(null);
+  return (
+    <DropdownMenuContent
+      activeItem={activeItem}
+      className="ext-ai-list w-full max-h-(--ext-ai-list-max) origin-bottom-left overflow-y-auto [scrollbar-width:thin]"
+    >
+      {groups.map((group) => (
+        <div key={group.name ?? group.items[0]?.[0].id} role="group">
+          {group.name && (
+            <div className="px-2 pt-1.5 pb-1 text-xs text-muted-foreground">
+              {group.name}
+            </div>
+          )}
+          {group.items.map(([item, index]) => (
+            <DropdownMenuItem
+              key={item.id}
+              ref={index === selected ? setActiveItem : undefined}
+              className="ext-ai-item [&>svg]:text-muted-foreground"
+              onClick={item.run}
+              onMouseDown={(event) => event.preventDefault()}
+              onPointerMove={() => setActive(index)}
+            >
+              {item.icon}
+              <span className="flex-1 truncate">{item.label}</span>
+            </DropdownMenuItem>
+          ))}
+        </div>
+      ))}
+    </DropdownMenuContent>
+  );
+};
+
+const PromptBar = ({
+  inputRef,
+  onChange,
+  onSend,
+  onStop,
+  placeholder,
+  query,
+  sheet,
+  streaming,
+}: {
+  inputRef: RefObject<HTMLInputElement | null>;
+  onChange: (value: string) => void;
+  onSend: () => void;
+  onStop: () => void;
+  placeholder: string;
+  query: string;
+  sheet: boolean;
+  streaming: boolean;
+}) => {
+  const { labels } = useToolbar();
+  const surface = sheet
+    ? "ext-dropdown-content ec-ext-dropdown-content w-full py-0 pr-1 pl-2"
+    : cn(
+        "rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60",
+        FLOATING_SHADOW
+      );
+  return (
+    <div
+      className={cn(
+        surface,
+        "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+      )}
+    >
+      {streaming ? (
+        <LoaderCircle className="animate-spin motion-reduce:animate-none" />
+      ) : (
+        <Sparkles />
+      )}
+      <input
+        ref={inputRef}
+        aria-label={labels.aiAsk}
+        className="ext-ai-input h-full min-w-0 flex-1 border-none bg-transparent text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground read-only:cursor-default"
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        readOnly={streaming}
+        value={streaming ? "" : query}
+      />
+      {streaming ? (
+        <Button
+          className="h-7 text-muted-foreground"
+          onClick={onStop}
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          <Square className="size-3! fill-current" />
+          {labels.aiStop}
+        </Button>
+      ) : (
+        <Button
+          className="h-7 w-7 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
+          disabled={!query.trim()}
+          onClick={onSend}
+          onMouseDown={(event) => event.preventDefault()}
+          size="icon-sm"
+          tooltip={labels.aiSend}
+        >
+          <ArrowUp />
+        </Button>
+      )}
+    </div>
+  );
 };
 
 const AiMenuPanel = ({
@@ -458,11 +597,6 @@ const AiMenuPanel = ({
     }
   };
 
-  const status: ReactNode = streaming ? (
-    <LoaderCircle className="animate-spin motion-reduce:animate-none" />
-  ) : (
-    <Sparkles />
-  );
   const placeholder = {
     done: labels.aiFollowUp,
     error: labels.aiPlaceholder,
@@ -470,7 +604,7 @@ const AiMenuPanel = ({
     streaming: labels.aiWriting,
   }[ai.status];
 
-  const groups: { name?: string; items: [MenuItem, number][] }[] = [];
+  const groups: MenuGroup[] = [];
   for (const [index, item] of items.entries()) {
     const last = groups.at(-1);
     if (last && last.name === item.group) {
@@ -492,54 +626,28 @@ const AiMenuPanel = ({
       tabIndex={-1}
     >
       {showBar && (
-        <div
-          className={cn(
-            "ext-ai-bar flex h-9 w-full animate-ext-pop-in items-center gap-2 rounded-lg bg-popover pr-1 pl-3 ring-1 ring-border/60 motion-reduce:animate-none [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
-            FLOATING_SHADOW
-          )}
-        >
-          {status}
-          <input
-            ref={inputRef}
-            aria-label={labels.aiAsk}
-            className="ext-ai-input h-full min-w-0 flex-1 border-none bg-transparent text-[0.8125rem] text-foreground outline-none placeholder:text-muted-foreground read-only:cursor-default"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActive(-1);
-            }}
-            placeholder={placeholder}
-            readOnly={streaming}
-            value={streaming ? "" : query}
-          />
-          {streaming ? (
-            <Button
-              className="h-7 text-muted-foreground"
-              onClick={() => editor.commands.aiStop()}
-              onMouseDown={(event) => event.preventDefault()}
-            >
-              <Square className="size-3! fill-current" />
-              {labels.aiStop}
-            </Button>
-          ) : (
-            <Button
-              className="h-7 w-7 bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
-              disabled={!trimmed}
-              onClick={() => submit({ prompt: trimmed })}
-              onMouseDown={(event) => event.preventDefault()}
-              size="icon-sm"
-              tooltip={labels.aiSend}
-            >
-              <ArrowUp />
-            </Button>
-          )}
-        </div>
+        <PromptBar
+          inputRef={inputRef}
+          onChange={(value) => {
+            setQuery(value);
+            setActive(-1);
+          }}
+          onSend={() => submit({ prompt: trimmed })}
+          onStop={() => editor.commands.aiStop()}
+          placeholder={placeholder}
+          query={query}
+          sheet={sheet}
+          streaming={streaming}
+        />
       )}
-      {items.length > 0 && (
+      {sheet && items.length > 0 && (
+        <SheetList groups={groups} selected={selected} setActive={setActive} />
+      )}
+      {!sheet && items.length > 0 && (
         <div
           role="menu"
           className={cn(
-            sheet ? "w-full" : "w-60",
-            "ext-ai-list max-h-[min(18rem,var(--ext-ai-list-max))] max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
+            "ext-ai-list w-60 max-h-[min(18rem,var(--ext-ai-list-max))] max-w-full animate-ext-pop-in overflow-y-auto rounded-lg [scrollbar-width:thin] bg-popover p-1 ring-1 ring-border/60 motion-reduce:animate-none",
             FLOATING_SHADOW
           )}
         >
@@ -557,8 +665,7 @@ const AiMenuPanel = ({
                   role="menuitem"
                   data-active={index === selected || undefined}
                   className={cn(
-                    sheet ? "h-10" : "h-8",
-                    "ext-ai-item flex w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
+                    "ext-ai-item flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-2 text-left text-[0.8125rem] text-popover-foreground [transition:background-color_100ms_ease-out] data-active:bg-accent data-active:text-accent-foreground [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground"
                   )}
                   onClick={item.run}
                   onMouseDown={(event) => event.preventDefault()}
