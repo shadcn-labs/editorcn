@@ -4,6 +4,106 @@
   "items": [
     {
       "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
+      ],
+      "description": "The engine for AI writing features. Streams a model reply into a preview next to the selection or below the cursor, then accept it as one undo step, discard it, stop it, or retry. Bring any provider through a transport function, with a fetch helper for Vercel AI SDK routes, markdown-aware context and parsing, and default presets.",
+      "files": [
+        {
+          "path": "extensions/ai/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/prompt.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/style.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "extensions/ai/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/transport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-item.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-pill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "ai",
+      "title": "AI",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
         "@floating-ui/dom@^1.6.0",
         "@tiptap/core@>=3.0.0 <4",
         "@tiptap/extension-color@>=3.0.0 <4",

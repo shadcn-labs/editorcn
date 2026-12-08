@@ -5,6 +5,17 @@ export interface ExtensionLabels {
   addRow: string;
   addRowAbove: string;
   addRowBelow: string;
+  aiAccept: string;
+  aiAsk: string;
+  aiCustom: string;
+  aiFollowUp: string;
+  aiDiscard: string;
+  aiError: string;
+  aiPlaceholder: string;
+  aiRetry: string;
+  aiSend: string;
+  aiStop: string;
+  aiWriting: string;
   alignCenter: string;
   alignLeft: string;
   alignRight: string;
@@ -90,6 +101,17 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   addRow: "Add row",
   addRowAbove: "Insert row above",
   addRowBelow: "Insert row below",
+  aiAccept: "Accept",
+  aiAsk: "Ask AI",
+  aiCustom: "Write a prompt…",
+  aiDiscard: "Discard",
+  aiError: "Something went wrong.",
+  aiFollowUp: "Tell AI what to change…",
+  aiPlaceholder: "Ask AI to edit or write…",
+  aiRetry: "Try again",
+  aiSend: "Send",
+  aiStop: "Stop",
+  aiWriting: "AI is writing…",
   alignCenter: "Align center",
   alignLeft: "Align left",
   alignRight: "Align right",

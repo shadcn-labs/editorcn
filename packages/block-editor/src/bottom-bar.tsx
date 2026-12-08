@@ -6,6 +6,7 @@ import { ColorSelector } from "./bubble-menu/color-selector";
 import { LinkSelector } from "./bubble-menu/link-selector";
 import { NodeSelector } from "./bubble-menu/node-selector";
 import { TextButtons } from "./bubble-menu/text-buttons";
+import { useOptionalBlockEditorContext } from "./core/context";
 import { IconPlaceholder } from "./icons/icon-placeholder";
 import { Button, Separator } from "./ui";
 
@@ -15,6 +16,7 @@ export interface BottomBarProps {
 
 export const BottomBar = ({ editor }: BottomBarProps) => {
   const barRef = useRef<HTMLDivElement>(null);
+  const items = useOptionalBlockEditorContext()?.bubbleMenuItems;
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -57,9 +59,16 @@ export const BottomBar = ({ editor }: BottomBarProps) => {
   return (
     <div
       ref={barRef}
+      data-editor-dock
       className="block-editor-bottom-bar sticky bottom-(--block-editor-keyboard-inset,0px) z-20 hidden ec-block-editor-bottom-bar before:pointer-events-none before:absolute before:top-0 before:bottom-0 before:left-0 before:z-1 before:content-[''] after:pointer-events-none after:absolute after:top-0 after:right-0 after:bottom-0 after:z-1 after:content-[''] [@media(hover:none)_and_(pointer:coarse)]:block [&_.block-editor-bubble-dropdown]:top-auto [&_.block-editor-bubble-dropdown]:bottom-full [&_.block-editor-bubble-dropdown]:left-2 [&_.block-editor-bubble-dropdown]:origin-bottom-left [&_.block-editor-bubble-dropdown]:overflow-y-auto"
     >
       <div className="block-editor-bottom-bar-scroll flex ec-block-editor-bottom-bar-scroll items-center overflow-x-auto [&::-webkit-scrollbar]:hidden [&>div]:static!">
+        {items && (
+          <>
+            {items}
+            <Separator />
+          </>
+        )}
         <Button
           aria-label="Add block"
           onMouseDown={(e) => e.preventDefault()}

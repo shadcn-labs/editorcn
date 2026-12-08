@@ -1,0 +1,22 @@
+---
+title: "December 4, 2026 - AI"
+description: "A new AI extension streams model replies into a preview you accept as one undo step, with a floating menu, presets, an Ask AI bubble button, a toolbar control and a /ai slash command. Works with any provider."
+date: "2026-12-04"
+---
+
+Write and edit with any model provider using the new [AI extension](/docs/extensions/ai).
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/ai.json"
+```
+
+## Highlights
+
+- **Preview first**: replies stream into a preview below the text. The document and undo history stay untouched until you accept, and one undo removes an accepted reply.
+- **AI menu**: a list of presets such as Improve writing, Fix spelling & grammar, Summarize and Continue writing, plus **Write a prompt…** for your own instruction. Then Stop, Accept, Discard, Try again, and a follow-up prompt to revise the reply.
+- **Draft styling**: a reply shows in the theme's accent color until you accept it, so it never looks like part of the document.
+- **Both editors**: `AiBubbleButton` adds **Ask AI** to the bubble menu of either editor, which now takes extra buttons from extensions. The toolbar editor gets an `AiToolbar` button, and the block editor gets a `/ai` slash command. <kbd>Mod</kbd>+<kbd>J</kbd> opens the menu while the editor has focus. On phones, **Ask AI** sits in the block editor's bottom bar and the menu opens as a sheet above the keyboard.
+- **Any provider**: requests go through a `transport` function, so your API key stays on your server. `createFetchTransport` pairs with a Vercel AI SDK route for OpenAI, Anthropic, Google and others.
+- **Markdown-aware**: with the [Markdown extension](/docs/extensions/markdown), the model sees and returns markdown, so headings, lists and links keep their formatting.
+
+The Full Block Editor template takes an `aiTransport` prop to turn it on.

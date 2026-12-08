@@ -1,5 +1,6 @@
 import { defaultSlashCommandItems } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
+import { aiSlashCommandItem } from "@editorcn/extensions/ai";
 import { calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { imagePlaceholderSlashCommandItem } from "@editorcn/extensions/image-placeholder";
 import { getMarkdownSlashCommandItems } from "@editorcn/extensions/markdown";
@@ -8,8 +9,10 @@ import { tableSlashCommandItem } from "@editorcn/extensions/table";
 import { toggleSlashCommandItem } from "@editorcn/extensions/toggle";
 
 export const createSlashItems = (
-  markdownFilename: string
+  markdownFilename: string,
+  withAi = false
 ): SlashCommandSuggestionItem[] => [
+  ...(withAi ? [aiSlashCommandItem] : []),
   ...defaultSlashCommandItems,
   imagePlaceholderSlashCommandItem,
   tableSlashCommandItem,

@@ -62,6 +62,7 @@ export const aliases: Record<string, AliasTarget> = {
   "@editorcn/editor/*": "@/components/editor/*",
   "@editorcn/extensions/*": "@/components/extensions/*",
   "@editorcn/extensions/*-toolbar": "@/components/extensions/*/toolbar",
+  "@editorcn/extensions/ai-menu": "@/components/extensions/ai/menu",
   "@editorcn/extensions/table-hover-overlay":
     "@/components/extensions/table/table-hover-overlay",
   "@editorcn/static-renderer": "@/components/static-renderer",
