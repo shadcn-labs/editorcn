@@ -229,9 +229,13 @@ export const ExtensionPreview = ({
 }) => {
   const config = PREVIEW_CONFIGS[slug];
 
-  if (editor === "block") {
-    return <BlockEditorPreview config={config} />;
-  }
-
-  return <ToolbarEditorPreview config={config} />;
+  return (
+    <div className="my-6">
+      {editor === "block" ? (
+        <BlockEditorPreview config={config} />
+      ) : (
+        <ToolbarEditorPreview config={config} />
+      )}
+    </div>
+  );
 };
