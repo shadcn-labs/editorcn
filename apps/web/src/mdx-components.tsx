@@ -22,6 +22,7 @@ import {
   EditorCustomIconsDemo,
 } from "@/components/customization/editor-demos";
 import {
+  CollaborationPreview,
   ExtensionList,
   ExtensionPreview,
 } from "@/components/customization/extensions";
@@ -67,6 +68,7 @@ export const mdxComponents = {
   Callout,
   CodeBlockCommand,
   CodeTabs,
+  CollaborationPreview,
   EditorClassNameDemo,
   EditorCustomControlsDemo,
   EditorCustomIconsDemo,
