@@ -16,6 +16,7 @@
     "@editorcn/static-renderer": "workspace:*",
     "@editorcn/ui": "workspace:*",
     "@floating-ui/dom": "^1.6.0",
+    "@liveblocks/react": "3.25.2",
     "@tiptap/core": "^3.0.0",
     "@tiptap/extension-character-count": "^3.0.0",
     "@tiptap/extension-code-block": "^3.0.0",

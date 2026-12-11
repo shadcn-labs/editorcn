@@ -113,3 +113,17 @@ export type {
   AiTransport,
   FetchTransportOptions,
 } from "./ai";
+export {
+  COLLABORATION_COLORS,
+  CollaborationRoom,
+  CollaboratorAvatars,
+  createGuestUser,
+  getInitials,
+  useCollaboration,
+} from "./collaboration";
+export type {
+  CollaborationOptions,
+  CollaborationRoomProps,
+  CollaborationUser,
+  CollaboratorAvatarsProps,
+} from "./collaboration";

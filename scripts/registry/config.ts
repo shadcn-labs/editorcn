@@ -82,6 +82,7 @@ export const ranges: Record<string, string> = {
   "@floating-ui/dom": "^1.6.0",
   "@hugeicons/core-free-icons": "^4.3.5",
   "@hugeicons/react": "^1.1.10",
+  "@liveblocks/*": "^3.25.2",
   "@phosphor-icons/react": "^2.1.10",
   "@remixicon/react": "^4.9.0",
   "@tabler/icons-react": "^3.48.0",
@@ -95,6 +96,7 @@ export const ranges: Record<string, string> = {
   shiki: "^4.0.0",
   "tailwind-merge": "^3.0.0",
   xss: "^1.0.17",
+  yjs: "^13.6.0",
 };
 
 export const primitivePairs = {
