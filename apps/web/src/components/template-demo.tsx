@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { BlockEditorPreview } from "@/components/block-editor-preview";
+import { CollaborativeNotesDemo } from "@/components/collaborative-notes-demo";
 import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
@@ -239,6 +240,9 @@ const RichTextFieldDemo = ({ className }: { className?: string }) => {
 };
 
 const DEMOS = {
+  "collaborative-notes": (className?: string) => (
+    <CollaborativeNotesDemo className={className ?? "mx-auto max-w-3xl"} />
+  ),
   "comment-box": (className?: string) => (
     <CommentBox
       className={className}
@@ -322,7 +326,13 @@ export const TemplateTabs = ({
         <TabsTrigger value="code">Code</TabsTrigger>
       </TabsList>
       <Button asChild size="sm" variant="ghost">
-        <Link href={`/preview/${name}`} target="_blank">
+        <Link
+          href={`/preview/${name}`}
+          onClick={(event) => {
+            event.currentTarget.search = globalThis.location.search;
+          }}
+          target="_blank"
+        >
           <ExternalLinkIcon />
           Open in new tab
         </Link>
