@@ -23,6 +23,7 @@ const eventSchema = z.object({
     "keyboard_shortcut_navigate",
     "click_promo",
     "copy_promo_command",
+    "subscribe_weekly",
   ]),
   properties: z
     .record(
