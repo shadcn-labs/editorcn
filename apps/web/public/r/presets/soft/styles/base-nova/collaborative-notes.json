@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "dependencies": [
+    "@liveblocks/react@^3.25.2",
+    "@tiptap/core@>=3.0.0 <4",
+    "@tiptap/extension-placeholder@>=3.0.0 <4",
+    "@tiptap/extension-task-item@>=3.0.0 <4",
+    "@tiptap/extension-task-list@>=3.0.0 <4",
+    "@tiptap/pm@>=3.0.0 <4",
+    "@tiptap/react@>=3.0.0 <4",
+    "@tiptap/starter-kit@>=3.0.0 <4",
+    "lucide-react@>=0.400.0 <2.0.0"
+  ],
+  "description": "A Notion-style note page that people edit together in real time on Liveblocks: a shared title, a block editor with a slash menu and drag handles, named cursors, an avatar stack, a live status and a share button. Works with a public key and no backend.",
+  "files": [
+    {
+      "content": "\"use client\";\n\nimport { BlockEditor } from \"@/components/block-editor/block-editor\";\nimport { SlashCommand, getSlashCommandSuggestion } from \"@/components/block-editor/extensions\";\nimport {\n  CollaborationRoom,\n  createGuestUser,\n  useCollaboration,\n} from \"@/components/extensions/collaboration\";\nimport type { CollaborationUser } from \"@/components/extensions/collaboration\";\nimport type { Content } from \"@tiptap/core\";\nimport { Placeholder } from \"@tiptap/extension-placeholder\";\nimport { Selection } from \"@tiptap/pm/state\";\nimport { useEditor } from \"@tiptap/react\";\nimport { Suspense, useRef, useState } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nimport { Header } from \"./header\";\nimport { Title } from \"./title\";\nimport type { CollaborativeNotesProps } from \"./types\";\nimport { NOTE_EXTENSIONS, SLASH_ITEMS } from \"./utils\";\n\nimport \"@/components/block-editor/style.css\";\nimport \"@/components/extensions/collaboration/style.css\";\nimport \"@/components/extensions/toggle/style.css\";\n\ninterface NotesProps {\n  initialContent?: Content;\n  onShare?: () => void;\n  placeholder: string;\n  titlePlaceholder: string;\n  user: CollaborationUser;\n}\n\nconst Notes = ({\n  initialContent,\n  onShare,\n  placeholder,\n  titlePlaceholder,\n  user,\n}: NotesProps) => {\n  const titleInput = useRef<HTMLTextAreaElement>(null);\n  const collaboration = useCollaboration({ initialContent, user });\n\n  const editor = useEditor({\n    editorProps: {\n      attributes: { \"aria-label\": \"Page content\" },\n      handleKeyDown: (view, event) => {\n        const { selection } = view.state;\n        const atStart =\n          selection.empty &&\n          selection.from === Selection.atStart(view.state.doc).from;\n        if (event.key === \"ArrowUp\" && atStart) {\n          const input = titleInput.current;\n          input?.focus();\n          input?.setSelectionRange(input.value.length, input.value.length);\n          return true;\n        }\n        return false;\n      },\n    },\n    extensions: [\n      ...NOTE_EXTENSIONS,\n      collaboration,\n      Placeholder.configure({ placeholder }),\n      SlashCommand.configure({\n        suggestion: getSlashCommandSuggestion(SLASH_ITEMS),\n      }),\n    ],\n    immediatelyRender: false,\n    shouldRerenderOnTransaction: false,\n  });\n\n  return (\n    <>\n      <Header onShare={onShare} titlePlaceholder={titlePlaceholder} />\n      <div\n        className=\"min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-border/60 bg-card\"\n        onMouseDown={(event) => {\n          if (event.target === event.currentTarget) {\n            event.preventDefault();\n            editor?.commands.focus(\"end\");\n          }\n        }}\n      >\n        <div className=\"mx-auto flex w-full max-w-2xl flex-col gap-4 px-3 py-10 sm:px-10 sm:py-14\">\n          <Title\n            ref={titleInput}\n            onExit={() => editor?.commands.focus(\"start\")}\n            placeholder={titlePlaceholder}\n          />\n          <BlockEditor className=\"min-h-64\" editor={editor} />\n        </div>\n      </div>\n    </>\n  );\n};\n\nconst Loading = () => (\n  <>\n    <div className=\"h-9\" />\n    <div className=\"min-h-96 flex-1 animate-pulse rounded-lg border border-border/60 bg-card motion-reduce:animate-none\" />\n  </>\n);\n\nconst CollaborativeNotesInner = ({\n  className,\n  initialContent,\n  onShare,\n  placeholder = \"Type / for commands…\",\n  titlePlaceholder = \"Untitled\",\n  user: userProp,\n  ...room\n}: CollaborativeNotesProps) => {\n  const [guest] = useState(createGuestUser);\n  const user = userProp ?? guest;\n\n  return (\n    <article\n      className={cn(\n        \"flex flex-col rounded-xl border border-border/60 bg-muted/50 p-1\",\n        className\n      )}\n    >\n      <CollaborationRoom {...room} fallback={<Loading />} user={user}>\n        <Notes\n          initialContent={initialContent}\n          onShare={onShare}\n          placeholder={placeholder}\n          titlePlaceholder={titlePlaceholder}\n          user={user}\n        />\n      </CollaborationRoom>\n    </article>\n  );\n};\n\nexport const CollaborativeNotes = (props: CollaborativeNotesProps) => (\n  <Suspense fallback={null}>\n    <CollaborativeNotesInner {...props} />\n  </Suspense>\n);\n\nexport type { CollaborativeNotesProps } from \"./types\";\n",
+      "path": "templates/collaborative-notes/index.tsx",
+      "target": "@components/templates/collaborative-notes/index.tsx",
+      "type": "registry:block"
+    },
+    {
+      "content": "\"use client\";\n\nimport { CollaboratorAvatars } from \"@/components/extensions/collaboration\";\nimport { useStatus } from \"@liveblocks/react/suspense\";\nimport { FileTextIcon, LinkIcon } from \"lucide-react\";\n\nimport { Button } from \"@/components/ui/button\";\nimport { cn } from \"@/lib/utils\";\n\nimport { useNoteTitle } from \"./title\";\n\nconst LiveStatus = () => {\n  const status = useStatus();\n  const live = status === \"connected\";\n  return (\n    <span className=\"flex shrink-0 items-center gap-1.5\" role=\"status\">\n      <span\n        aria-hidden\n        className={cn(\n          \"size-1.5 rounded-full\",\n          live ? \"bg-emerald-500\" : \"animate-pulse bg-amber-500\"\n        )}\n      />\n      {live ? \"Live\" : \"Reconnecting…\"}\n    </span>\n  );\n};\n\nexport const Header = ({\n  onShare,\n  titlePlaceholder,\n}: {\n  onShare?: () => void;\n  titlePlaceholder: string;\n}) => {\n  const title = useNoteTitle();\n  return (\n    <header className=\"flex min-h-9 items-center justify-between gap-3 px-2.5 pb-1 text-xs text-muted-foreground\">\n      <div className=\"flex min-w-0 items-center gap-1.5\">\n        <FileTextIcon aria-hidden className=\"size-3.5 shrink-0\" />\n        <span className=\"truncate font-medium text-foreground\">\n          {title.trim() || titlePlaceholder}\n        </span>\n      </div>\n      <div className=\"flex shrink-0 items-center gap-3\">\n        <LiveStatus />\n        <CollaboratorAvatars className=\"hidden sm:flex\" />\n        {onShare && (\n          <Button\n            className=\"h-7 px-2\"\n            onClick={onShare}\n            size=\"sm\"\n            variant=\"ghost\"\n          >\n            <LinkIcon />\n            Share\n          </Button>\n        )}\n      </div>\n    </header>\n  );\n};\n",
+      "path": "templates/collaborative-notes/header.tsx",
+      "target": "@components/templates/collaborative-notes/header.tsx",
+      "type": "registry:block"
+    },
+    {
+      "content": "\"use client\";\n\nimport { useMutation, useStorage } from \"@liveblocks/react/suspense\";\nimport type { Ref } from \"react\";\n\ninterface TitleProps {\n  onExit: () => void;\n  placeholder: string;\n  ref?: Ref<HTMLTextAreaElement>;\n}\n\nexport const useNoteTitle = () =>\n  useStorage((root) => (typeof root.title === \"string\" ? root.title : \"\"));\n\nexport const Title = ({ onExit, placeholder, ref }: TitleProps) => {\n  const title = useNoteTitle();\n  const setTitle = useMutation(\n    ({ storage }, value: string) => storage.set(\"title\", value),\n    []\n  );\n\n  return (\n    <textarea\n      ref={ref}\n      aria-label=\"Title\"\n      className=\"field-sizing-content w-full resize-none overflow-hidden bg-transparent pl-8 text-3xl leading-tight font-semibold tracking-tight text-balance outline-none placeholder:text-muted-foreground/50 sm:text-4xl\"\n      onChange={(event) => setTitle(event.target.value.replaceAll(\"\\n\", \" \"))}\n      onKeyDown={(event) => {\n        if (event.nativeEvent.isComposing) {\n          return;\n        }\n        const { selectionStart } = event.currentTarget;\n        if (\n          event.key === \"Enter\" ||\n          (event.key === \"ArrowDown\" && selectionStart === title.length)\n        ) {\n          event.preventDefault();\n          onExit();\n        }\n      }}\n      placeholder={placeholder}\n      rows={1}\n      value={title}\n    />\n  );\n};\n",
+      "path": "templates/collaborative-notes/title.tsx",
+      "target": "@components/templates/collaborative-notes/title.tsx",
+      "type": "registry:block"
+    },
+    {
+      "content": "import type {\n  CollaborationRoomProps,\n  CollaborationUser,\n} from \"@/components/extensions/collaboration\";\nimport type { Content } from \"@tiptap/core\";\n\ntype RoomOptions<T = CollaborationRoomProps> = T extends unknown\n  ? Omit<T, \"children\" | \"fallback\" | \"user\">\n  : never;\n\nexport type CollaborativeNotesProps = RoomOptions & {\n  className?: string;\n  initialContent?: Content;\n  onShare?: () => void;\n  placeholder?: string;\n  titlePlaceholder?: string;\n  user?: CollaborationUser;\n};\n",
+      "path": "templates/collaborative-notes/types.ts",
+      "target": "@components/templates/collaborative-notes/types.ts",
+      "type": "registry:block"
+    },
+    {
+      "content": "import { defaultSlashCommandItems } from \"@/components/block-editor/extensions\";\nimport type { SlashCommandSuggestionItem } from \"@/components/block-editor/extensions\";\nimport { Toggle, toggleSlashCommandItem } from \"@/components/extensions/toggle\";\nimport { TaskItem } from \"@tiptap/extension-task-item\";\nimport { TaskList } from \"@tiptap/extension-task-list\";\nimport { StarterKit } from \"@tiptap/starter-kit\";\n\nexport const SLASH_ITEMS: SlashCommandSuggestionItem[] = [\n  ...defaultSlashCommandItems,\n  toggleSlashCommandItem,\n];\n\nexport const NOTE_EXTENSIONS = [\n  StarterKit.configure({\n    heading: { levels: [1, 2, 3] },\n    link: { openOnClick: false },\n    undoRedo: false,\n  }),\n  TaskList,\n  TaskItem.configure({ nested: true }),\n  Toggle,\n];\n",
+      "path": "templates/collaborative-notes/utils.ts",
+      "target": "@components/templates/collaborative-notes/utils.ts",
+      "type": "registry:block"
+    }
+  ],
+  "name": "collaborative-notes",
+  "title": "Collaborative Notes",
+  "type": "registry:block",
+  "registryDependencies": [
+    "https://www.rtecn.space/r/styles/base-nova/block-editor.json?preset=soft",
+    "https://www.rtecn.space/r/styles/base-nova/collaboration.json?preset=soft",
+    "https://www.rtecn.space/r/styles/base-nova/toggle.json?preset=soft",
+    "button"
+  ]
+}
