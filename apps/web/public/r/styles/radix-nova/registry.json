@@ -1669,6 +1669,56 @@
     {
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/extension-table-of-contents@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "Navigate document headings with persistent anchor links and a scroll-aware outline.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/table-of-contents/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/table-of-contents/table-of-contents.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "name": "table-of-contents",
+      "title": "Table of contents",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
         "@tiptap/extension-details@>=3.24.0 <4",
         "@tiptap/extension-gapcursor@>=3.0.0 <4",
         "@tiptap/pm@>=3.0.0 <4",

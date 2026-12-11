@@ -41,6 +41,8 @@ import type { ReactNode } from "react";
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
+import { OutlinePreview } from "./outline-preview";
+
 import "@editorcn/block-editor/style.css";
 import "@editorcn/extensions/ai/style.css";
 import "@editorcn/editor/style.css";
@@ -227,6 +229,9 @@ export const ExtensionPreview = ({
   slug: string;
   editor?: "toolbar" | "block";
 }) => {
+  if (slug === "table-of-contents") {
+    return <OutlinePreview />;
+  }
   const config = PREVIEW_CONFIGS[slug];
 
   return (
