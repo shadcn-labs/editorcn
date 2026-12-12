@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { Analytics } from "@/components/analytics";
 import { ImagePromptPortal } from "@/components/image-prompt";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ViewTransitionShim } from "@/components/view-transition-shim";
 import { META_THEME_COLORS } from "@/constants/site";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ const RootLayout = ({
         fontVariables
       )}
     >
+      <ViewTransitionShim />
       <ThemeProvider>
         <SoundProvider>
           {children}
