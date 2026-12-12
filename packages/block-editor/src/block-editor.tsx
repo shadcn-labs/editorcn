@@ -79,12 +79,12 @@ const BlockEditorContent = () => {
   const { editor, preset } = useBlockEditorContext();
 
   return (
-    <div className="block-editor relative ec-block-editor">
+    <div className="block-editor relative flex flex-1 flex-col ec-block-editor">
       {editor && editor.isEditable && <BlockEditorDragHandle />}
       {editor && editor.isEditable && <BubbleMenu editor={editor} />}
       <EditorContent
         editor={editor}
-        className="block-editor-content editorcn-content ec-block-editor-content"
+        className="block-editor-content editorcn-content flex-1 ec-block-editor-content"
         data-preset={preset}
         spellCheck={false}
       />
@@ -109,7 +109,12 @@ const BlockEditorRoot = ({
     icons={icons}
     preset={preset}
   >
-    <div className={cn("block-editor relative ec-block-editor", className)}>
+    <div
+      className={cn(
+        "block-editor relative flex flex-col ec-block-editor",
+        className
+      )}
+    >
       {children ?? <BlockEditorContent />}
     </div>
   </BlockEditorProvider>

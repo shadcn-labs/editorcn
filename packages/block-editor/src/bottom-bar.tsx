@@ -14,7 +14,7 @@ export interface BottomBarProps {
   editor: Editor;
 }
 
-const SCROLLABLE = /auto|scroll|overlay/;
+const SCROLLABLE = /auto|scroll|overlay|hidden/;
 
 const findScrollParent = (element: HTMLElement) => {
   for (
