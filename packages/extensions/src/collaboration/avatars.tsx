@@ -14,11 +14,18 @@ export interface CollaboratorAvatarsProps {
   showSelf?: boolean;
 }
 
+const isFilled = (value: unknown): value is string =>
+  typeof value === "string" && value.length > 0;
+
 const readUser = (presence: unknown): CollaborationUser | null => {
-  const user = (presence as { user?: Partial<CollaborationUser> } | null)?.user;
-  return user?.name && user.color
-    ? { avatar: user.avatar, color: user.color, name: user.name }
-    : null;
+  const user = (presence as { user?: Record<string, unknown> } | null)?.user;
+  if (!(user && isFilled(user.name) && isFilled(user.color))) {
+    return null;
+  }
+  if (user.avatar !== undefined && typeof user.avatar !== "string") {
+    return null;
+  }
+  return { avatar: user.avatar, color: user.color, name: user.name };
 };
 
 const Avatar = ({
@@ -28,7 +35,7 @@ const Avatar = ({
   label: string;
   user: CollaborationUser;
 }) => {
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string>();
   const tooltip = useTooltip(label);
   return (
     <li
@@ -38,11 +45,11 @@ const Avatar = ({
       style={{ backgroundColor: user.color, borderColor: user.color }}
       tabIndex={0}
     >
-      {user.avatar && !failed ? (
+      {user.avatar && failed !== user.avatar ? (
         <img
           alt=""
           className="size-full rounded-[inherit] object-cover"
-          onError={() => setFailed(true)}
+          onError={() => setFailed(user.avatar)}
           src={user.avatar}
         />
       ) : (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveblocksExtension } from "@liveblocks/react-tiptap";
-import { useUpdateMyPresence } from "@liveblocks/react/suspense";
+import { useRoom, useUpdateMyPresence } from "@liveblocks/react/suspense";
 import { Extension } from "@tiptap/core";
 import type { Content, Editor } from "@tiptap/core";
 import { useEffect, useState } from "react";
@@ -38,20 +38,36 @@ interface LiveblocksStorage {
   };
 }
 
-const fillEmptyRoom = (editor: Editor, content: Content) => {
+const DEFAULT_FIELD = "default";
+
+const fillEmptyRoom = (
+  editor: Editor,
+  content: Content,
+  field = DEFAULT_FIELD
+) => {
   const { doc, provider } =
     (editor.storage as { liveblocksExtension?: LiveblocksStorage })
       .liveblocksExtension ?? {};
   if (!(doc && provider)) {
     return;
   }
+  const marker =
+    field === DEFAULT_FIELD ? "hasContentSet" : `hasContentSet:${field}`;
   const apply = () => {
     const config = doc.getMap("liveblocks_config");
-    if (editor.isDestroyed || config.get("hasContentSet")) {
+    if (
+      editor.isDestroyed ||
+      config.get(marker) ||
+      doc.getXmlFragment(field).length > 0
+    ) {
       return;
     }
-    config.set("hasContentSet", true);
-    editor.commands.setContent(content);
+    if (
+      editor.commands.setContent(content) &&
+      doc.getXmlFragment(field).length > 0
+    ) {
+      config.set(marker, true);
+    }
   };
   if (provider.synced) {
     apply();
@@ -64,7 +80,13 @@ const fillEmptyRoom = (editor: Editor, content: Content) => {
     }
   };
   provider.on("sync", onSync);
+  return () => provider.off("sync", onSync);
 };
+
+interface Session {
+  cleanups: (() => void)[];
+  editor: Editor | null;
+}
 
 export const useCollaboration = ({
   field,
@@ -76,12 +98,23 @@ export const useCollaboration = ({
     field,
     mentions: false,
   });
+  const room = useRoom();
   const updateMyPresence = useUpdateMyPresence();
   const [carets] = useState(createCaretActivity);
+  const [session] = useState<Session>(() => ({ cleanups: [], editor: null }));
   const { avatar, color, name } = user;
+
+  const applyUser = (editor: Editor | null) => {
+    if (!editor || editor.isDestroyed || room.getSelf()?.info) {
+      return;
+    }
+    (editor.commands as UpdateUserCommands).updateUser?.({ color, name });
+  };
 
   useEffect(() => {
     updateMyPresence({ user: toPresenceUser({ avatar, color, name }) });
+    applyUser(session.editor);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [avatar, color, name, updateMyPresence]);
 
   const withCarets = liveblocks.extend({
@@ -97,28 +130,32 @@ export const useCollaboration = ({
     },
   });
 
-  let detach: (() => void) | undefined;
-
   return Extension.create({
     addExtensions: () => [withCarets],
     name: "collaborationSession",
     onCreate() {
-      (this.editor.commands as UpdateUserCommands).updateUser?.({
-        color,
-        name,
-      });
+      session.editor = this.editor;
+      applyUser(this.editor);
       const { doc, provider } =
         (this.editor.storage as { liveblocksExtension?: LiveblocksStorage })
           .liveblocksExtension ?? {};
       if (doc && provider) {
-        detach = carets.attach(provider.awareness, doc, this.editor.view.dom);
+        session.cleanups.push(
+          carets.attach(provider.awareness, doc, this.editor.view.dom)
+        );
       }
       if (initialContent !== undefined) {
-        fillEmptyRoom(this.editor, initialContent);
+        const stop = fillEmptyRoom(this.editor, initialContent, field);
+        if (stop) {
+          session.cleanups.push(stop);
+        }
       }
     },
     onDestroy() {
-      detach?.();
+      for (const cleanup of session.cleanups.splice(0)) {
+        cleanup();
+      }
+      session.editor = null;
     },
   });
 };

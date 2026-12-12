@@ -54,6 +54,7 @@ export const CollaborationRoom = ({
   return (
     <LiveblocksProvider {...client}>
       <RoomProvider
+        key={roomId}
         id={roomId}
         initialPresence={{ user: toPresenceUser(user) }}
       >

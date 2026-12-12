@@ -72,6 +72,7 @@ export const createCaretActivity = () => {
       clientId,
       setTimeout(() => {
         timers.delete(clientId);
+        activeUntil.delete(clientId);
         setActive(clientId, false);
       }, ACTIVE_FOR)
     );
@@ -129,6 +130,7 @@ export const createCaretActivity = () => {
         clearTimeout(timer);
       }
       timers.clear();
+      activeUntil.clear();
       root = null;
     };
   };
