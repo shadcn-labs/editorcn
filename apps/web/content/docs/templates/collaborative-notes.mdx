@@ -29,6 +29,8 @@ NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY=pk_dev_...
 Give each note its own `roomId`. Everyone who opens the same room edits the same note.
 
 ```tsx
+"use client";
+
 import { CollaborativeNotes } from "@/components/templates/collaborative-notes";
 
 export const Note = ({ id }: { id: string }) => (

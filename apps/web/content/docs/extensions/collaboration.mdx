@@ -26,10 +26,10 @@ Then create a project on [liveblocks.io](https://liveblocks.io), copy its public
 NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY=pk_dev_...
 ```
 
-To install the files manually instead, install these packages and copy the code from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src/collaboration):
+To install the files manually instead, install these packages and copy the `collaboration`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
 
 ```bash
-npm install @tiptap/core @tiptap/react @tiptap/pm @tiptap/suggestion @liveblocks/react @liveblocks/react-tiptap yjs
+npm install @tiptap/core @tiptap/react @tiptap/pm @tiptap/suggestion @liveblocks/react @liveblocks/react-tiptap yjs lucide-react clsx tailwind-merge
 ```
 
 ## Usage
@@ -162,4 +162,4 @@ Hover or focus an avatar to see the person's name.
 ## Notes
 
 - **Mentions**: Liveblocks has its own mention feature. This extension doesn't turn it on, so the [Mention extension](/docs/extensions/mention) works as usual.
-- **Pricing**: on Liveblocks' free plan, a "Powered by Liveblocks" badge shows while a room is open. `CollaborationRoom` removes it when the last room on the page closes, so it doesn't stay on other pages. See [Liveblocks pricing](https://liveblocks.io/pricing) for plan limits.
+- **Pricing**: Liveblocks' free plan allows up to 10 people connected to the same room at once, and shows a "Powered by Liveblocks" badge while a room is open. `CollaborationRoom` removes it when the last room on the page closes, so it doesn't stay on other pages. See [Liveblocks pricing](https://liveblocks.io/pricing) for plan limits.
