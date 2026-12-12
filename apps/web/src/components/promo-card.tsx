@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LINK } from "@/constants/links";
 import { trackEvent } from "@/lib/events";
+import { withUtm } from "@/lib/url";
 
 const PROMO = {
   cta: { href: LINK.PRO_PRICING, label: "Get lifetime access" },
@@ -46,7 +47,7 @@ export const PromoCard = () => (
     <div className="grid gap-2">
       <Button asChild className="rounded-lg" size="sm">
         <a
-          href={PROMO.cta.href}
+          href={withUtm(PROMO.cta.href)}
           onClick={() => track("cta")}
           rel="noopener noreferrer"
           target="_blank"
@@ -57,7 +58,7 @@ export const PromoCard = () => (
       </Button>
       <Button asChild className="rounded-lg" size="sm" variant="outline">
         <a
-          href={PROMO.secondary.href}
+          href={withUtm(PROMO.secondary.href)}
           onClick={() => track("templates")}
           rel="noopener noreferrer"
           target="_blank"

@@ -49,6 +49,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { withUtm } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 export const mdxComponents = {
@@ -168,9 +169,10 @@ export const mdxComponents = {
   ),
   TemplateGallery,
   TemplateShowcase,
-  a: ({ className, children, ...props }: React.ComponentProps<"a">) => (
+  a: ({ className, children, href, ...props }: React.ComponentProps<"a">) => (
     <a
       className={cn("font-medium underline underline-offset-4", className)}
+      href={withUtm(href)}
       {...props}
     >
       {children}

@@ -6,6 +6,7 @@ import Marquee from "react-fast-marquee";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import { withUtm } from "@/lib/url";
 
 interface Testimonial {
   authorAvatar: string;
@@ -196,7 +197,7 @@ const TestimonialRow = ({
         {data.map((item) => (
           <a
             className="mx-1 block h-full w-xs rounded-xl border border-border/60 bg-card text-card-foreground outline-none transition-colors duration-150 ease-out hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none"
-            href={item.url}
+            href={withUtm(item.url)}
             key={item.url}
             rel="noopener noreferrer"
             target="_blank"
