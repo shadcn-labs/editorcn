@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { Fragment, useEffect, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
@@ -33,7 +33,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { usePresetCommand } from "@/hooks/use-preset-choice";
+import {
+  usePresetChoice,
+  usePresetColor,
+  usePresetCommand,
+} from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
 export interface BlockViewerItem {
@@ -46,6 +50,45 @@ export interface BlockViewerItem {
   wide?: boolean;
 }
 
+const setAttribute = (root: HTMLElement, name: string, value?: string) => {
+  if (value === undefined) {
+    root.removeAttribute(name);
+  } else {
+    root.setAttribute(name, value);
+  }
+};
+
+const PreviewFrame = ({ src, title }: { src: string; title: string }) => {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [preset] = usePresetChoice();
+  const [color] = usePresetColor();
+
+  const sync = () => {
+    const root = ref.current?.contentDocument?.documentElement;
+    if (!root) {
+      return;
+    }
+    setAttribute(
+      root,
+      "data-preset-chrome",
+      preset === "default" ? undefined : preset
+    );
+    setAttribute(root, "data-preset-color", color ?? undefined);
+  };
+
+  useEffect(sync);
+
+  return (
+    <iframe
+      ref={ref}
+      className="block h-[36rem] w-full border-0"
+      onLoad={sync}
+      src={src}
+      title={title}
+    />
+  );
+};
+
 const PreviewPane = ({
   item,
   src,
@@ -55,11 +98,7 @@ const PreviewPane = ({
 }) => {
   if (item.frame) {
     return src ? (
-      <iframe
-        className="block h-[36rem] w-full border-0"
-        src={src}
-        title={`${item.title} preview`}
-      />
+      <PreviewFrame src={src} title={`${item.title} preview`} />
     ) : null;
   }
   return (
