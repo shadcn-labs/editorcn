@@ -30,5 +30,6 @@ export const ROUTES = {
   REGISTRY: "/r/registry.json",
   RSS: "/rss.xml",
   SPONSOR: "/sponsor",
+  SUBSCRIBE: "/api/subscribe",
   TOOLS: "/tools",
 } as const;
