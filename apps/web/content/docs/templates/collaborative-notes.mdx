@@ -1,0 +1,85 @@
+---
+title: Collaborative Notes
+seoTitle: "Real-time Collaborative Notion-style Editor Template for React"
+description: "A free Notion-style note page that people edit together in real time, built on Tiptap, Liveblocks and shadcn/ui: live cursors, an avatar stack, a synced title and a share link. Install it with one command."
+---
+
+A note page that several people edit at the same time, built on the [block editor](/docs/block-editor) and the [Collaboration](/docs/extensions/collaboration) extension. Everyone in the same room sees each other's cursors and selections, the header shows who is in the page and whether it's live, and the title syncs too.
+
+<TemplateShowcase name="collaborative-notes" />
+
+The demo gives you a room of your own. Click **Share** to copy its link, then open it in a second tab or send it to someone.
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaborative-notes.json"
+```
+
+The CLI installs the template, the [block editor](/docs/block-editor), the [Collaboration](/docs/extensions/collaboration) and [Toggle](/docs/extensions/toggle) extensions, and the Liveblocks and Tiptap packages they need. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+Create a project on [liveblocks.io](https://liveblocks.io), copy its public key, and add it to `.env.local`:
+
+```bash
+NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY=pk_dev_...
+```
+
+## Usage
+
+Give each note its own `roomId`. Everyone who opens the same room edits the same note.
+
+```tsx
+"use client";
+
+import { CollaborativeNotes } from "@/components/templates/collaborative-notes";
+
+export const Note = ({ id }: { id: string }) => (
+  <CollaborativeNotes
+    publicApiKey={process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY!}
+    roomId={`note-${id}`}
+    onShare={() => navigator.clipboard.writeText(window.location.href)}
+  />
+);
+```
+
+The note is stored in the Liveblocks room, so there is nothing to save yourself. `initialContent` fills a new, empty room. The **Share** button only shows when you pass `onShare`.
+
+## Users
+
+Without a `user`, each visitor gets a guest name and color. Pass your signed-in user to show real names and avatars on cursors and in the header:
+
+```tsx
+<CollaborativeNotes
+  authEndpoint="/api/liveblocks-auth"
+  roomId={`note-${id}`}
+  user={{
+    name: session.user.name,
+    color: "#2563eb",
+    avatar: session.user.image,
+  }}
+/>
+```
+
+Use `authEndpoint` instead of `publicApiKey` to control who can open each room. See [Liveblocks authentication](https://liveblocks.io/docs/authentication).
+
+## Props
+
+| Prop               | Type                 | Description                                                        |
+| ------------------ | -------------------- | ------------------------------------------------------------------ |
+| `roomId`           | `string`             | The note to open. Use one room per note.                           |
+| `publicApiKey`     | `string`             | A Liveblocks public key. Use this or `authEndpoint`.               |
+| `authEndpoint`     | `string \| function` | Your auth route, for signed-in users.                              |
+| `user`             | `CollaborationUser`  | Your name, color and avatar. Defaults to a random guest.           |
+| `initialContent`   | `Content`            | Content for a new, empty room.                                     |
+| `onShare`          | `() => void`         | Shows a **Share** button in the header.                            |
+| `placeholder`      | `string`             | Placeholder for an empty body. Defaults to "Type / for commands…". |
+| `titlePlaceholder` | `string`             | Placeholder for an empty title. Defaults to "Untitled".            |
+| `className`        | `string`             | Classes for the outer card.                                        |
+
+## Blocks and shortcuts
+
+The slash menu and Markdown shortcuts are the same as the [Note Page](/docs/templates/note-page#blocks-and-shortcuts). Press `Enter` or `ArrowDown` in the title to move into the body, and `ArrowUp` at the start of the body to go back. Undo and redo only undo your own changes.
+
+## More templates
+
+<TemplateGallery exclude="collaborative-notes" />

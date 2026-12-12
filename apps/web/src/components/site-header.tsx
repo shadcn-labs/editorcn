@@ -10,6 +10,7 @@ import { SponsorLink } from "@/components/sponsor-link";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { source } from "@/lib/source";
+import { withUtm } from "@/lib/url";
 
 const navItems = [
   { href: ROUTES.DOCS, label: "Docs" },
@@ -43,7 +44,7 @@ export const SiteHeader = () => (
               sound="click"
             >
               <a
-                href="https://shadcn-labs.com"
+                href={withUtm("https://shadcn-labs.com")}
                 target="_blank"
                 rel="noopener noreferrer"
               >

@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { Fragment, useLayoutEffect, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
@@ -33,17 +33,88 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { usePresetCommand } from "@/hooks/use-preset-choice";
+import {
+  usePresetChoice,
+  usePresetColor,
+  usePresetCommand,
+} from "@/hooks/use-preset-choice";
 import { cn } from "@/lib/utils";
 
 export interface BlockViewerItem {
   category: string;
   code: ReactNode;
   docs: string;
+  frame?: boolean;
   name: string;
   title: string;
   wide?: boolean;
 }
+
+const setAttribute = (root: HTMLElement, name: string, value?: string) => {
+  if (value === undefined) {
+    root.removeAttribute(name);
+  } else {
+    root.setAttribute(name, value);
+  }
+};
+
+const PreviewFrame = ({ src, title }: { src: string; title: string }) => {
+  const ref = useRef<HTMLIFrameElement>(null);
+  const [preset] = usePresetChoice();
+  const [color] = usePresetColor();
+
+  const sync = () => {
+    const root = ref.current?.contentDocument?.documentElement;
+    if (!root) {
+      return;
+    }
+    setAttribute(
+      root,
+      "data-preset-chrome",
+      preset === "default" ? undefined : preset
+    );
+    setAttribute(root, "data-preset-color", color ?? undefined);
+  };
+
+  useEffect(sync);
+
+  return (
+    <iframe
+      ref={ref}
+      className="block h-[36rem] w-full border-0"
+      onLoad={sync}
+      src={src}
+      title={title}
+    />
+  );
+};
+
+const PreviewPane = ({
+  item,
+  src,
+}: {
+  item: BlockViewerItem;
+  src: string | null;
+}) => {
+  if (item.frame) {
+    return src ? (
+      <PreviewFrame src={src} title={`${item.title} preview`} />
+    ) : null;
+  }
+  return (
+    <div className="sm:px-8 sm:py-12">
+      <div
+        className={cn(
+          "mx-auto max-sm:[&_.rte-root]:rounded-none! max-sm:[&_.rte-root]:border-0! max-sm:[&>*]:rounded-none max-sm:[&>*]:border-0",
+          !item.wide &&
+            "max-w-3xl [&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto sm:[&_.block-editor-content]:max-h-[36rem] sm:[&_.rte-content]:max-h-[32rem]"
+        )}
+      >
+        <TemplateDemo name={item.name} />
+      </div>
+    </div>
+  );
+};
 
 const ICON_BUTTON_CLS =
   "inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-pressed:bg-muted aria-pressed:text-foreground disabled:pointer-events-none disabled:opacity-40 motion-reduce:transition-none [&_svg]:size-3.5";
@@ -192,6 +263,11 @@ export const BlockViewer = ({
   );
   const [view, setView] = useState<"preview" | "code">("preview");
   const [reloadKey, setReloadKey] = useState(0);
+  const [roomId, setRoomId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setRoomId(crypto.randomUUID().slice(0, 8));
+  }, []);
 
   // Runs once before the first paint, so phones open on their own default
   // without flashing the desktop one.
@@ -211,6 +287,10 @@ export const BlockViewer = ({
   const inCategory = items.filter((entry) => entry.category === item.category);
   const position = inCategory.findIndex((entry) => entry.name === item.name);
   const registryName = `@editorcn/${item.name}`;
+  const previewHref =
+    item.frame && roomId
+      ? `/preview/${item.name}?room=${roomId}`
+      : `/preview/${item.name}`;
   const presetCommand = usePresetCommand();
   const installCommand = presetCommand.apply(
     `npx shadcn@latest add ${registryName}`
@@ -297,7 +377,7 @@ export const BlockViewer = ({
               <RotateCwIcon />
             </Action>
             <ThemeAction />
-            <Action href={`/preview/${item.name}`} label="Open in new tab">
+            <Action href={previewHref} label="Open in new tab">
               <ArrowUpRightIcon />
             </Action>
           </div>
@@ -352,17 +432,7 @@ export const BlockViewer = ({
           className="animate-in duration-200 fade-in-0 motion-reduce:animate-none"
         >
           {view === "preview" ? (
-            <div className="sm:px-8 sm:py-12">
-              <div
-                className={cn(
-                  "mx-auto max-sm:[&_.rte-root]:rounded-none! max-sm:[&_.rte-root]:border-0! max-sm:[&>*]:rounded-none max-sm:[&>*]:border-0",
-                  !item.wide &&
-                    "max-w-3xl [&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto sm:[&_.block-editor-content]:max-h-[36rem] sm:[&_.rte-content]:max-h-[32rem]"
-                )}
-              >
-                <TemplateDemo name={item.name} />
-              </div>
-            </div>
+            <PreviewPane item={item} src={roomId && previewHref} />
           ) : (
             <div className="p-2 sm:p-4">{item.code}</div>
           )}

@@ -36,6 +36,13 @@ export const extensions = {
     "h-4 w-7 rounded-full bg-input [transition:background-color_150ms_ease-out] after:size-3 after:rounded-full after:bg-background after:[transition:translate_150ms_ease-out] data-checked:bg-primary data-checked:after:translate-x-3",
   "ec-ext-code-block-toolbar": "gap-0.5",
   "ec-ext-code-block-trailing": "ml-auto",
+  "ec-ext-collaboration-avatar":
+    "-ml-1.5 size-7 overflow-hidden rounded-full border-2 text-[0.6875rem] font-semibold text-white ring-2 ring-background [transition:translate_150ms_ease-out] first:ml-0 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid motion-reduce:transition-none",
+  "ec-ext-collaboration-avatars": "isolate",
+  "ec-ext-collaboration-fallback":
+    "min-h-48 animate-pulse rounded-lg bg-muted/60 motion-reduce:animate-none",
+  "ec-ext-collaboration-overflow":
+    "border-border bg-muted text-muted-foreground",
   "ec-ext-dropdown-content":
     "min-w-40 animate-ext-pop-in p-1 rounded-lg bg-popover text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60",
   "ec-ext-dropdown-item":

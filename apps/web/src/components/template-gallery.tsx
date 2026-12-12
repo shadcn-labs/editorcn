@@ -6,6 +6,13 @@ import { ROUTES } from "@/constants/routes";
 const TEMPLATES = [
   {
     description:
+      "A shared note page people edit together live, with named cursors, an avatar stack, a synced title and a share link.",
+    name: "collaborative-notes",
+    tags: ["Liveblocks", "Live cursors", "Block editor"],
+    title: "Collaborative Notes",
+  },
+  {
+    description:
       "Threaded comments with avatars, emoji reactions, replies, mentions, and an editor composer.",
     name: "comment-box",
     tags: ["Mentions", "Reactions", "Replies"],

@@ -13,6 +13,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
+import { withUtm } from "@/lib/url";
 
 export const BrandContextMenu = ({
   children,
@@ -53,7 +54,7 @@ export const BrandContextMenu = ({
 
         <ContextMenuItem asChild>
           <a
-            href="https://shadcn-labs.com/brand"
+            href={withUtm("https://shadcn-labs.com/brand")}
             target="_blank"
             rel="noopener noreferrer"
           >

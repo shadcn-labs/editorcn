@@ -1,0 +1,28 @@
+---
+title: "December 11, 2026 - Collaboration"
+description: "A new Collaboration extension adds real-time co-editing on Liveblocks to both editors, with named cursors, highlighted selections and an avatar stack styled with your theme."
+date: "2026-12-11"
+---
+
+Edit one document together with the new [Collaboration extension](/docs/extensions/collaboration).
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaboration.json"
+```
+
+## Highlights
+
+- **Live co-editing**: people in the same room edit together through Liveblocks' official Tiptap integration. No server to run, just a public key.
+- **Cursors and selections**: each person's name shows above their cursor while they type, then fades to a small dot. Their selection is tinted in their color.
+- **Avatar stack**: `CollaboratorAvatars` shows who is in the document, with a `+N` overflow and names on hover or focus.
+- **Your theme**: cursors and avatars use your theme's radius, ring and muted colors instead of Liveblocks' default styles.
+- **Both editors**: works with the toolbar editor and the block editor. The Undo and Redo controls only undo your own changes.
+- **Guests or signed-in users**: `createGuestUser()` gives each visitor a name and color, or use your own auth endpoint for real names and avatars.
+
+## Collaborative Notes template
+
+The new [Collaborative Notes](/docs/templates/collaborative-notes) template is a Notion-style note page that people edit together, with a synced title, live status, an avatar stack and a share button.
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaborative-notes.json"
+```

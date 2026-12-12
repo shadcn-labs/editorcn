@@ -13,6 +13,7 @@ import { Testimonials } from "@/components/testimonials";
 import { ROUTES } from "@/constants/routes";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
 
+import collaborativeNotesItem from "../../../../public/r/collaborative-notes.json";
 import commentBoxItem from "../../../../public/r/comment-box.json";
 import emailComposerItem from "../../../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../../../public/r/full-block-editor.json";
@@ -57,6 +58,14 @@ const SHOWCASE: BlockViewerItem[] = [
     docs: `${ROUTES.DOCS_TEMPLATES}/email-composer`,
     name: "email-composer",
     title: "Email Composer",
+  },
+  {
+    category: "Templates",
+    code: <RegistryCode files={collaborativeNotesItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/collaborative-notes`,
+    frame: true,
+    name: "collaborative-notes",
+    title: "Collaborative Notes",
   },
   {
     category: "Templates",

@@ -14,6 +14,8 @@
     "./callout/style.css": "./src/callout/style.css",
     "./code-block": "./src/code-block/index.ts",
     "./code-block/style.css": "./src/code-block/style.css",
+    "./collaboration": "./src/collaboration/index.ts",
+    "./collaboration/style.css": "./src/collaboration/style.css",
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
     "./emoji": "./src/emoji/index.ts",
@@ -53,6 +55,8 @@
   },
   "devDependencies": {
     "@editorcn/config": "workspace:*",
+    "@liveblocks/react": "3.25.2",
+    "@liveblocks/react-tiptap": "3.25.2",
     "@tiptap/extension-code-block": "^3.30.5",
     "@tiptap/extension-image": "^3.30.0",
     "@tiptap/extension-list": "^3.30.5",
@@ -73,7 +77,8 @@
     "prettier": "^3.9.10",
     "shiki": "^4.4.3",
     "typescript": "^5",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yjs": "^13.6.33"
   },
   "peerDependencies": {
     "@tiptap/core": ">=3.0.0 <4",
