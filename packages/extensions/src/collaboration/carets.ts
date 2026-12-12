@@ -1,5 +1,7 @@
 const ACTIVE_FOR = 2500;
 
+const LABEL_SPACE = 24;
+
 const CARET_CLASS = "collaboration-carets__caret";
 
 interface CaretUser {
@@ -42,10 +44,22 @@ export const createCaretActivity = () => {
   const isActive = (clientId: number) =>
     (activeUntil.get(clientId) ?? 0) > Date.now();
 
+  const place = (caret: HTMLElement) => {
+    if (!root) {
+      return;
+    }
+    const space =
+      caret.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    caret.toggleAttribute("data-below", space < LABEL_SPACE);
+  };
+
   const setActive = (clientId: number, active: boolean) => {
     for (const caret of root?.querySelectorAll<HTMLElement>(
       `.${CARET_CLASS}[data-client-id="${clientId}"]`
     ) ?? []) {
+      if (active) {
+        place(caret);
+      }
       caret.toggleAttribute("data-active", active);
     }
   };
@@ -75,6 +89,11 @@ export const createCaretActivity = () => {
     label.textContent = user.name ?? "Anonymous";
 
     caret.append("⁠", label, "⁠");
+    requestAnimationFrame(() => {
+      if (caret.isConnected) {
+        place(caret);
+      }
+    });
     return caret;
   };
 

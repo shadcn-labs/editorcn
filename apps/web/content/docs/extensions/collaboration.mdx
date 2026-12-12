@@ -111,7 +111,7 @@ function Editor({ user }: { user: CollaborationUser }) {
 
 `user` sets the name and color on your cursor and avatar. The color can be any CSS color, and selections use a lighter tint of it. `createGuestUser()` picks a guest name and a color from `COLLABORATION_COLORS`.
 
-A person's name shows above their cursor while they type or move it, then fades after a few seconds and leaves a small dot. Hover the cursor to see the name again. The cursor styles live in `extensions/collaboration/style.css` and use a `--caret-color` variable, so you can restyle them there.
+A person's name shows above their cursor while they type or move it, or below it on the first line, then fades after a few seconds and leaves a small dot. Hover the cursor to see the name again. The cursor styles live in `extensions/collaboration/style.css` and use a `--caret-color` variable, so you can restyle them there.
 
 ```tsx
 const user = {
