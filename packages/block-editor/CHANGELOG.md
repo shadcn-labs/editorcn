@@ -1,5 +1,12 @@
 # @editorcn/block-editor
 
+## 0.6.4
+
+### Fixes
+
+- On touch screens, the bottom toolbar stays on top of the on-screen keyboard when the editor sits inside a scrolling or `overflow: hidden` box. Before, it could end up behind the keyboard or in the middle of the editor.
+- The editor is a flex column, so the bottom toolbar sits at the bottom of the height the editor is given instead of right under the last line of text.
+
 ## 0.6.2
 
 ### Changes

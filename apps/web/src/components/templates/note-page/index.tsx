@@ -125,7 +125,7 @@ const NotePageInner = ({
           }
         }}
       >
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-3 py-10 sm:px-10 sm:py-14">
+        <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-4 px-3 py-10 sm:px-10 sm:py-14 [@media(hover:none)_and_(pointer:coarse)]:pb-0">
           <Title
             ref={titleInput}
             onChange={changeTitle}
@@ -134,7 +134,7 @@ const NotePageInner = ({
             placeholder={titlePlaceholder}
             value={title}
           />
-          <BlockEditor className="min-h-64" editor={editor} />
+          <BlockEditor className="min-h-64 flex-1" editor={editor} />
         </div>
       </div>
     </article>
