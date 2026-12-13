@@ -265,7 +265,7 @@ const EmbedPlaceholder = ({
 
   return (
     <NodeViewWrapper
-      className="ext-embed-placeholder ec-ext-embed-placeholder"
+      className="ext-embed-placeholder ec-ext-embed-placeholder select-none"
       {...dataAttributes(attrs, kind)}
     >
       <Popover
@@ -401,7 +401,7 @@ const EmbedBlock = ({
     <>
       <NodeViewWrapper
         className={cn(
-          "ext-embed group/embed relative max-w-full ec-ext-embed",
+          "ext-embed group/embed relative max-w-full ec-ext-embed select-none",
           attrs.align === "left" && "mr-auto",
           attrs.align === "right" && "ml-auto",
           attrs.align === "center" && "mx-auto"
