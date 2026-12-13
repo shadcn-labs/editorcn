@@ -1,4 +1,6 @@
-import type { EmbedKind } from "./types";
+import type { DOMOutputSpec } from "@tiptap/pm/model";
+
+import type { EmbedAttributes, EmbedKind } from "./types";
 
 const YOUTUBE_PATTERNS = [
   /(?:youtube\.com\/watch\?(?:.*&)?v=)([a-zA-Z0-9_-]{11})/,
@@ -46,4 +48,42 @@ export const detectEmbedKind = (url: string): EmbedKind | null => {
     }
   }
   return null;
+};
+
+export const renderEmbedMedia = ({
+  node,
+  uri,
+}: Pick<EmbedAttributes, "node" | "uri">): DOMOutputSpec | null => {
+  const src = uri ? parseEmbedUrl(uri) : null;
+  if (!src) {
+    return null;
+  }
+  switch (node) {
+    case "audio": {
+      return ["audio", { controls: "", preload: "metadata", src }];
+    }
+    case "image": {
+      return ["img", { alt: "", src }];
+    }
+    case "video": {
+      return ["video", { controls: "", preload: "metadata", src }];
+    }
+    case "youtube": {
+      const id = getYouTubeId(src);
+      return id
+        ? [
+            "iframe",
+            {
+              allow:
+                "accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture",
+              src: `https://www.youtube-nocookie.com/embed/${id}`,
+              title: "YouTube video",
+            },
+          ]
+        : null;
+    }
+    default: {
+      return null;
+    }
+  }
 };

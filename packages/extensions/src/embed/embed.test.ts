@@ -144,3 +144,36 @@ describe("embed markdown", () => {
     expect(parsed.content?.[0]?.attrs?.uri ?? null).toBeNull();
   });
 });
+
+describe("embed html output", () => {
+  it("renders the media inside the embed div", () => {
+    const target = create(
+      [
+        '<div data-type="embed" data-node="youtube" data-uri="https://youtu.be/dQw4w9WgXcQ" data-width="420" data-align="left"></div>',
+        '<div data-type="embed" data-node="image" data-uri="https://example.com/a.png"></div>',
+        '<div data-type="embed" data-node="video" data-uri="https://example.com/a.mp4"></div>',
+        '<div data-type="embed" data-node="audio" data-uri="https://example.com/a.mp3"></div>',
+      ].join("")
+    );
+    const html = target.getHTML();
+    expect(html).toContain(
+      'src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"'
+    );
+    expect(html).toContain('style="width: 420px;"');
+    expect(html).toContain('<img alt="" src="https://example.com/a.png">');
+    expect(html).toMatch(
+      /<video controls="" preload="metadata" src="https:\/\/example.com\/a.mp4">/
+    );
+    expect(html).toMatch(
+      /<audio controls="" preload="metadata" src="https:\/\/example.com\/a.mp3">/
+    );
+    expect(create(html).getJSON().content).toHaveLength(4);
+  });
+
+  it("writes no media for placeholders or unsafe links", () => {
+    const target = create(
+      '<div data-type="embed" data-node="image"></div><div data-type="embed" data-node="image" data-uri="ftp://example.com/a.png"></div>'
+    );
+    expect(target.getHTML()).not.toMatch(/<img/);
+  });
+});

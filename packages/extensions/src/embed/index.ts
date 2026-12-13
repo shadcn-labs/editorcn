@@ -3,6 +3,7 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 
 import { parseEmbedMarkdown, renderEmbedMarkdown } from "./markdown";
 import type { EmbedAttributes, EmbedOptions } from "./types";
+import { renderEmbedMedia } from "./utils";
 import { EmbedView } from "./view";
 
 export { embedSlashCommandItem } from "./slash-command-item";
@@ -120,13 +121,17 @@ export const Embed = Node.create<EmbedOptions>({
   },
   parseMarkdown: (token, helpers) =>
     helpers.createNode("embed", token.attrs as Record<string, unknown>),
-  renderHTML({ HTMLAttributes }) {
-    return [
-      "div",
-      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
-        "data-type": "embed",
-      }),
-    ];
+  renderHTML({ HTMLAttributes, node }) {
+    const attrs = node.attrs as EmbedAttributes;
+    const width =
+      typeof attrs.width === "number" ? `width: ${attrs.width}px` : undefined;
+    const media = renderEmbedMedia(attrs);
+    const wrapper = mergeAttributes(
+      this.options.HTMLAttributes,
+      HTMLAttributes,
+      { "data-type": "embed", style: width }
+    );
+    return media ? ["div", wrapper, media] : ["div", wrapper];
   },
   renderMarkdown: (node) =>
     renderEmbedMarkdown(node.attrs as Partial<EmbedAttributes>),

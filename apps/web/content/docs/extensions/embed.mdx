@@ -135,6 +135,8 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
 
 ## Output
 
+`editor.getHTML()` writes the media inside the embed `<div>`, so the HTML plays anywhere: an iframe for YouTube, or an `img`, `video` or `audio` element. The `data-*` attributes keep everything needed to load it back into the editor.
+
 ```html
 <div
   data-type="embed"
@@ -142,7 +144,41 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
   data-uri="https://youtu.be/..."
   data-width="480"
   data-align="left"
-></div>
+  style="width: 480px;"
+>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/..."
+    title="YouTube video"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
+  ></iframe>
+</div>
 ```
 
-With the [Markdown](/docs/extensions/markdown) extension, an embed is written to markdown as this same `<div>` on its own line and read back into an embed node.
+A placeholder without a link is an empty `<div>`, and only `http` and `https` links are written.
+
+With the [Markdown](/docs/extensions/markdown) extension, an embed is written to markdown as a `<div data-type="embed">` line with its `data-*` attributes and read back into an embed node.
+
+## Static Renderer
+
+The [Static Renderer](/docs/static-renderer) shows embeds as the same framed media as the editor, with their width and alignment. It works in server components and needs no client code.
+
+### HTML
+
+Render the saved HTML. The sanitizer keeps the media elements, YouTube iframes and the embed's `data-*` attributes:
+
+```tsx
+import { StaticRenderer } from "@/components/static-renderer";
+
+<StaticRenderer content={html} />;
+```
+
+### JSON
+
+Pass `Embed` with the other extensions:
+
+```tsx
+import { StaticRenderer } from "@/components/static-renderer";
+import { Embed } from "@/components/extensions/embed";
+
+<StaticRenderer content={json} extensions={[StarterKit, Embed]} />;
+```

@@ -16,4 +16,4 @@ npx shadcn@latest add @editorcn/embed
 - **Resize and align**: drag either edge to resize, and use the actions bar to align left, center or right, replace the link, duplicate, reset to full width or delete.
 - **Themed with your preset**: the placeholder, link form and actions bar use the same preset slots as the image extension.
 - **Toolbar and slash command**: an `EmbedToolbar` button and an **Embed** slash item for the block editor.
-- **Portable output**: the node keeps its kind, URL, width and alignment in `data-*` attributes, so the embed survives export.
+- **Portable output**: `getHTML()` writes the real iframe, image, video or audio inside the embed, the [Static Renderer](/docs/static-renderer) shows it framed like the editor, and Markdown keeps it as a `data-*` div.
