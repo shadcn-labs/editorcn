@@ -6,10 +6,11 @@ description: "A media embed placeholder block for shadcn/ui and Tiptap: pick aud
 
 The Embed extension adds a media placeholder block. Choose a media kind, paste a URL, and the placeholder renders the media in place: audio, image, video or YouTube.
 
-- Pick **Embed** from the toolbar or type `/embed` in the block editor to insert a YouTube placeholder.
-- Click the placeholder to open the link form. Pick a different media kind from the menu if needed, paste a URL and submit.
-- An invalid URL shows an inline error; the placeholder stays until a valid URL is entered. Once saved, the block renders the media itself and offers **Change link** and **Remove** actions.
-- The node saves `node` as `data-node` and `uri` as `data-uri` on a `<div data-type="embed">`, so exported content keeps the media kind and source.
+- Pick **Embed** from the toolbar or type `/embed` in the block editor to insert a placeholder.
+- Click the placeholder to open the link form. Switch between Audio, Image, Video and YouTube, paste a URL and press **Embed**. A YouTube link or a file ending such as `.mp3`, `.png` or `.mp4` picks the right kind for you.
+- An invalid URL shows an inline error, and the placeholder stays until a valid one is entered.
+- Select an embed to resize it from either edge and to open its actions: align left, center or right, replace the link, duplicate, reset to full width, or delete.
+- The node saves its kind, URL, width and alignment as `data-*` attributes on a `<div data-type="embed">`, so exported content keeps them.
 
 <ExtensionPreview slug="embed" editor="toolbar" />
 
@@ -29,7 +30,7 @@ npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react
 
 ## Usage
 
-Add `Embed` to the extensions and `EmbedToolbar` to the toolbar. The toolbar button inserts a YouTube placeholder; pass `label` to change its tooltip.
+Add `Embed` to the extensions and `EmbedToolbar` to the toolbar. The toolbar button inserts a placeholder; pass `label` to change its tooltip.
 
 ```tsx
 "use client";
@@ -120,6 +121,14 @@ The media kind saved on the node: `"audio" | "image" | "youtube" | "video"`. It 
 
 The media URL saved as `data-uri`. `null` while the placeholder is waiting for a URL.
 
+### `width`
+
+The embed width: a pixel number after resizing, or `"100%"` by default. Saved as `data-width` when it is not `"100%"`.
+
+### `align`
+
+`"left" | "center" | "right"`, `"center"` by default. Saved as `data-align` when it is not `"center"`.
+
 ### `HTMLAttributes`
 
 Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
@@ -131,5 +140,7 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
   data-type="embed"
   data-node="youtube"
   data-uri="https://youtu.be/..."
+  data-width="480"
+  data-align="left"
 ></div>
 ```

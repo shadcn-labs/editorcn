@@ -94,7 +94,7 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   },
   embed: {
     content:
-      '<p>Click the Embed button in the toolbar to add a media placeholder, then paste a URL to turn it into audio, an image, a video or a YouTube embed. In the block editor, type <code>/embed</code> to insert one.</p><div data-type="embed" data-node="youtube"></div><p></p>',
+      '<p>Click the placeholder below and paste a YouTube link or a link to an audio, image or video file. Select the embed to resize it from either edge, align it, or replace the link. In the block editor, type <code>/embed</code> to insert one.</p><div data-type="embed" data-node="youtube"></div><p></p>',
     extensions: [StarterKit, Embed],
     slashItems: [embedSlashCommandItem],
     toolbar: <EmbedToolbar />,
