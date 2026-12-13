@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LINK } from "@/constants/links";
 import { ROUTES } from "@/constants/routes";
+import { withUtm } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 const ROWS = [
@@ -129,7 +130,11 @@ export const HomeFreeVsPro = ({ className }: { className?: string }) => (
               </td>
               <td className={cn(PLAN, "py-3")}>
                 <Button asChild className="rounded-lg" size="sm">
-                  <a href={LINK.PRO_PRICING} rel="noopener" target="_blank">
+                  <a
+                    href={withUtm(LINK.PRO_PRICING)}
+                    rel="noopener"
+                    target="_blank"
+                  >
                     Get Pro
                     <ArrowUpRightIcon aria-hidden className="hidden sm:block" />
                   </a>

@@ -26,6 +26,20 @@ export { Table, tableSlashCommandItem } from "./table";
 export type { TableConfigOptions } from "./table";
 export { TableHoverOverlay } from "./table/table-hover-overlay";
 export { TableToolbar } from "./table/toolbar";
+export {
+  EMOJI_GROUPS,
+  Emoji,
+  emojiSlashCommandItem,
+  emojiSuggestionKey,
+  findEmoji,
+  findShortcode,
+  openEmojiPicker,
+  searchEmoji,
+} from "./emoji";
+export type { EmojiEntry, EmojiGroup, EmojiOptions } from "./emoji";
+export { EmojiPicker } from "./emoji/picker";
+export type { EmojiPickerProps } from "./emoji/picker";
+export { EmojiToolbar } from "./emoji/toolbar";
 export { Mention, isMentionActive, mentionPluginKey } from "./mention";
 export type { MentionItem, MentionOptions } from "./mention";
 export {
@@ -73,3 +87,45 @@ export type {
   ToggleSlashCommandItem,
 } from "./toggle";
 export type { SlashCommandItem } from "./core/types";
+export {
+  AI_SYSTEM_PROMPT,
+  Ai,
+  DEFAULT_AI_PRESETS,
+  aiPluginKey,
+  aiSlashCommandItem,
+  buildAiPrompt,
+  createFetchTransport,
+  getAiState,
+  parseAiResult,
+  readAiStream,
+} from "./ai";
+export { AiBubbleButton, AiMenu } from "./ai/menu";
+export type { AiBubbleButtonProps, AiMenuProps } from "./ai/menu";
+export { AiToolbar } from "./ai/toolbar";
+export type { AiToolbarProps } from "./ai/toolbar";
+export type {
+  AiMode,
+  AiOptions,
+  AiPreset,
+  AiRequest,
+  AiState,
+  AiStatus,
+  AiStreamSource,
+  AiSubmitOptions,
+  AiTransport,
+  FetchTransportOptions,
+} from "./ai";
+export {
+  COLLABORATION_COLORS,
+  CollaborationRoom,
+  CollaboratorAvatars,
+  createGuestUser,
+  getInitials,
+  useCollaboration,
+} from "./collaboration";
+export type {
+  CollaborationOptions,
+  CollaborationRoomProps,
+  CollaborationUser,
+  CollaboratorAvatarsProps,
+} from "./collaboration";

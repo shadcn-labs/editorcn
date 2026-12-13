@@ -5,6 +5,9 @@ import {
   SlashCommand,
   getSlashCommandSuggestion,
 } from "@editorcn/block-editor";
+import { Ai } from "@editorcn/extensions/ai";
+import type { AiTransport } from "@editorcn/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { Embed } from "@editorcn/extensions/embed";
@@ -39,6 +42,7 @@ import { cn } from "@/lib/utils";
 import { createSlashItems } from "./slash-items";
 
 import "@editorcn/block-editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/extensions/callout/style.css";
 import "@editorcn/extensions/code-block/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -47,6 +51,7 @@ import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/toggle/style.css";
 
 export interface FullBlockEditorProps {
+  aiTransport?: AiTransport;
   className?: string;
   content?: Content;
   markdownFilename?: string;
@@ -56,6 +61,7 @@ export interface FullBlockEditorProps {
 }
 
 const FullBlockEditorInner = ({
+  aiTransport,
   className,
   content,
   markdownFilename = "document.md",
@@ -86,9 +92,10 @@ const FullBlockEditorInner = ({
       Mermaid,
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion(
-          createSlashItems(markdownFilename)
+          createSlashItems(markdownFilename, Boolean(aiTransport))
         ),
       }),
+      ...(aiTransport ? [Ai.configure({ transport: aiTransport })] : []),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Table.configure({ resizable: true }),
       ResizableImage,
@@ -114,8 +121,17 @@ const FullBlockEditorInner = ({
 
   return (
     <div className={cn("relative", className)}>
-      <BlockEditor editor={editor} className="px-2" />
+      <BlockEditor
+        bubbleMenuItems={
+          aiTransport ? (
+            <AiBubbleButton className="h-7" editor={editor} />
+          ) : undefined
+        }
+        className="px-2"
+        editor={editor}
+      />
       <TableHoverOverlay editor={editor} />
+      {aiTransport && <AiMenu editor={editor} />}
     </div>
   );
 };

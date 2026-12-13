@@ -1,0 +1,7 @@
+{
+  "name": "note-page",
+  "type": "registry:block",
+  "title": "Note Page",
+  "description": "A Notion-style note page built on the block editor: a large title, a slash menu with text, headings, lists, task lists, quotes, dividers, code blocks and toggles, and drag handles to reorder blocks. onChange receives the title and the body as Tiptap JSON.",
+  "dependencies": ["@tiptap/core", "@tiptap/pm"]
+}

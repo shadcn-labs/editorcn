@@ -45,6 +45,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       changeFrequency: "monthly",
       lastModified: new Date(),
+      priority: 0.7,
+      url: `${baseUrl}${ROUTES.PLAYGROUND}`,
+    },
+    {
+      changeFrequency: "monthly",
+      lastModified: new Date(),
       priority: 0.8,
       url: `${baseUrl}${ROUTES.TOOLS}`,
     },

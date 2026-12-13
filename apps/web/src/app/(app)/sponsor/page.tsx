@@ -10,6 +10,7 @@ import { ROUTES } from "@/constants/routes";
 import { getStargazers } from "@/lib/github";
 import type { Sponsor } from "@/lib/sponsor";
 import { tiers } from "@/lib/sponsor";
+import { withUtm } from "@/lib/url";
 import { createPageMetadata } from "@/seo/metadata";
 
 const logoClassName =
@@ -84,7 +85,7 @@ const SponsorPage = async () => {
             sound="heart"
             size="lg"
             className="mt-4"
-            href={LINK.SPONSOR}
+            href={withUtm(LINK.SPONSOR)}
           >
             <Heart />
             Sponsor on GitHub
@@ -144,7 +145,7 @@ const SponsorPage = async () => {
                   {tier.sponsors.map((sponsor) => (
                     <a
                       key={sponsor.name}
-                      href={sponsor.href}
+                      href={withUtm(sponsor.href)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group flex items-center justify-center rounded-md border p-6 transition-all hover:scale-[1.02]"
@@ -160,7 +161,7 @@ const SponsorPage = async () => {
                   {Array.from({ length: empty }).map((_, i) => (
                     <a
                       key={`empty-${tier.name}-${i}`}
-                      href={LINK.SPONSOR}
+                      href={withUtm(LINK.SPONSOR)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center rounded-md border border-dashed p-8 transition-all hover:scale-[1.02]"
@@ -195,7 +196,7 @@ const SponsorPage = async () => {
                 {stargazers.map((user) => (
                   <a
                     key={user.login}
-                    href={`https://github.com/${user.login}`}
+                    href={withUtm(`https://github.com/${user.login}`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     title={user.login}
@@ -236,7 +237,7 @@ const SponsorPage = async () => {
             <ExternalLinkButton
               sound="star"
               variant="outline"
-              href={LINK.GITHUB}
+              href={withUtm(LINK.GITHUB)}
             >
               <Star />
               Star on GitHub

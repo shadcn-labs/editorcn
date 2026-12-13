@@ -8,12 +8,17 @@ import {
 } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { RichTextEditor } from "@editorcn/editor";
+import { Ai, aiSlashCommandItem } from "@editorcn/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiToolbar } from "@editorcn/extensions/ai-toolbar";
 import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
 import { Embed, embedSlashCommandItem } from "@editorcn/extensions/embed";
 import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
+import { Emoji, emojiSlashCommandItem } from "@editorcn/extensions/emoji";
+import { EmojiToolbar } from "@editorcn/extensions/emoji-toolbar";
 import {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
@@ -35,9 +40,11 @@ import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import type { ReactNode } from "react";
 
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
 import "@editorcn/block-editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/editor/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -50,12 +57,28 @@ import "@editorcn/extensions/toggle/style.css";
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
 
 interface PreviewConfig {
+  aiMenu?: boolean;
+  blockContent?: string;
   content: string;
   extensions: AnyExtension[];
   toolbar: ReactNode;
   slashItems?: SlashCommandSuggestionItem[];
 }
 const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
+  ai: {
+    aiMenu: true,
+    blockContent:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also type <code>/ai</code> on an empty line or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    content:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also use the sparkles button in the toolbar or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({ transport: aiDemoTransport }),
+    ],
+    slashItems: [aiSlashCommandItem],
+    toolbar: <AiToolbar />,
+  },
   callout: {
     content:
       '<div data-type="callout" data-variant="info"><p>Click the icon to switch the callout type or remove it. Callouts hold any block content, like lists:</p><ul><li><p>Press Enter on an empty last line to leave the callout.</p></li></ul></div><div data-type="callout" data-variant="tip"><p>Type <code>&gt; [!WARNING]</code> followed by a space in an empty line to create a warning callout.</p></div><div data-type="callout" data-variant="warning" data-emoji="🔥"><p>Callouts can show a custom emoji instead of the icon.</p></div><p></p>',
@@ -75,6 +98,15 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
     extensions: [StarterKit, Embed],
     slashItems: [embedSlashCommandItem],
     toolbar: <EmbedToolbar />,
+  },
+  emoji: {
+    blockContent:
+      "<p>Type <code>:</code> and two letters, like <code>:ro</code>, to search emoji by shortcode, name, or keyword. Use the arrow keys to move and Enter or Tab to insert. Typing a full shortcode such as <code>:tada:</code> converts it right away. Type <code>/emoji</code> to open the full picker.</p><p></p>",
+    content:
+      "<p>Type <code>:</code> and two letters, like <code>:ta</code>, to search emoji by shortcode, name, or keyword. Use the arrow keys to move and Enter or Tab to insert. Typing a full shortcode such as <code>:rocket:</code> converts it right away. The smile button in the toolbar opens the full picker 🎉</p>",
+    extensions: [StarterKit, Emoji],
+    slashItems: [emojiSlashCommandItem],
+    toolbar: <EmojiToolbar />,
   },
   "image-placeholder": {
     content:
@@ -152,14 +184,20 @@ const ToolbarEditorPreview = ({ config }: { config: PreviewConfig }) => {
         <RichTextEditor.Content>
           <TableHoverOverlay editor={editor} />
         </RichTextEditor.Content>
+        {config.aiMenu && (
+          <RichTextEditor.BubbleMenu editor={editor}>
+            <AiBubbleButton editor={editor} />
+          </RichTextEditor.BubbleMenu>
+        )}
       </RichTextEditor>
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };
 
 const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
   const editor = useEditor({
-    content: config.content,
+    content: config.blockContent ?? config.content,
     extensions: [
       ...config.extensions,
       Placeholder.configure({ placeholder: "Type / for commands..." }),
@@ -176,8 +214,17 @@ const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
 
   return (
     <div className="relative rounded-md border border-border">
-      <BlockEditor className="px-4 py-2" editor={editor} />
+      <BlockEditor
+        bubbleMenuItems={
+          config.aiMenu ? (
+            <AiBubbleButton className="h-7" editor={editor} />
+          ) : undefined
+        }
+        className="px-4 py-2"
+        editor={editor}
+      />
       <TableHoverOverlay editor={editor} />
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };
@@ -191,9 +238,13 @@ export const ExtensionPreview = ({
 }) => {
   const config = PREVIEW_CONFIGS[slug];
 
-  if (editor === "block") {
-    return <BlockEditorPreview config={config} />;
-  }
-
-  return <ToolbarEditorPreview config={config} />;
+  return (
+    <div className="my-6">
+      {editor === "block" ? (
+        <BlockEditorPreview config={config} />
+      ) : (
+        <ToolbarEditorPreview config={config} />
+      )}
+    </div>
+  );
 };

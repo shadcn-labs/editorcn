@@ -1,0 +1,102 @@
+---
+title: Emoji
+description: Insert Unicode emoji in a Tiptap editor with colon shortcodes, inline suggestions, and a toolbar emoji picker.
+---
+
+Type `:` and at least two letters, like `:ta`, at the start of a paragraph or after a space. The suggestion list searches shortcodes, names, and keywords. Use the arrow keys to choose an emoji and Enter or Tab to insert it. You can also type the closing colon yourself: `:smile:` becomes 😄. Unknown shortcodes remain text.
+
+The optional `EmojiToolbar` button opens a full picker with search, categories, recently used emoji, and a skin tone selector.
+
+<ExtensionPreview slug="emoji" editor="toolbar" />
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/emoji.json"
+```
+
+This installs `extensions/emoji` with its picker and toolbar, `extensions/core/`, `extensions/ui/`, and the `@tiptap/suggestion` package.
+
+## Usage
+
+Add `Emoji` to your editor's extensions alongside `StarterKit`, and place `EmojiToolbar` in the toolbar if you want the picker:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { Emoji } from "@/components/extensions/emoji";
+import { EmojiToolbar } from "@/components/extensions/emoji/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    extensions: [StarterKit, Emoji],
+    immediatelyRender: false,
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <EmojiToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+The block editor has no toolbar, so add `emojiSlashCommandItem` to the slash command menu. Typing `/emoji` opens the full picker at the cursor, and the `:` suggestion list and typed shortcodes work as usual:
+
+<ExtensionPreview slug="emoji" editor="block" />
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import { Emoji, emojiSlashCommandItem } from "@/components/extensions/emoji";
+
+import "@/components/block-editor/style.css";
+
+function MyBlockEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Emoji,
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([emojiSlashCommandItem]),
+      }),
+    ],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+`EmojiPicker` is exported from `extensions/emoji/picker` on its own, so you can use it anywhere you need an emoji, like a page icon or a reaction button. It calls `onSelect` with the chosen emoji, including the skin tone. To open it at the cursor from your own command or shortcut, call `openEmojiPicker(editor)`.
+
+## Options
+
+| Option           | Type     | Default | Description                                        |
+| ---------------- | -------- | ------- | -------------------------------------------------- |
+| `maxSuggestions` | `number` | `8`     | How many matches the inline suggestion list shows. |
+
+## Saved content
+
+The picker, the suggestion list, and the shortcode rule all insert ordinary text. HTML and JSON contain the Unicode character, so displaying the saved document does not require an emoji renderer or image sprites. Recently used emoji and the chosen skin tone are stored in `localStorage`.

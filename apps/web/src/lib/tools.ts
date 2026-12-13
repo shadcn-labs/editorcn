@@ -196,7 +196,7 @@ export const TOOLS: Tool[] = [
   },
   {
     description:
-      "Convert HTML to Tiptap JSON (ProseMirror JSON) online. See exactly how Tiptap parses your HTML and copy a document ready for setContent().",
+      "Free Tiptap HTML to JSON converter. Paste HTML and get the same ProseMirror JSON that generateJSON() and editor.getJSON() return, ready for setContent().",
     docs: SERIALIZATION_DOCS,
     faq: [
       {
@@ -213,12 +213,17 @@ export const TOOLS: Tool[] = [
         answer: "No. Parsing happens in your browser and nothing is uploaded.",
         question: "Is my content uploaded?",
       },
+      {
+        answer:
+          "Use generateJSON(html, extensions) from @tiptap/html. Pass the same extensions your editor registers so the output matches what the editor would produce.",
+        question: "How do I convert HTML to Tiptap JSON in code?",
+      },
     ],
     from: "html",
     intro:
       "Paste HTML and see the Tiptap JSON it becomes. Use it to debug why content changes after loading it into an editor, or to convert stored HTML into JSON.",
     sample: SAMPLE_HTML,
-    seoTitle: "HTML to Tiptap JSON Converter",
+    seoTitle: "Tiptap HTML to JSON Converter (Free, Online)",
     slug: "html-to-tiptap-json",
     title: "HTML to Tiptap JSON Converter",
     to: "json",

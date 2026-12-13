@@ -9,7 +9,7 @@ const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
     <div
       ref={ref}
       className={cn(
-        "block-editor-bubble-group flex items-center gap-px",
+        "block-editor-bubble-group flex items-center ec-block-editor-bubble-group",
         className
       )}
       {...props}

@@ -1,4 +1,11 @@
 {
   "title": "Templates",
-  "pages": ["comment-box", "email-composer", "simple-document-editor"]
+  "pages": [
+    "collaborative-notes",
+    "comment-box",
+    "email-composer",
+    "note-page",
+    "rich-text-field",
+    "simple-document-editor"
+  ]
 }

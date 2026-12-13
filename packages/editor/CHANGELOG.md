@@ -1,5 +1,11 @@
 # @editorcn/editor
 
+## 0.6.1
+
+### Fixes
+
+- Saving a link in a read-only editor closes the link popover without changing the content.
+
 ## 0.6.0
 
 ### Changes

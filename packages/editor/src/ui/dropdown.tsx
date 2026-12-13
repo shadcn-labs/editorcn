@@ -8,11 +8,10 @@ export interface DropdownProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const variantClass: Record<string, string> = {
-  color:
-    "rte-bubble-dropdown--color min-w-auto p-2 [&_.rte-bubble-dropdown-divider]:mx-[-0.5rem] [&_.rte-bubble-dropdown-divider]:mt-2.5 [&_.rte-bubble-dropdown-divider]:mb-2",
+  color: "rte-bubble-dropdown--color ec-rte-bubble-dropdown-color",
   default: "",
   language:
-    "rte-bubble-dropdown--language max-h-80 min-w-40 overflow-y-auto [scrollbar-width:thin]",
+    "rte-bubble-dropdown--language ec-rte-bubble-dropdown-language overflow-y-auto",
 };
 
 const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
@@ -66,7 +65,7 @@ const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
     );
 
     const cls = cn(
-      "rte-bubble-dropdown absolute top-full left-0 z-1000 mt-1.5 min-w-40 origin-top-left animate-rte-bubble-pop-in rounded-lg border border-[color-mix(in_srgb,var(--border)_60%,transparent)] bg-popover p-1 text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]",
+      "rte-bubble-dropdown absolute top-full left-0 z-1000 ec-rte-bubble-dropdown origin-top-left",
       variantClass[variant],
       className
     );
@@ -90,8 +89,9 @@ const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
         <div
           aria-hidden="true"
           className={cn(
-            "rte-bubble-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 rounded-sm bg-muted opacity-0 [transition:top_180ms_ease-out,left_180ms_ease-out,width_180ms_ease-out,height_180ms_ease-out,opacity_150ms_ease-out]",
-            pill && "rte-bubble-dropdown-pill--visible opacity-100"
+            "rte-bubble-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 ec-rte-bubble-dropdown-pill",
+            pill &&
+              "rte-bubble-dropdown-pill--visible ec-rte-bubble-dropdown-pill-visible"
           )}
           style={
             pill

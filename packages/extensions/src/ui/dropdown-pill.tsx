@@ -21,7 +21,10 @@ const measure = (item: HTMLElement): PillRect => ({
   width: item.offsetWidth,
 });
 
-const VISIBLE_CLASSES = ["ext-dropdown-pill--visible", "opacity-100"];
+const VISIBLE_CLASSES = [
+  "ext-dropdown-pill--visible",
+  "ec-ext-dropdown-pill-visible",
+];
 
 const useDropdownPill = (
   onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void,
@@ -89,7 +92,7 @@ const useDropdownPill = (
     <div
       ref={pillRef}
       aria-hidden="true"
-      className="ext-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 rounded-sm bg-primary/6 opacity-0 [transition:top_220ms_cubic-bezier(0.22,1,0.36,1),left_220ms_cubic-bezier(0.22,1,0.36,1),width_220ms_cubic-bezier(0.22,1,0.36,1),height_220ms_cubic-bezier(0.22,1,0.36,1),opacity_150ms_ease-out]"
+      className="ext-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 ec-ext-dropdown-pill"
     />
   );
 

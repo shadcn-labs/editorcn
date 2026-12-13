@@ -1,17 +1,23 @@
 "use client";
 
+import type { JSONContent } from "@tiptap/core";
 import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { BlockEditorPreview } from "@/components/block-editor-preview";
+import { CollaborativeNotesDemo } from "@/components/collaborative-notes-demo";
 import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
+import { NotePage } from "@/components/templates/note-page";
+import { RichTextField } from "@/components/templates/rich-text-field";
 import { SimpleDocumentEditor } from "@/components/templates/simple-document-editor";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 const photo = (id: string) =>
   `https://images.unsplash.com/photo-${id}?w=96&h=96&fit=crop&crop=faces&auto=format&q=80`;
@@ -138,7 +144,105 @@ const DEMO_EMAIL = {
   type: "doc",
 };
 
+const DEMO_NOTE = {
+  content: [
+    {
+      content: [
+        text("Notes from Monday's planning call. Type "),
+        text("/", "code"),
+        text(" on a new line to add a block, or drag the handle to move one."),
+      ],
+      type: "paragraph",
+    },
+    { attrs: { level: 2 }, content: [text("Decisions")], type: "heading" },
+    {
+      content: [
+        "Ship the note page template this week",
+        "Keep the free version to one page, no sidebar",
+      ].map((item) => ({
+        content: [{ content: [text(item)], type: "paragraph" }],
+        type: "listItem",
+      })),
+      type: "bulletList",
+    },
+    { attrs: { level: 2 }, content: [text("Next steps")], type: "heading" },
+    {
+      content: [
+        ["Write the docs page", true],
+        ["Record a short demo", false],
+        ["Share it in the changelog", false],
+      ].map(([item, checked]) => ({
+        attrs: { checked },
+        content: [{ content: [text(item as string)], type: "paragraph" }],
+        type: "taskItem",
+      })),
+      type: "taskList",
+    },
+    {
+      content: [text("Ship small, then listen.", "italic")],
+      type: "blockquote",
+    },
+  ],
+  type: "doc",
+};
+
+const DEMO_DESCRIPTION = {
+  content: [
+    {
+      content: [
+        text("A "),
+        text("rich text editor", "bold"),
+        text(
+          " for React that installs with the shadcn CLI and lands in your project as code you own."
+        ),
+      ],
+      type: "paragraph",
+    },
+  ],
+  type: "doc",
+};
+
+const RichTextFieldDemo = ({ className }: { className?: string }) => {
+  const [value, setValue] = useState<JSONContent>(DEMO_DESCRIPTION);
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      className={cn(
+        "mx-auto flex w-full max-w-md flex-col justify-center gap-4 px-4 sm:px-0",
+        className
+      )}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!JSON.stringify(value).includes('"text"')) {
+          setError("Add a short description.");
+          return;
+        }
+        toast.success("Description saved");
+      }}
+    >
+      <RichTextField
+        description="Shown on the product page."
+        error={error}
+        label="Description"
+        maxLength={280}
+        onChange={(next) => {
+          setValue(next);
+          setError(undefined);
+        }}
+        value={value}
+      />
+      <Button className="self-end" size="sm" type="submit">
+        Save
+      </Button>
+    </form>
+  );
+};
+
 const DEMOS = {
+  "collaborative-notes": (className?: string) => (
+    <CollaborativeNotesDemo className={className ?? "mx-auto max-w-3xl"} />
+  ),
   "comment-box": (className?: string) => (
     <CommentBox
       className={className}
@@ -161,8 +265,20 @@ const DEMOS = {
       }}
     />
   ),
-  "full-block-editor": () => <BlockEditorPreview />,
+  "full-block-editor": (className?: string) => (
+    <BlockEditorPreview className={className} />
+  ),
   "full-editor": () => <EditorPreview />,
+  "note-page": (className?: string) => (
+    <NotePage
+      className={className ?? "mx-auto max-w-3xl"}
+      initialContent={DEMO_NOTE}
+      initialTitle="Q4 planning"
+    />
+  ),
+  "rich-text-field": (className?: string) => (
+    <RichTextFieldDemo className={className} />
+  ),
   "simple-document-editor": (className?: string) => (
     <SimpleDocumentEditor
       className={className}
@@ -196,33 +312,44 @@ export const TemplateDemo = ({
     ? DEMOS[name as TemplateName](className)
     : notFound();
 
+const usePreviewHref = (name: string) => {
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    setSearch(globalThis.location.search);
+  }, []);
+  return `/preview/${name}${search}`;
+};
+
 export const TemplateTabs = ({
   code,
   name,
 }: {
   code: React.ReactNode;
   name: TemplateName;
-}) => (
-  <Tabs defaultValue="preview" className="mt-6">
-    <div className="flex items-center justify-between gap-2">
-      <TabsList>
-        <TabsTrigger value="preview">Preview</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
-      </TabsList>
-      <Button asChild size="sm" variant="ghost">
-        <Link href={`/preview/${name}`} target="_blank">
-          <ExternalLinkIcon />
-          Open in new tab
-        </Link>
-      </Button>
-    </div>
-    <TabsContent value="preview" className="pt-4">
-      <div className="rounded-xl border border-border/60 bg-card p-4 sm:p-8">
-        {DEMOS[name]()}
+}) => {
+  const previewHref = usePreviewHref(name);
+  return (
+    <Tabs defaultValue="preview" className="mt-6">
+      <div className="flex items-center justify-between gap-2">
+        <TabsList>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="code">Code</TabsTrigger>
+        </TabsList>
+        <Button asChild size="sm" variant="ghost">
+          <Link href={previewHref} target="_blank">
+            <ExternalLinkIcon />
+            Open in new tab
+          </Link>
+        </Button>
       </div>
-    </TabsContent>
-    <TabsContent value="code" className="pt-4">
-      {code}
-    </TabsContent>
-  </Tabs>
-);
+      <TabsContent value="preview" className="pt-4">
+        <div className="rounded-xl border border-border/60 bg-card p-4 sm:p-8">
+          {DEMOS[name]()}
+        </div>
+      </TabsContent>
+      <TabsContent value="code" className="pt-4">
+        {code}
+      </TabsContent>
+    </Tabs>
+  );
+};

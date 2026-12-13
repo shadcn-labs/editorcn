@@ -1,0 +1,54 @@
+.editorcn-content[data-preset="document"] p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  margin-bottom: 0.5rem;
+}
+
+.editorcn-content[data-preset="document"] h1 {
+  font-size: 1.25rem;
+  margin-bottom: 0.625rem;
+}
+
+.editorcn-content[data-preset="document"] h2 {
+  font-size: 1.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.editorcn-content[data-preset="document"] h3 {
+  font-size: 1rem;
+  margin-bottom: 0.375rem;
+}
+
+.editorcn-content[data-preset="document"] h4 {
+  font-size: 0.9375rem;
+  margin-bottom: 0.375rem;
+}
+
+.editorcn-content[data-preset="document"] ul,
+.editorcn-content[data-preset="document"] ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.editorcn-content[data-preset="document"] li {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.editorcn-content[data-preset="document"] ul li,
+.editorcn-content[data-preset="document"] ol li {
+  margin-top: 0;
+}
+
+.editorcn-content[data-preset="document"] blockquote {
+  padding-left: 0.75rem;
+  margin-top: 0.625rem;
+  margin-bottom: 0.625rem;
+}
+
+.editorcn-content[data-preset="document"] :where(pre) {
+  padding: 0.75rem;
+  margin-top: 0.625rem;
+  margin-bottom: 0.625rem;
+  font-size: 0.8125rem;
+}

@@ -6,6 +6,13 @@ import { ROUTES } from "@/constants/routes";
 const TEMPLATES = [
   {
     description:
+      "A shared note page people edit together live, with named cursors, an avatar stack, a synced title and a share link.",
+    name: "collaborative-notes",
+    tags: ["Liveblocks", "Live cursors", "Block editor"],
+    title: "Collaborative Notes",
+  },
+  {
+    description:
       "Threaded comments with avatars, emoji reactions, replies, mentions, and an editor composer.",
     name: "comment-box",
     tags: ["Mentions", "Reactions", "Replies"],
@@ -17,6 +24,20 @@ const TEMPLATES = [
     name: "email-composer",
     tags: ["Email", "Links", "Lists"],
     title: "Email Composer",
+  },
+  {
+    description:
+      "A Notion-style page with a large title, a slash menu, drag handles to reorder blocks, task lists and toggles.",
+    name: "note-page",
+    tags: ["Block editor", "Slash menu", "Drag and drop"],
+    title: "Note Page",
+  },
+  {
+    description:
+      "A drop-in textarea replacement for forms, with a label, error state, a small toolbar and a character counter.",
+    name: "rich-text-field",
+    tags: ["Forms", "Validation", "Character count"],
+    title: "Rich Text Field",
   },
   {
     description:

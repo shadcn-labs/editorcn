@@ -75,6 +75,50 @@ export const BlogPostingJsonLd = ({
   />
 );
 
+export const FaqPageJsonLd = ({
+  faqs,
+}: {
+  faqs: { answer: string; question: string }[];
+}) =>
+  faqs.length > 0 ? (
+    <JsonLdScript
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          name: faq.question,
+        })),
+      }}
+    />
+  ) : null;
+
+export const TechArticleJsonLd = ({
+  description,
+  path,
+  title,
+}: {
+  description?: string;
+  path: string;
+  title: string;
+}) => (
+  <JsonLdScript
+    data={{
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      author: { "@type": "Person", name: SITE.AUTHOR.NAME },
+      description,
+      headline: title,
+      image: SITE.OG_IMAGE,
+      inLanguage: "en",
+      isPartOf: { "@type": "WebSite", name: SITE.NAME, url: SITE.URL },
+      mainEntityOfPage: `${SITE.URL}${path}`,
+      publisher: { "@type": "Organization", name: SITE.NAME, url: SITE.URL },
+    }}
+  />
+);
+
 export const WebApplicationJsonLd = ({
   description,
   name,

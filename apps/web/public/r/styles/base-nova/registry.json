@@ -4,28 +4,128 @@
   "items": [
     {
       "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
+      ],
+      "description": "The engine for AI writing features. Streams a model reply into a preview next to the selection or below the cursor, then accept it as one undo step, discard it, stop it, or retry. Bring any provider through a transport function, with a fetch helper for Vercel AI SDK routes, markdown-aware context and parsing, and default presets.",
+      "files": [
+        {
+          "path": "extensions/ai/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/prompt.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/style.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "extensions/ai/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/transport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ai/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-item.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-pill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "ai",
+      "title": "AI",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
         "@floating-ui/dom@^1.6.0",
-        "@tiptap/core@>=2.11.5 <4",
-        "@tiptap/extension-color@>=2.11.5 <4",
-        "@tiptap/extension-drag-handle-react@>=2.11.5 <4",
-        "@tiptap/extension-drag-handle@>=2.11.5 <4",
-        "@tiptap/extension-highlight@>=2.11.5 <4",
-        "@tiptap/extension-image@>=2.11.5 <4",
-        "@tiptap/extension-link@>=2.11.5 <4",
-        "@tiptap/extension-placeholder@>=2.11.5 <4",
-        "@tiptap/extension-table-cell@>=2.11.5 <4",
-        "@tiptap/extension-table-header@>=2.11.5 <4",
-        "@tiptap/extension-table-row@>=2.11.5 <4",
-        "@tiptap/extension-table@>=2.11.5 <4",
-        "@tiptap/extension-task-item@>=2.11.5 <4",
-        "@tiptap/extension-task-list@>=2.11.5 <4",
-        "@tiptap/extension-text-align@>=2.11.5 <4",
-        "@tiptap/extension-text-style@>=2.11.5 <4",
-        "@tiptap/extension-underline@>=2.11.5 <4",
-        "@tiptap/pm@>=2.11.5 <4",
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-color@>=3.0.0 <4",
+        "@tiptap/extension-drag-handle-react@>=3.0.0 <4",
+        "@tiptap/extension-drag-handle@>=3.0.0 <4",
+        "@tiptap/extension-highlight@>=3.0.0 <4",
+        "@tiptap/extension-image@>=3.0.0 <4",
+        "@tiptap/extension-link@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-table-cell@>=3.0.0 <4",
+        "@tiptap/extension-table-header@>=3.0.0 <4",
+        "@tiptap/extension-table-row@>=3.0.0 <4",
+        "@tiptap/extension-table@>=3.0.0 <4",
+        "@tiptap/extension-task-item@>=3.0.0 <4",
+        "@tiptap/extension-task-list@>=3.0.0 <4",
+        "@tiptap/extension-text-align@>=3.0.0 <4",
+        "@tiptap/extension-text-style@>=3.0.0 <4",
+        "@tiptap/extension-underline@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.1 <4",
-        "@tiptap/starter-kit@>=2.11.5 <4",
-        "@tiptap/suggestion@>=2.11.5 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "@tiptap/suggestion@>=3.0.0 <4",
         "class-variance-authority@^0.7.1",
         "clsx@^2.1.1",
         "tailwind-merge@^3.0.0"
@@ -289,6 +389,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },
@@ -393,6 +497,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },
@@ -404,6 +512,124 @@
       "name": "code-block",
       "title": "Code Block",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@liveblocks/react-tiptap@^3.25.2",
+        "@liveblocks/react@^3.25.2",
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/suggestion@>=3.0.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0",
+        "yjs@^13.6.0"
+      ],
+      "description": "Live co-editing on Liveblocks. People in the same room edit together, with named cursors, highlighted selections and an avatar stack of who is in the document, styled with your theme. Works with a public key and no backend, or with your own auth endpoint for real names and avatars.",
+      "files": [
+        {
+          "path": "extensions/collaboration/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/collaboration/avatars.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/collaboration/carets.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/collaboration/room.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/collaboration/style.css",
+          "type": "registry:style"
+        },
+        {
+          "path": "extensions/collaboration/user.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "collaboration",
+      "title": "Collaboration",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@liveblocks/react@^3.25.2",
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-task-item@>=3.0.0 <4",
+        "@tiptap/extension-task-list@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A Notion-style note page that people edit together in real time on Liveblocks: a shared title, a block editor with a slash menu and drag handles, named cursors, an avatar stack, a live status and a share button. Works with a public key and no backend.",
+      "files": [
+        {
+          "path": "templates/collaborative-notes/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/collaborative-notes/header.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/collaborative-notes/title.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/collaborative-notes/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/collaborative-notes/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "collaborative-notes",
+      "title": "Collaborative Notes",
+      "type": "registry:block"
     },
     {
       "dependencies": [
@@ -447,19 +673,19 @@
       "dependencies": [
         "@base-ui/react@^1.0.0",
         "@tiptap/core@>=3.30.5 <4",
-        "@tiptap/extension-character-count@>=2.11.5 <4",
-        "@tiptap/extension-color@>=2.11.5 <4",
-        "@tiptap/extension-highlight@>=2.11.5 <4",
-        "@tiptap/extension-link@>=2.11.5 <4",
-        "@tiptap/extension-placeholder@>=2.11.5 <4",
-        "@tiptap/extension-subscript@>=2.11.5 <4",
-        "@tiptap/extension-superscript@>=2.11.5 <4",
-        "@tiptap/extension-text-align@>=2.11.5 <4",
-        "@tiptap/extension-text-style@>=2.11.5 <4",
-        "@tiptap/extension-underline@>=2.11.5 <4",
-        "@tiptap/pm@>=2.11.5 <4",
+        "@tiptap/extension-character-count@>=3.0.0 <4",
+        "@tiptap/extension-color@>=3.0.0 <4",
+        "@tiptap/extension-highlight@>=3.0.0 <4",
+        "@tiptap/extension-link@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-subscript@>=3.0.0 <4",
+        "@tiptap/extension-superscript@>=3.0.0 <4",
+        "@tiptap/extension-text-align@>=3.0.0 <4",
+        "@tiptap/extension-text-style@>=3.0.0 <4",
+        "@tiptap/extension-underline@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.1 <4",
-        "@tiptap/starter-kit@>=2.11.5 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
         "class-variance-authority@^0.7.1",
         "clsx@^2.1.1",
         "tailwind-merge@^3.0.0"
@@ -747,6 +973,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },
@@ -757,6 +987,119 @@
       ],
       "name": "embed",
       "title": "Embed",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/suggestion@>=3.27.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
+      ],
+      "description": "Insert Unicode emoji by :shortcode:, from an inline suggestion list that searches names and keywords, or from a toolbar picker with categories, search, recents, and skin tones.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/data.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/emoji-list.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/picker-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/slash-command-item.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/emoji/utils.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-item.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-pill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/popover-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/popover.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/use-floating.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "emoji",
+      "title": "Emoji",
       "type": "registry:component"
     },
     {
@@ -929,6 +1272,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },
@@ -1015,6 +1362,10 @@
         },
         {
           "path": "extensions/ui/popover.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
           "type": "registry:component"
         },
         {
@@ -1176,7 +1527,7 @@
           "type": "registry:component"
         },
         {
-          "path": "extensions/ui/use-floating.tsx",
+          "path": "extensions/ui/tooltip.tsx",
           "type": "registry:component"
         },
         {
@@ -1187,6 +1538,40 @@
       "name": "mermaid",
       "title": "Mermaid",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-task-item@>=3.0.0 <4",
+        "@tiptap/extension-task-list@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A Notion-style note page built on the block editor: a large title, a slash menu with text, headings, lists, task lists, quotes, dividers, code blocks and toggles, and drag handles to reorder blocks. onChange receives the title and the body as Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/note-page/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/title.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/note-page/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "note-page",
+      "title": "Note Page",
+      "type": "registry:block"
     },
     {
       "dependencies": [
@@ -1233,6 +1618,39 @@
       "name": "paste-cleanup",
       "title": "Paste Cleanup",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-character-count@>=3.0.0 <4",
+        "@tiptap/extension-link@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4"
+      ],
+      "description": "A rich text form field: a label, description and error message, a small bold, italic, link and list toolbar, and an optional character limit with a counter. Controlled value and onChange with Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/rich-text-field/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/toolbar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/rich-text-field/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "rich-text-field",
+      "title": "Rich Text Field",
+      "type": "registry:block"
     },
     {
       "dependencies": [
@@ -1376,6 +1794,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/table/actions.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/table/slash-command-item.ts",
           "type": "registry:component"
         },
@@ -1425,6 +1847,10 @@
         },
         {
           "path": "extensions/ui/separator.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
           "type": "registry:component"
         },
         {

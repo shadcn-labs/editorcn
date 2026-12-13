@@ -11,6 +11,8 @@ import {
 import { useMemo, useState } from "react";
 import type { ComponentProps } from "react";
 
+import { withUtm } from "@/lib/url";
+
 import { cn } from "../../lib/cn";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 
@@ -83,7 +85,7 @@ export const ViewOptionsPopover = ({
 
     return [
       githubUrl && {
-        href: githubUrl,
+        href: withUtm(githubUrl),
         icon: (
           <svg fill="currentColor" viewBox="0 0 24 24">
             <title>GitHub</title>

@@ -81,14 +81,11 @@ export const Footer = ({
   return (
     <div
       className={cn(
-        "rte-footer z-1 flex min-h-9 flex-wrap items-center justify-between gap-2 rounded-es-[calc(var(--radius)+3px)] rounded-ee-[calc(var(--radius)+3px)] border-t border-(--rte-hairline) bg-(--rte-strip) px-3 py-1.5 text-[0.75rem] text-muted-foreground",
+        "rte-footer z-1 flex ec-rte-footer flex-wrap items-center justify-between",
         variant !== "default" && `rte-footer--${variant}`,
-        variant === "default" &&
-          "min-h-8 rounded-none border-t-0 bg-transparent px-2 pt-1 pb-0",
-        variant === "compact" &&
-          "rounded-none last:rounded-es-[calc(var(--radius)-1px)] last:rounded-ee-[calc(var(--radius)-1px)]",
-        sticky &&
-          "sticky bottom-0 bg-[color-mix(in_srgb,var(--rte-strip)_80%,transparent)] backdrop-blur-lg",
+        variant === "default" && "ec-rte-footer-variant-default",
+        variant === "compact" && "ec-rte-footer-variant-compact",
+        sticky && "sticky bottom-0 ec-rte-footer-sticky",
         className
       )}
       data-sticky={sticky ? "" : undefined}
@@ -97,7 +94,7 @@ export const Footer = ({
       {showWordCount && wordCount && (
         <span
           className={cn(
-            "rte-footer-word-count inline-flex items-center gap-1.5 text-[0.75rem] whitespace-nowrap",
+            "rte-footer-word-count inline-flex items-center ec-rte-footer-word-count whitespace-nowrap",
             wordCountClassName
           )}
         >
@@ -105,23 +102,23 @@ export const Footer = ({
             wordCountFormatter(wordCount)
           ) : (
             <>
-              <span className="rte-footer-word-count-stat inline-flex items-baseline gap-1">
-                <span className="rte-footer-word-count-number font-medium text-foreground tabular-nums">
+              <span className="rte-footer-word-count-stat inline-flex items-baseline ec-rte-footer-word-count-stat">
+                <span className="rte-footer-word-count-number ec-rte-footer-word-count-number">
                   {wordCount.words}
                 </span>
-                <span className="rte-footer-word-count-unit text-muted-foreground">
+                <span className="rte-footer-word-count-unit ec-rte-footer-word-count-unit">
                   words
                 </span>
               </span>
               <span
-                className="rte-footer-word-count-separator size-[3px] shrink-0 rounded-full bg-[color-mix(in_srgb,var(--muted-foreground)_45%,transparent)]"
+                className="rte-footer-word-count-separator ec-rte-footer-word-count-separator shrink-0"
                 aria-hidden="true"
               />
-              <span className="rte-footer-word-count-stat inline-flex items-baseline gap-1">
-                <span className="rte-footer-word-count-number font-medium text-foreground tabular-nums">
+              <span className="rte-footer-word-count-stat inline-flex items-baseline ec-rte-footer-word-count-stat">
+                <span className="rte-footer-word-count-number ec-rte-footer-word-count-number">
                   {wordCount.characters}
                 </span>
-                <span className="rte-footer-word-count-unit text-muted-foreground">
+                <span className="rte-footer-word-count-unit ec-rte-footer-word-count-unit">
                   characters
                 </span>
               </span>

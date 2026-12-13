@@ -4,6 +4,7 @@ import { CommandBox } from "@/components/command-box";
 import { HomeCtas } from "@/components/home-ctas";
 import { HomeCustomize } from "@/components/home-customize";
 import { HomeFreeVsPro } from "@/components/home-free-vs-pro";
+import { HomePresetMenu } from "@/components/home-preset-menu";
 import { HomeTools } from "@/components/home-tools";
 import { PageHero } from "@/components/page-hero";
 import { PageTransition } from "@/components/page-transition";
@@ -12,10 +13,13 @@ import { Testimonials } from "@/components/testimonials";
 import { ROUTES } from "@/constants/routes";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
 
+import collaborativeNotesItem from "../../../../public/r/collaborative-notes.json";
 import commentBoxItem from "../../../../public/r/comment-box.json";
 import emailComposerItem from "../../../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../../../public/r/full-block-editor.json";
 import fullEditorItem from "../../../../public/r/full-editor.json";
+import notePageItem from "../../../../public/r/note-page.json";
+import richTextFieldItem from "../../../../public/r/rich-text-field.json";
 import simpleDocumentEditorItem from "../../../../public/r/simple-document-editor.json";
 
 const SHOWCASE: BlockViewerItem[] = [
@@ -54,6 +58,28 @@ const SHOWCASE: BlockViewerItem[] = [
     docs: `${ROUTES.DOCS_TEMPLATES}/email-composer`,
     name: "email-composer",
     title: "Email Composer",
+  },
+  {
+    category: "Templates",
+    code: <RegistryCode files={collaborativeNotesItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/collaborative-notes`,
+    frame: true,
+    name: "collaborative-notes",
+    title: "Collaborative Notes",
+  },
+  {
+    category: "Templates",
+    code: <RegistryCode files={notePageItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/note-page`,
+    name: "note-page",
+    title: "Note Page",
+  },
+  {
+    category: "Templates",
+    code: <RegistryCode files={richTextFieldItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/rich-text-field`,
+    name: "rich-text-field",
+    title: "Rich Text Field",
   },
 ];
 
@@ -121,6 +147,7 @@ export const HomePage = () => (
         <HomeTools className="container pb-16 md:pb-20 lg:pb-24" />
       </section>
     </PageTransition>
+    <HomePresetMenu />
   </>
 );
 export default HomePage;

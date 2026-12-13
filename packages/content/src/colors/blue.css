@@ -1,0 +1,23 @@
+:root {
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.97 0.014 254.604);
+  --secondary: oklch(0.932 0.032 255.585);
+  --secondary-foreground: oklch(0.488 0.243 264.376);
+  --accent: oklch(0.932 0.032 255.585);
+  --accent-foreground: oklch(0.488 0.243 264.376);
+  --ring: oklch(0.623 0.214 259.815);
+  --selection: oklch(0.546 0.245 262.881);
+  --selection-foreground: oklch(0.97 0.014 254.604);
+}
+
+.dark {
+  --primary: oklch(0.623 0.214 259.815);
+  --primary-foreground: oklch(0.282 0.091 267.935);
+  --secondary: oklch(0.282 0.091 267.935);
+  --secondary-foreground: oklch(0.882 0.059 254.128);
+  --accent: oklch(0.282 0.091 267.935);
+  --accent-foreground: oklch(0.882 0.059 254.128);
+  --ring: oklch(0.546 0.245 262.881);
+  --selection: oklch(0.623 0.214 259.815);
+  --selection-foreground: oklch(0.282 0.091 267.935);
+}

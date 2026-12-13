@@ -1,5 +1,12 @@
+import { resolve } from "node:path";
+
+import liveContent from "../../scripts/postcss-live-content.mjs";
+
 const config = {
-  plugins: ["@tailwindcss/postcss"],
+  plugins: [
+    liveContent({ dir: resolve(process.cwd(), "src/styles/content") }),
+    "@tailwindcss/postcss",
+  ],
 };
 
 export default config;

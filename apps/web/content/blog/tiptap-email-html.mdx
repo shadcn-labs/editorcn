@@ -1,0 +1,189 @@
+---
+title: How to Send Tiptap Editor Content as Email HTML
+description: Turn Tiptap JSON into email-safe HTML in React. Generate HTML on the server with generateHTML, inline the styles, add a plain-text version and send it with Resend or any provider.
+date: "2026-11-29"
+author: Abdullah Mukadam
+---
+
+You've added a rich text editor so people can write emails in your app: replies in a support tool, campaign drafts in a CRM, invites from an admin panel. Then you hit the next problem. Email clients don't run your CSS or your React, so whatever the editor stores has to become plain, self-contained HTML before it's sent.
+
+Tiptap can do most of this for you. This guide takes the message body from a Tiptap editor, turns it into HTML that email clients render, and sends it. It uses the free [Email Composer template](/docs/templates/email-composer) from [editorcn](/docs), but the server side works with any Tiptap editor.
+
+<TemplateShowcase name="email-composer" />
+
+In this guide you'll:
+
+1. Install an email compose box built on Tiptap
+2. Turn the Tiptap JSON into HTML on the server
+3. Inline the styles so email clients keep them
+4. Add a plain-text version
+5. Send the email with Resend
+
+## Prerequisites
+
+- A Next.js app with shadcn/ui and Tailwind CSS v4 set up
+- An email provider. The examples use [Resend](https://resend.com), but Postmark, SES and Nodemailer work the same way.
+
+## Step 1: Install the email composer
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/email-composer.json"
+```
+
+This adds the template to `components/templates/email-composer/`, along with the [toolbar editor](/docs/editor) and the Tiptap packages it uses. It has To and Subject fields, a message body with bold, italic, underline, link and list controls, and Send and Discard buttons.
+
+Render it and pass a server action to `onSend`:
+
+```tsx title="app/compose/page.tsx"
+import { EmailComposer } from "@/components/templates/email-composer";
+
+import { sendEmail } from "./actions";
+
+export default function ComposePage() {
+  return <EmailComposer onSend={sendEmail} />;
+}
+```
+
+`onSend` receives `{ to, subject, content }`, with `content` as Tiptap JSON. The composer shows "Sending…" while the promise is pending and clears the fields when it resolves.
+
+Using your own editor instead? Send `editor.getJSON()` to the server the same way.
+
+## Step 2: Turn the JSON into HTML on the server
+
+Tiptap's `generateHTML()` converts JSON to an HTML string without an editor instance or a browser, so it runs in a server action:
+
+```bash
+npm install @tiptap/html
+```
+
+```tsx title="app/compose/actions.ts"
+"use server";
+
+import { generateHTML } from "@tiptap/html";
+
+import type { EmailMessage } from "@/components/templates/email-composer";
+import { EMAIL_EXTENSIONS } from "@/components/templates/email-composer/utils";
+
+export const sendEmail = async ({ content, subject, to }: EmailMessage) => {
+  const body = generateHTML(content, EMAIL_EXTENSIONS);
+  // body: "<p>Hi Sam,</p><p>Your invoice is <strong>ready</strong>.</p>"
+};
+```
+
+The extensions you pass decide what `generateHTML()` understands, so they must match the editor. The template keeps them in `utils.ts`, which has no React code and imports safely on the server. If you add an extension to the composer, add it to `EMAIL_EXTENSIONS` too, or that content is dropped from the email.
+
+Generate HTML at send time instead of storing it. Keep the JSON as the source, and you can render the same message in your app with the [Static Renderer](/docs/static-renderer) later.
+
+## Step 3: Inline the styles
+
+`generateHTML()` outputs bare tags with no styling. Many email clients strip `<style>` blocks or ignore classes, so the reliable way to style an email is with inline `style` attributes. [juice](https://github.com/Automattic/juice) moves a stylesheet onto the elements for you:
+
+```bash
+npm install juice
+```
+
+```tsx title="app/compose/email-html.ts"
+import juice from "juice";
+
+const EMAIL_CSS = `
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.6; color: #18181b; }
+  p { margin: 0 0 12px; }
+  a { color: #2563eb; text-decoration: underline; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin: 0 0 4px; }
+`;
+
+export const toEmailHtml = (body: string) =>
+  juice(`<!doctype html>
+<html>
+  <head><meta charset="utf-8"><style>${EMAIL_CSS}</style></head>
+  <body>${body}</body>
+</html>`);
+```
+
+After juice runs, every `<p>` carries `style="margin: 0 0 12px;"` and so on, which Gmail, Outlook and Apple Mail all respect. Stick to simple properties (fonts, colors, margins, padding). Flexbox, grid and CSS variables don't work in most email clients.
+
+## Step 4: Add a plain-text version
+
+Sending a `text` part next to the HTML helps deliverability and covers clients that show plain text. `generateText()` from `@tiptap/core` builds it from the same JSON:
+
+```tsx
+import { generateText } from "@tiptap/core";
+
+const text = generateText(content, EMAIL_EXTENSIONS);
+// "Hi Sam,\n\nYour invoice is ready."
+```
+
+Paragraphs are separated by blank lines by default.
+
+## Step 5: Send it
+
+Put the pieces together in the server action:
+
+```bash
+npm install resend
+```
+
+```tsx title="app/compose/actions.ts"
+"use server";
+
+import { generateText } from "@tiptap/core";
+import { generateHTML } from "@tiptap/html";
+import { Resend } from "resend";
+
+import type { EmailMessage } from "@/components/templates/email-composer";
+import { EMAIL_EXTENSIONS } from "@/components/templates/email-composer/utils";
+
+import { toEmailHtml } from "./email-html";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
+
+export const sendEmail = async ({ content, subject, to }: EmailMessage) => {
+  const { error } = await resend.emails.send({
+    from: "Support <support@yourapp.com>",
+    to: to.split(",").map((address) => address.trim()),
+    subject,
+    html: toEmailHtml(generateHTML(content, EMAIL_EXTENSIONS)),
+    text: generateText(content, EMAIL_EXTENSIONS),
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+};
+```
+
+Throwing keeps the composer's fields filled in and shows an error, so the person can try again without losing their message.
+
+## Add more formatting
+
+Want headings or text color in your emails? Add the extension in three places: the editor's `extensions` in `index.tsx`, its control in `toolbar.tsx`, and `EMAIL_EXTENSIONS` in `utils.ts`. Then add a CSS rule for the new tag in `EMAIL_CSS` so it's styled once inlined. The [custom toolbar guide](/blog/tiptap-toolbar) shows how controls are added.
+
+## FAQ
+
+### Can I use the editor's HTML (`editor.getHTML()`) directly?
+
+You can, but you'd send whatever the browser posts to your server. Sending JSON and generating HTML on the server means the output only contains what your extensions allow, and you control the styling.
+
+### Does it work with Postmark, SES or Nodemailer?
+
+Yes. They all take an HTML string and a text string. Swap the `resend.emails.send()` call for your provider's method.
+
+### Does it support CC, BCC or attachments?
+
+The template doesn't include those fields. The code is in your project, so you can add inputs to the form in `index.tsx` and pass them through `onSend`.
+
+### What about React Email?
+
+React Email builds whole templates out of React components. You can use both: render the Tiptap HTML inside a React Email layout for the header, footer and branding.
+
+### Is it free?
+
+Yes. The Email Composer and the rest of editorcn are open source and MIT licensed.
+
+## Next steps
+
+- [Email Composer docs](/docs/templates/email-composer): every prop and the reply flow
+- [Templates](/docs/templates): a comment box and a document editor that install the same way
+- [Tiptap JSON to HTML converter](/tools/tiptap-json-to-html): check what `generateHTML()` will output
+- [How to add a rich text editor to a shadcn/ui app](/blog/shadcn-rich-text-editor)

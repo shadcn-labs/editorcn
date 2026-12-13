@@ -1,6 +1,6 @@
 ---
 title: Table
-seoTitle: "Tiptap Table Extension for shadcn/ui"
+seoTitle: "Tiptap Table Extension: Resizable Columns and Merged Cells"
 description: "A Tiptap table extension for shadcn/ui with a Notion-style grid picker, resizable columns, merged cells, a header row, and row and column menus."
 ---
 
@@ -203,3 +203,25 @@ editor.commands.mergeCells();
 editor.commands.splitCell();
 editor.commands.deleteTable();
 ```
+
+## FAQ
+
+### How do I add a table to a Tiptap editor?
+
+Register `Table` in the editor's extensions and add `TableToolbar` to a toolbar group, as in [Usage](#usage). The toolbar's grid picker inserts a table of the size you drag across. In code, call `editor.commands.insertTableWithHeader()`.
+
+### Can users resize table columns?
+
+Yes. `resizable` is on by default, so users drag the right edge of a column to resize it. Set `Table.configure({ resizable: false })` to turn it off.
+
+### How do I merge table cells in Tiptap?
+
+Select two or more cells and choose **Merge cells** from the table toolbar or the row and column menus. `editor.commands.mergeCells()` and `splitCell()` do the same in code.
+
+### How do I save and display tables?
+
+Tables are stored in the editor's JSON and HTML like any other node. Render saved content with the [Static Renderer](/docs/static-renderer) and pass `Table` in its extensions. With the [Markdown](/docs/extensions/markdown) extension, tables are written as GFM markdown tables.
+
+### Does it work with the block editor?
+
+Yes. Insert tables from the slash menu with `tableSlashCommandItem` and manage them with the hover handles, as shown in the block editor example above.

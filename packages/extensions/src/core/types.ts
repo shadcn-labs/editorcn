@@ -13,5 +13,6 @@ export interface SlashCommandItem {
   description: string;
   keywords: string[];
   icon?: ReactNode;
+  group?: string;
   command: (props: { editor: Editor; range: Range }) => void;
 }

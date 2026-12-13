@@ -20,12 +20,15 @@ export const LABS_REGISTRIES = [
   { href: "https://mcpcn.dev", name: "mcpcn" },
   { href: "https://emailcn.run", name: "emailcn" },
   { href: "https://pdfcn.dev", name: "pdfcn" },
+  { href: "https://editorcn.vercel.app", name: "editorcn" },
   { href: "https://shadercn.run", name: "shadercn" },
+  { href: "https://inspectcn.arhamkhnz.com", name: "inspectcn" },
   { href: "https://mdxcn.dev", name: "mdxcn" },
   { href: "https://snapcn.dev", name: "snapcn" },
   { href: "https://www.shadcn-form.com", name: "form-builder" },
   { href: "https://sensory-ui.com", name: "sensory-ui" },
   { href: "https://pinui.xyz", name: "pin-ui" },
+  { href: "https://www.evilbuttons.com", name: "evil-buttons" },
 ] as const satisfies readonly LabsNavLink[];
 
 export const LABS_TEMPLATES = [
@@ -34,6 +37,7 @@ export const LABS_TEMPLATES = [
 
 export const LABS_PORTS = [
   { href: "https://shadcn-cssinjs.com", name: "shadcn-cssinjs" },
+  { href: "https://www.shadcn-remix.com", name: "shadcn-remix" },
 ] as const satisfies readonly LabsNavLink[];
 
 export const LABS_SKILLS = [
@@ -63,6 +67,7 @@ export const TOP_LEVEL_SECTIONS = [
   { href: ROUTES.DOCS_GETTING_STARTED, name: "Getting Started" },
   { href: ROUTES.DOCS_STYLING, name: "Styling" },
   { href: ROUTES.DOCS_CUSTOMIZATION, name: "Customization" },
+  { href: ROUTES.DOCS_PRESETS, name: "Presets" },
   { href: ROUTES.DOCS_TEMPLATES, name: "Templates" },
   { href: ROUTES.DOCS_OWNERSHIP, name: "Code Ownership" },
   { href: ROUTES.DOCS_MCP, name: "MCP" },
