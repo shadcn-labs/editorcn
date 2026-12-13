@@ -3,316 +3,529 @@
 import type { ReactNodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
 import {
-  AlertCircleIcon,
-  AudioLinesIcon,
-  FileIcon,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  AudioLines,
+  Copy,
   Image as ImageIcon,
-  LinkIcon,
-  PlayIcon,
-  VideoIcon,
-  XIcon,
+  Link,
+  Maximize2,
+  MoreHorizontal,
+  Play,
+  Trash2,
+  Video,
 } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
+import { createPortal } from "react-dom";
 
+import { useToolbar } from "../core/context";
+import type { ExtensionLabelKey } from "../core/labels";
 import { Button } from "../ui/button";
+import { DropdownMenuContent } from "../ui/dropdown-content";
+import { DropdownMenuItem } from "../ui/dropdown-item";
+import { DropdownMenu } from "../ui/dropdown-menu";
+import { DropdownMenuSeparator } from "../ui/dropdown-separator";
 import { Input } from "../ui/input";
 import { Popover } from "../ui/popover";
+import { PopoverContent } from "../ui/popover-content";
+import { Separator } from "../ui/separator";
 import { cn } from "../ui/utils";
-import type { EmbedAttributes } from "./types";
+import type { EmbedAlign, EmbedAttributes, EmbedKind } from "./types";
+import { detectEmbedKind, getYouTubeId, parseEmbedUrl } from "./utils";
 
-const urlSchema = {
-  parse: (value: string) => {
-    const url = new URL(value.trim());
+interface KindConfig {
+  Icon: LucideIcon;
+  label: ExtensionLabelKey;
+  placeholder: ExtensionLabelKey;
+}
 
-    if (!["http:", "https:"].includes(url.protocol)) {
-      throw new Error("Enter a valid URL");
-    }
-
-    return url.toString();
+const KINDS: Record<EmbedKind, KindConfig> = {
+  audio: {
+    Icon: AudioLines,
+    label: "embedAudio",
+    placeholder: "embedAudioPlaceholder",
+  },
+  image: { Icon: ImageIcon, label: "image", placeholder: "imagePlaceholder" },
+  video: {
+    Icon: Video,
+    label: "embedVideo",
+    placeholder: "embedVideoPlaceholder",
+  },
+  youtube: {
+    Icon: Play,
+    label: "embedYouTube",
+    placeholder: "embedYouTubePlaceholder",
   },
 };
 
-const getYouTubeId = (url: string): string | null => {
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/,
-    /(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/,
-    /(?:youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /(?:youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
-  ];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) {
-      return match[1] ?? null;
-    }
-  }
-  return /^[a-zA-Z0-9_-]{11}$/.test(url) ? url : null;
+const KIND_ORDER = Object.keys(KINDS) as EmbedKind[];
+
+const ALIGNS: {
+  align: EmbedAlign;
+  Icon: LucideIcon;
+  label: ExtensionLabelKey;
+}[] = [
+  { Icon: AlignLeft, align: "left", label: "alignLeft" },
+  { Icon: AlignCenter, align: "center", label: "alignCenter" },
+  { Icon: AlignRight, align: "right", label: "alignRight" },
+];
+
+const MIN_WIDTH: Record<EmbedKind, number> = {
+  audio: 240,
+  image: 120,
+  video: 200,
+  youtube: 200,
 };
 
-export const EmbedView = ({
-  node,
-  editor,
-  deleteNode,
-  updateAttributes,
-}: ReactNodeViewProps) => {
-  const attrs = node.attrs as EmbedAttributes;
+interface EmbedFormProps {
+  initialKind: EmbedKind;
+  initialUrl?: string;
+  onKindChange?: (kind: EmbedKind) => void;
+  onSubmit: (uri: string, kind: EmbedKind) => void;
+}
 
-  const [open, setOpen] = useState(false);
-  const [url, setUrl] = useState("");
+const EmbedForm = ({
+  initialKind,
+  initialUrl = "",
+  onKindChange,
+  onSubmit,
+}: EmbedFormProps) => {
+  const { labels } = useToolbar();
+  const [kind, setKind] = useState(initialKind);
+  const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState<string | null>(null);
 
-  const config = useMemo(() => {
-    switch (attrs.node) {
-      case "audio": {
-        return {
-          Icon: AudioLinesIcon,
-          description: "Enter the URL of the audio file to play.",
-          placeholder: "https://example.com/audio.mp3",
-          title: "Embed audio",
-        };
-      }
-      case "video": {
-        return {
-          Icon: VideoIcon,
-          description: "Enter the URL of the video file to play.",
-          placeholder: "https://example.com/video.mp4",
-          title: "Embed video",
-        };
-      }
-      case "youtube": {
-        return {
-          Icon: PlayIcon,
-          description: "Paste a YouTube watch, short or embed URL.",
-          placeholder: "https://youtu.be/...",
-          title: "Embed YouTube video",
-        };
-      }
-      case "image": {
-        return {
-          Icon: ImageIcon,
-          description: "Enter the URL of the image to display.",
-          placeholder: "https://example.com/image.png",
-          title: "Embed image",
-        };
-      }
-      default: {
-        return {
-          Icon: FileIcon,
-          description: "Enter the URL to embed content.",
-          placeholder: "https://...",
-          title: "Embed link",
-        };
-      }
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const uri = parseEmbedUrl(url);
+    if (!uri) {
+      setError(labels.invalidEmbedUrl);
+      return;
     }
-  }, [attrs.node]);
-
-  const handleDelete = useCallback(() => {
-    setOpen(false);
-    deleteNode();
-  }, [deleteNode]);
-
-  const handleCancel = useCallback(() => {
-    setOpen(false);
-    setError(null);
-    setUrl("");
-  }, []);
-
-  const handleSubmit = useCallback(
-    (event: FormEvent) => {
-      event.preventDefault();
-
-      try {
-        const src = urlSchema.parse(url);
-        setError(null);
-        setOpen(false);
-        updateAttributes({ uri: src });
-      } catch {
-        setError("Enter a valid URL");
-      }
-    },
-    [updateAttributes, url]
-  );
-
-  const renderMedia = (): ReactNode => {
-    if (!attrs.uri) {
-      return null;
+    const resolved = detectEmbedKind(uri) ?? kind;
+    if (resolved === "youtube" && !getYouTubeId(uri)) {
+      setError(labels.invalidYouTubeUrl);
+      return;
     }
-
-    switch (attrs.node) {
-      case "audio": {
-        return <audio className="w-full" controls src={attrs.uri} />;
-      }
-      case "image": {
-        return <img alt="" className="w-full object-contain" src={attrs.uri} />;
-      }
-      case "video": {
-        return (
-          <video className="aspect-video w-full" controls src={attrs.uri} />
-        );
-      }
-      case "youtube": {
-        return (
-          <iframe
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="aspect-video w-full"
-            src={`https://www.youtube-nocookie.com/embed/${getYouTubeId(attrs.uri) ?? ""}`}
-            title="YouTube video"
-          />
-        );
-      }
-      default: {
-        return null;
-      }
-    }
+    onSubmit(uri, resolved);
   };
 
-  const media = renderMedia();
-
-  const linkForm = (
-    <div className="w-88 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md sm:w-96">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <config.Icon className="size-4 text-primary" />
-        <span>{config.title}</span>
-      </div>
-      <p className="mt-1 text-xs text-muted-foreground">{config.description}</p>
-
-      <form className="mt-2 flex flex-col gap-3" onSubmit={handleSubmit}>
-        <div className="space-y-1">
-          <Input
-            aria-invalid={Boolean(error)}
-            autoFocus
-            className={cn(
-              error && "border-destructive focus-visible:ring-destructive/30"
-            )}
-            name="value"
-            onChange={(event) => {
-              setUrl(event.target.value);
-
-              if (error) {
+  return (
+    <form
+      className="ext-embed-form grid ec-ext-embed-form"
+      onSubmit={handleSubmit}
+    >
+      <div className="ext-embed-kinds flex ec-ext-embed-kinds">
+        {KIND_ORDER.map((value) => {
+          const { Icon, label } = KINDS[value];
+          return (
+            <Button
+              active={value === kind}
+              className="ext-embed-kind flex-1 ec-ext-embed-kind"
+              key={value}
+              onClick={() => {
+                setKind(value);
+                onKindChange?.(value);
                 setError(null);
-              }
-            }}
-            placeholder={config.placeholder}
-            type="url"
-            value={url}
-          />
-
-          {error ? (
-            <div className="flex items-center gap-1.5 pt-0.5 text-xs text-destructive">
-              <AlertCircleIcon className="size-3.5 shrink-0" />
-              <span>{error}</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex items-center justify-between pt-1">
-          <Button danger onClick={handleDelete} size="default">
-            Remove
-          </Button>
-
-          <div className="flex items-center gap-2">
-            <Button onClick={handleCancel} size="default">
-              Cancel
+              }}
+            >
+              <Icon />
+              {labels[label]}
             </Button>
+          );
+        })}
+      </div>
+      <Input
+        aria-invalid={error ? true : undefined}
+        autoFocus
+        onChange={(event) => {
+          setUrl(event.target.value);
+          setError(null);
+        }}
+        placeholder={labels.embedUrlPlaceholder}
+        type="url"
+        value={url}
+      />
+      {error ? (
+        <p className="ext-embed-error ec-ext-embed-error">{error}</p>
+      ) : null}
+      <Button className="ext-embed-submit ec-ext-embed-submit" type="submit">
+        {labels.embed}
+      </Button>
+      <p className="ext-embed-hint ec-ext-embed-hint">{labels.embedHint}</p>
+    </form>
+  );
+};
 
-            <Button className="gap-1.5" size="default" type="submit">
-              <LinkIcon className="size-3.5" />
-              Embed
-            </Button>
-          </div>
-        </div>
-      </form>
-    </div>
+interface EmbedMediaProps {
+  interactive: boolean;
+  kind: EmbedKind;
+  uri: string;
+}
+
+const EmbedMedia = ({ interactive, kind, uri }: EmbedMediaProps) => {
+  const media = cn(
+    "ext-embed-media block w-full",
+    !interactive && "pointer-events-none"
   );
 
-  if (!editor.isEditable) {
-    return media ? (
-      <NodeViewWrapper
-        data-node={attrs.node}
-        data-type="embed"
-        data-uri={attrs.uri}
-      >
-        <div className="overflow-hidden rounded-xl border">{media}</div>
-      </NodeViewWrapper>
-    ) : null;
+  switch (kind) {
+    case "audio": {
+      return <audio className={media} controls preload="metadata" src={uri} />;
+    }
+    case "image": {
+      return (
+        <img
+          alt=""
+          className={cn(media, "h-auto")}
+          draggable={false}
+          src={uri}
+        />
+      );
+    }
+    case "video": {
+      return (
+        <video
+          className={cn(media, "aspect-video bg-black")}
+          controls
+          preload="metadata"
+          src={uri}
+        />
+      );
+    }
+    default: {
+      return (
+        <iframe
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className={cn(media, "aspect-video border-0")}
+          src={`https://www.youtube-nocookie.com/embed/${getYouTubeId(uri) ?? ""}`}
+          title="YouTube video"
+        />
+      );
+    }
   }
+};
 
-  const { Icon } = config;
+const useAnchorRect = (
+  ref: React.RefObject<HTMLElement | null>,
+  active: boolean
+) => {
+  const [rect, setRect] = useState<DOMRect | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!active || !el) {
+      setRect(null);
+      return;
+    }
+    const update = () => setRect(el.getBoundingClientRect());
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [active, ref]);
+
+  return rect;
+};
+
+const resolveKind = (value: unknown): EmbedKind =>
+  typeof value === "string" && value in KINDS
+    ? (value as EmbedKind)
+    : "youtube";
+
+const dataAttributes = (attrs: EmbedAttributes, kind: EmbedKind) => ({
+  "data-align": attrs.align,
+  "data-node": kind,
+  "data-type": "embed",
+  "data-uri": attrs.uri ?? undefined,
+});
+
+const EmbedPlaceholder = ({
+  node,
+  selected,
+  updateAttributes,
+}: ReactNodeViewProps) => {
+  const { labels } = useToolbar();
+  const attrs = node.attrs as EmbedAttributes;
+  const kind = resolveKind(attrs.node);
+  const [formOpen, setFormOpen] = useState(false);
+  const { Icon, placeholder } = KINDS[kind];
 
   return (
     <NodeViewWrapper
-      data-node={attrs.node}
-      data-type="embed"
-      data-uri={attrs.uri}
+      className="ext-embed-placeholder ec-ext-embed-placeholder"
+      {...dataAttributes(attrs, kind)}
     >
-      {media ? (
-        <div className="space-y-2">
-          <div className="overflow-hidden rounded-xl border">{media}</div>
-          <div className="flex items-center justify-end gap-2">
-            <Popover
-              align="start"
-              onOpenChange={setOpen}
-              open={open}
-              sideOffset={8}
-              trigger={
-                <Button size="default" type="button">
-                  Change link
-                </Button>
-              }
-            >
-              {linkForm}
-            </Popover>
-            <Button danger onClick={handleDelete} size="default" type="button">
-              Remove
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="group relative flex w-full items-center justify-between rounded-xl border-2 border-dashed border-muted-foreground/25 bg-muted/15 p-3 transition-all hover:border-primary/50 hover:bg-muted/30">
-          <Popover
-            align="start"
-            onOpenChange={setOpen}
-            open={open}
-            sideOffset={8}
-            trigger={
-              <button
-                className="flex flex-1 cursor-pointer items-center gap-3 text-left outline-none"
-                type="button"
-              >
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground transition-all group-hover:scale-105 group-hover:bg-primary/10 group-hover:text-primary">
-                  <Icon className="size-5" />
-                </div>
-
-                <div className="flex min-w-0 flex-col">
-                  <span className="text-sm font-medium text-foreground">
-                    {config.title}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    Click to enter the link
-                  </span>
-                </div>
-              </button>
-            }
-          >
-            {linkForm}
-          </Popover>
-
-          <Button
-            danger
-            className="text-muted-foreground hover:text-destructive"
-            onClick={(event) => {
-              event.stopPropagation();
-              handleDelete();
-            }}
-            size="icon-sm"
-            title="Cancel and remove block"
+      <Popover
+        align="start"
+        onOpenChange={setFormOpen}
+        open={formOpen}
+        trigger={
+          <button
+            aria-label={labels[placeholder]}
+            className={cn(
+              "ext-embed-trigger flex ec-ext-embed-trigger cursor-pointer items-center focus-visible:outline-none [&>svg]:shrink-0",
+              selected &&
+                "ext-embed-trigger--selected ec-ext-embed-trigger-selected"
+            )}
             type="button"
           >
-            <XIcon className="size-4" />
-          </Button>
-        </div>
-      )}
+            <Icon />
+            {labels[placeholder]}
+          </button>
+        }
+      >
+        <PopoverContent className="ext-embed-popover ec-ext-embed-popover">
+          <EmbedForm
+            initialKind={kind}
+            onKindChange={(next) => updateAttributes({ node: next })}
+            onSubmit={(uri, next) => {
+              setFormOpen(false);
+              updateAttributes({ node: next, uri });
+            }}
+          />
+        </PopoverContent>
+      </Popover>
     </NodeViewWrapper>
   );
+};
+
+const EmbedBlock = ({
+  deleteNode,
+  editor,
+  getPos,
+  node,
+  selected,
+  updateAttributes,
+}: ReactNodeViewProps) => {
+  const { labels } = useToolbar();
+  const attrs = node.attrs as EmbedAttributes;
+  const kind = resolveKind(attrs.node);
+  const editable = editor.isEditable;
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<{
+    side: number;
+    startWidth: number;
+    startX: number;
+  } | null>(null);
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const showActions =
+    editable && selected && Boolean(attrs.uri) && dragWidth === null;
+  const anchor = useAnchorRect(wrapperRef, showActions);
+
+  const submit = (uri: string, next: EmbedKind) => {
+    setFormOpen(false);
+    updateAttributes({ node: next, uri });
+  };
+
+  const duplicate = () => {
+    const pos = getPos();
+    if (typeof pos !== "number") {
+      return;
+    }
+    setMoreOpen(false);
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(pos + node.nodeSize, node.toJSON())
+      .run();
+  };
+
+  const startResize =
+    (side: number) => (event: ReactPointerEvent<HTMLDivElement>) => {
+      const el = wrapperRef.current;
+      if (!el) {
+        return;
+      }
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      dragRef.current = {
+        side: attrs.align === "center" ? side * 2 : side,
+        startWidth: el.offsetWidth,
+        startX: event.clientX,
+      };
+      setDragWidth(el.offsetWidth);
+    };
+
+  const moveResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const parent = wrapperRef.current?.parentElement;
+    if (!drag || !parent) {
+      return;
+    }
+    const next = drag.startWidth + (event.clientX - drag.startX) * drag.side;
+    setDragWidth(Math.min(Math.max(next, MIN_WIDTH[kind]), parent.clientWidth));
+  };
+
+  const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const parent = wrapperRef.current?.parentElement;
+    event.currentTarget.releasePointerCapture(event.pointerId);
+    if (dragRef.current && dragWidth !== null && parent) {
+      updateAttributes({
+        width: dragWidth >= parent.clientWidth ? "100%" : Math.round(dragWidth),
+      });
+    }
+    dragRef.current = null;
+    setDragWidth(null);
+  };
+
+  const width = dragWidth ?? attrs.width;
+
+  return (
+    <>
+      <NodeViewWrapper
+        className={cn(
+          "ext-embed group/embed relative max-w-full ec-ext-embed",
+          attrs.align === "left" && "mr-auto",
+          attrs.align === "right" && "ml-auto",
+          attrs.align === "center" && "mx-auto"
+        )}
+        ref={wrapperRef}
+        style={{ width: typeof width === "number" ? `${width}px` : width }}
+        {...dataAttributes(attrs, kind)}
+      >
+        <div
+          className={cn(
+            "ext-embed-frame overflow-hidden ec-ext-embed-frame",
+            editable &&
+              selected &&
+              "ext-embed-frame--selected ec-ext-embed-frame-selected"
+          )}
+        >
+          <EmbedMedia
+            interactive={!editable || (selected && dragWidth === null)}
+            kind={kind}
+            uri={attrs.uri ?? ""}
+          />
+        </div>
+        {editable
+          ? [-1, 1].map((side) => (
+              <div
+                aria-hidden
+                className={cn(
+                  "ext-embed-resize absolute inset-y-0 z-10 flex ec-ext-embed-resize cursor-col-resize touch-none items-center",
+                  side < 0 ? "left-0 justify-start" : "right-0 justify-end",
+                  dragWidth !== null && "ext-embed-resize--active"
+                )}
+                key={side}
+                onPointerCancel={endResize}
+                onPointerDown={startResize(side)}
+                onPointerMove={moveResize}
+                onPointerUp={endResize}
+              >
+                <div
+                  className={cn(
+                    "ext-embed-resize-bar ec-ext-embed-resize-bar",
+                    (selected || dragWidth !== null) &&
+                      "ext-embed-resize-bar--visible ec-ext-embed-resize-bar-visible"
+                  )}
+                />
+              </div>
+            ))
+          : null}
+      </NodeViewWrapper>
+
+      {showActions && anchor
+        ? createPortal(
+            <div
+              className="ext-embed-actions fixed z-60 flex ec-ext-embed-actions items-center"
+              style={{
+                right: window.innerWidth - anchor.right,
+                top: anchor.bottom + 8,
+              }}
+            >
+              {ALIGNS.map(({ Icon, align, label }) => (
+                <Button
+                  active={attrs.align === align}
+                  key={align}
+                  onClick={() => updateAttributes({ align })}
+                  size="icon-sm"
+                  tooltip={labels[label]}
+                >
+                  <Icon />
+                </Button>
+              ))}
+              <Separator orientation="vertical" />
+              <Popover
+                align="end"
+                onOpenChange={setFormOpen}
+                open={formOpen}
+                trigger={
+                  <Button size="icon-sm" tooltip={labels.replaceLink}>
+                    <Link />
+                  </Button>
+                }
+              >
+                <PopoverContent className="ext-embed-popover ec-ext-embed-popover">
+                  <EmbedForm
+                    initialKind={kind}
+                    initialUrl={attrs.uri ?? undefined}
+                    onSubmit={submit}
+                  />
+                </PopoverContent>
+              </Popover>
+              <DropdownMenu
+                onOpenChange={setMoreOpen}
+                open={moreOpen}
+                trigger={
+                  <Button size="icon-sm" tooltip={labels.embedOptions}>
+                    <MoreHorizontal />
+                  </Button>
+                }
+              >
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={duplicate}>
+                    <Copy />
+                    {labels.duplicate}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setMoreOpen(false);
+                      updateAttributes({ width: "100%" });
+                    }}
+                  >
+                    <Maximize2 />
+                    {labels.fullWidth}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    danger
+                    onClick={() => {
+                      setMoreOpen(false);
+                      deleteNode();
+                    }}
+                  >
+                    <Trash2 />
+                    {labels.deleteEmbed}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>,
+            document.body
+          )
+        : null}
+    </>
+  );
+};
+
+export const EmbedView = (props: ReactNodeViewProps) => {
+  const { uri } = props.node.attrs as EmbedAttributes;
+  if (uri) {
+    return <EmbedBlock {...props} />;
+  }
+  return props.editor.isEditable ? <EmbedPlaceholder {...props} /> : null;
 };

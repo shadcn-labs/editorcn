@@ -53,6 +53,29 @@ export const extensions = {
     "rounded-sm bg-primary/6 opacity-0 [transition:top_220ms_cubic-bezier(0.22,1,0.36,1),left_220ms_cubic-bezier(0.22,1,0.36,1),width_220ms_cubic-bezier(0.22,1,0.36,1),height_220ms_cubic-bezier(0.22,1,0.36,1),opacity_150ms_ease-out]",
   "ec-ext-dropdown-pill-visible": "opacity-100",
   "ec-ext-dropdown-separator": "my-1 h-px bg-border",
+  "ec-ext-embed": "my-4",
+  "ec-ext-embed-actions":
+    "gap-1 rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60",
+  "ec-ext-embed-error": "m-0 text-[0.75rem] text-destructive",
+  "ec-ext-embed-form": "gap-2",
+  "ec-ext-embed-frame":
+    "rounded-md bg-muted [transition:box-shadow_150ms_ease-out]",
+  "ec-ext-embed-frame-selected": "shadow-[0_0_0_2px_var(--ring)]",
+  "ec-ext-embed-hint": "m-0 text-center text-[0.75rem] text-muted-foreground",
+  "ec-ext-embed-kind":
+    "h-7 gap-1.5 rounded-[calc(var(--radius)-6px)] px-2 text-[0.8125rem] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:scale-100 data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgba(0,0,0,0.06)] [&>svg]:size-3.5",
+  "ec-ext-embed-kinds": "gap-0.5 rounded-sm bg-muted p-1",
+  "ec-ext-embed-placeholder": "w-full",
+  "ec-ext-embed-popover": "w-md max-w-[min(calc(100vw-2rem),28rem)] p-3",
+  "ec-ext-embed-resize": "w-4",
+  "ec-ext-embed-resize-bar":
+    "h-12 max-h-[60%] w-1 rounded-full bg-foreground/30 opacity-0 [transition:opacity_150ms_ease-out] group-hover/embed:opacity-100",
+  "ec-ext-embed-resize-bar-visible": "opacity-100",
+  "ec-ext-embed-submit":
+    "w-full border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_85%,black)] hover:text-primary-foreground",
+  "ec-ext-embed-trigger":
+    "w-full gap-3 rounded-md border-none bg-accent p-3 text-left text-[0.875rem] text-accent-foreground [transition:background-color_150ms_ease-out,color_150ms_ease-out,box-shadow_150ms_ease-out] hover:bg-secondary hover:text-secondary-foreground focus-visible:shadow-[0_0_0_2px_var(--ring)] [&>svg]:size-6",
+  "ec-ext-embed-trigger-selected": "shadow-[0_0_0_2px_var(--ring)]",
   "ec-ext-emoji-categories": "px-2 pb-1.5",
   "ec-ext-emoji-empty":
     "py-12 text-center text-[0.8125rem] text-muted-foreground",

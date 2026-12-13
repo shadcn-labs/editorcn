@@ -1,6 +1,6 @@
 "use client";
 
-import { LinkIcon } from "lucide-react";
+import { SquarePlay } from "lucide-react";
 
 import { useToolbarEditor } from "../core/context";
 import { extensionPresent } from "../core/detection";
@@ -43,7 +43,7 @@ export const EmbedToolbar = ({
         }
       }}
     >
-      <LinkIcon />
+      <SquarePlay />
     </Button>
   );
 };

@@ -2,7 +2,7 @@ import { Editor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Embed } from ".";
+import { Embed, detectEmbedKind, getYouTubeId, parseEmbedUrl } from ".";
 
 const HeadlessEmbed = Embed.extend({ addNodeView: () => null });
 
@@ -54,5 +54,55 @@ describe("embed", () => {
     const target = create("<p>Before</p>");
     target.commands.setEmbed("youtube");
     expect(target.getHTML()).not.toContain("data-uri=");
+  });
+
+  it("round-trips width and alignment", () => {
+    const target = create(
+      '<div data-type="embed" data-node="video" data-uri="https://example.com/a.mp4" data-width="320" data-align="left"></div>'
+    );
+    expect(target.getJSON().content?.[0]?.attrs).toMatchObject({
+      align: "left",
+      width: 320,
+    });
+    expect(target.getHTML()).toContain('data-width="320"');
+    expect(target.getHTML()).toContain('data-align="left"');
+  });
+
+  it("leaves default width and alignment out of the HTML", () => {
+    const target = create("<p>Before</p>");
+    target.commands.setEmbed("image");
+    expect(target.getHTML()).not.toContain("data-width");
+    expect(target.getHTML()).not.toContain("data-align");
+  });
+});
+
+describe("embed urls", () => {
+  it("reads YouTube ids from watch, short, embed and share links", () => {
+    for (const url of [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ",
+      "https://youtu.be/dQw4w9WgXcQ?t=10",
+      "https://www.youtube.com/embed/dQw4w9WgXcQ",
+      "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+    ]) {
+      expect(getYouTubeId(url)).toBe("dQw4w9WgXcQ");
+    }
+    expect(getYouTubeId("https://example.com/watch")).toBeNull();
+  });
+
+  it("accepts only http and https links", () => {
+    expect(parseEmbedUrl(" https://example.com/a.png ")).toBe(
+      "https://example.com/a.png"
+    );
+    expect(parseEmbedUrl("ftp://example.com/a.png")).toBeNull();
+    expect(parseEmbedUrl("not a url")).toBeNull();
+  });
+
+  it("detects the media kind from the link", () => {
+    expect(detectEmbedKind("https://youtu.be/dQw4w9WgXcQ")).toBe("youtube");
+    expect(detectEmbedKind("https://example.com/a.MP3")).toBe("audio");
+    expect(detectEmbedKind("https://example.com/a.webp?x=1")).toBe("image");
+    expect(detectEmbedKind("https://example.com/a.webm")).toBe("video");
+    expect(detectEmbedKind("https://example.com/page")).toBeNull();
   });
 });

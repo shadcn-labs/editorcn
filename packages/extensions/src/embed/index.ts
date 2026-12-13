@@ -5,7 +5,13 @@ import type { EmbedAttributes, EmbedOptions } from "./types";
 import { EmbedView } from "./view";
 
 export { embedSlashCommandItem } from "./slash-command-item";
-export type { EmbedAttributes, EmbedOptions } from "./types";
+export type {
+  EmbedAlign,
+  EmbedAttributes,
+  EmbedKind,
+  EmbedOptions,
+} from "./types";
+export { detectEmbedKind, getYouTubeId, parseEmbedUrl } from "./utils";
 
 declare module "@tiptap/core" {
   interface Commands<ReturnType> {
@@ -18,6 +24,12 @@ declare module "@tiptap/core" {
 export const Embed = Node.create<EmbedOptions>({
   addAttributes() {
     return {
+      align: {
+        default: "center",
+        parseHTML: (element) => element.dataset.align || "center",
+        renderHTML: ({ align }) =>
+          align && align !== "center" ? { "data-align": align } : {},
+      },
       node: {
         default: null,
         isRequired: true,
@@ -49,6 +61,19 @@ export const Embed = Node.create<EmbedOptions>({
           return { "data-uri": uri };
         },
       },
+      width: {
+        default: "100%",
+        parseHTML: (element) => {
+          const value = element.dataset.width;
+          if (!value) {
+            return "100%";
+          }
+          const pixels = Number(value);
+          return Number.isFinite(pixels) ? pixels : value;
+        },
+        renderHTML: ({ width }) =>
+          width && width !== "100%" ? { "data-width": String(width) } : {},
+      },
     };
   },
   addCommands() {
@@ -68,7 +93,6 @@ export const Embed = Node.create<EmbedOptions>({
   addOptions() {
     return {
       HTMLAttributes: {},
-      // Supported kinds: audio, image, video and YouTube.
     };
   },
   atom: true,
