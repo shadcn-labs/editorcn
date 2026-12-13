@@ -1,6 +1,7 @@
 import { Node, mergeAttributes } from "@tiptap/core";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
+import { parseEmbedMarkdown, renderEmbedMarkdown } from "./markdown";
 import type { EmbedAttributes, EmbedOptions } from "./types";
 import { EmbedView } from "./view";
 
@@ -97,6 +98,15 @@ export const Embed = Node.create<EmbedOptions>({
   },
   atom: true,
   group: "block",
+  markdownTokenizer: {
+    level: "block",
+    name: "embed",
+    start: (src: string) => src.indexOf('<div data-type="embed"'),
+    tokenize: (src: string) => {
+      const match = parseEmbedMarkdown(src);
+      return match ? { ...match, type: "embed" } : undefined;
+    },
+  },
   name: "embed",
   parseHTML() {
     return [
@@ -108,6 +118,8 @@ export const Embed = Node.create<EmbedOptions>({
       },
     ];
   },
+  parseMarkdown: (token, helpers) =>
+    helpers.createNode("embed", token.attrs as Record<string, unknown>),
   renderHTML({ HTMLAttributes }) {
     return [
       "div",
@@ -116,4 +128,6 @@ export const Embed = Node.create<EmbedOptions>({
       }),
     ];
   },
+  renderMarkdown: (node) =>
+    renderEmbedMarkdown(node.attrs as Partial<EmbedAttributes>),
 });

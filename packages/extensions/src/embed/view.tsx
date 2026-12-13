@@ -22,6 +22,7 @@ import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 
 import { useToolbar } from "../core/context";
+import { useEditable } from "../core/editor-state";
 import type { ExtensionLabelKey } from "../core/labels";
 import { Button } from "../ui/button";
 import { DropdownMenuContent } from "../ui/dropdown-content";
@@ -199,12 +200,16 @@ const EmbedMedia = ({ interactive, kind, uri }: EmbedMediaProps) => {
       );
     }
     default: {
+      const videoId = getYouTubeId(uri);
+      if (!videoId) {
+        return null;
+      }
       return (
         <iframe
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
           className={cn(media, "aspect-video border-0")}
-          src={`https://www.youtube-nocookie.com/embed/${getYouTubeId(uri) ?? ""}`}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
           title="YouTube video"
         />
       );
@@ -313,18 +318,20 @@ const EmbedPlaceholder = ({
   );
 };
 
+type EmbedViewProps = ReactNodeViewProps & { editable: boolean };
+
 const EmbedBlock = ({
   deleteNode,
+  editable,
   editor,
   getPos,
   node,
   selected,
   updateAttributes,
-}: ReactNodeViewProps) => {
+}: EmbedViewProps) => {
   const { labels } = useToolbar();
   const attrs = node.attrs as EmbedAttributes;
   const kind = resolveKind(attrs.node);
-  const editable = editor.isEditable;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<{
     side: number;
@@ -536,10 +543,28 @@ const EmbedBlock = ({
   );
 };
 
+const hasMedia = ({ node, uri }: EmbedAttributes) =>
+  Boolean(uri) && (node !== "youtube" || Boolean(getYouTubeId(uri ?? "")));
+
 export const EmbedView = (props: ReactNodeViewProps) => {
-  const { uri } = props.node.attrs as EmbedAttributes;
-  if (uri) {
-    return <EmbedBlock {...props} />;
+  const { deleteNode, editor, updateAttributes } = props;
+  const editable = useEditable(editor);
+  const guarded = {
+    ...props,
+    deleteNode: () => {
+      if (editor.isEditable) {
+        deleteNode();
+      }
+    },
+    editable,
+    updateAttributes: (attributes: Record<string, unknown>) => {
+      if (editor.isEditable) {
+        updateAttributes(attributes);
+      }
+    },
+  };
+  if (hasMedia(props.node.attrs as EmbedAttributes)) {
+    return <EmbedBlock {...guarded} />;
   }
-  return props.editor.isEditable ? <EmbedPlaceholder {...props} /> : null;
+  return editable ? <EmbedPlaceholder {...guarded} /> : null;
 };

@@ -25,7 +25,7 @@ This installs `extensions/embed`, `extensions/core/` and `extensions/ui/`. URL v
 To install the files manually instead, install these packages and copy the `embed`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
 
 ```bash
-npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react
+npm install @tiptap/core @tiptap/react @tiptap/pm lucide-react clsx tailwind-merge
 ```
 
 ## Usage
@@ -144,3 +144,5 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
   data-align="left"
 ></div>
 ```
+
+With the [Markdown](/docs/extensions/markdown) extension, an embed is written to markdown as this same `<div>` on its own line and read back into an embed node.

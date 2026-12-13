@@ -1,4 +1,5 @@
 import { Editor } from "@tiptap/core";
+import { MarkdownManager } from "@tiptap/markdown";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -104,5 +105,42 @@ describe("embed urls", () => {
     expect(detectEmbedKind("https://example.com/a.webp?x=1")).toBe("image");
     expect(detectEmbedKind("https://example.com/a.webm")).toBe("video");
     expect(detectEmbedKind("https://example.com/page")).toBeNull();
+  });
+});
+
+describe("embed markdown", () => {
+  const manager = new MarkdownManager({ extensions: [StarterKit, Embed] });
+
+  it("round-trips kind, link, width and alignment", () => {
+    const embed = {
+      attrs: {
+        align: "left",
+        node: "video",
+        uri: 'https://example.com/a.mp4?x=1&y="2"',
+        width: 320,
+      },
+      type: "embed",
+    };
+    const markdown = manager.serialize({
+      content: [
+        { content: [{ text: "Intro", type: "text" }], type: "paragraph" },
+        embed,
+      ],
+      type: "doc",
+    });
+    const parsed = manager.parse(markdown);
+    expect(parsed.content?.[1]).toMatchObject(embed);
+  });
+
+  it("keeps an empty placeholder", () => {
+    const embed = { attrs: { node: "youtube", uri: null }, type: "embed" };
+    const parsed = manager.parse(
+      manager.serialize({ content: [embed], type: "doc" })
+    );
+    expect(parsed.content?.[0]).toMatchObject({
+      attrs: { node: "youtube" },
+      type: "embed",
+    });
+    expect(parsed.content?.[0]?.attrs?.uri ?? null).toBeNull();
   });
 });

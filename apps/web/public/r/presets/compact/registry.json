@@ -945,6 +945,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/embed/markdown.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/embed/slash-command-item.ts",
           "type": "registry:component"
         },
