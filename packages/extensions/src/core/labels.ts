@@ -61,6 +61,7 @@ export interface ExtensionLabels {
   embedImageHint: string;
   embedLink: string;
   embedOptions: string;
+  embedPlaceholderHint: string;
   embedUrlPlaceholder: string;
   embedVideo: string;
   embedVideoPlaceholder: string;
@@ -171,6 +172,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   embedImageHint: "Works with any image from the web",
   embedLink: "Embed link",
   embedOptions: "Embed options",
+  embedPlaceholderHint: "Paste a link to embed it",
   embedUrlPlaceholder: "Paste the link...",
   embedVideo: "Video",
   embedVideoPlaceholder: "Add a video",

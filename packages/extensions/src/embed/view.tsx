@@ -119,13 +119,13 @@ const EmbedForm = ({
       className="ext-embed-form grid ec-ext-embed-form"
       onSubmit={handleSubmit}
     >
-      <div className="ext-embed-kinds flex ec-ext-embed-kinds">
+      <div className="ext-embed-kinds grid grid-cols-4 ec-ext-embed-kinds">
         {KIND_ORDER.map((value) => {
           const { Icon, label } = KINDS[value];
           return (
             <Button
               active={value === kind}
-              className="ext-embed-kind flex-1 ec-ext-embed-kind"
+              className="ext-embed-kind min-w-0 ec-ext-embed-kind"
               key={value}
               onClick={() => {
                 setKind(value);
@@ -142,6 +142,7 @@ const EmbedForm = ({
       <Input
         aria-invalid={error ? true : undefined}
         autoFocus
+        className="ext-embed-input ec-ext-embed-input"
         onChange={(event) => {
           setUrl(event.target.value);
           setError(null);
@@ -275,14 +276,25 @@ const EmbedPlaceholder = ({
           <button
             aria-label={labels[placeholder]}
             className={cn(
-              "ext-embed-trigger flex ec-ext-embed-trigger cursor-pointer items-center focus-visible:outline-none [&>svg]:shrink-0",
+              "ext-embed-trigger block w-full ec-ext-embed-trigger cursor-pointer text-left focus-visible:outline-none",
               selected &&
                 "ext-embed-trigger--selected ec-ext-embed-trigger-selected"
             )}
             type="button"
           >
-            <Icon />
-            {labels[placeholder]}
+            <span className="ext-embed-trigger-panel flex ec-ext-embed-trigger-panel items-center">
+              <span className="ext-embed-tile grid shrink-0 ec-ext-embed-tile place-items-center">
+                <Icon />
+              </span>
+              <span className="ext-embed-trigger-text grid min-w-0 ec-ext-embed-trigger-text">
+                <span className="ext-embed-trigger-title ec-ext-embed-trigger-title">
+                  {labels[placeholder]}
+                </span>
+                <span className="ext-embed-trigger-description ec-ext-embed-trigger-description">
+                  {labels.embedPlaceholderHint}
+                </span>
+              </span>
+            </span>
           </button>
         }
       >
@@ -400,17 +412,19 @@ const EmbedBlock = ({
       >
         <div
           className={cn(
-            "ext-embed-frame overflow-hidden ec-ext-embed-frame",
+            "ext-embed-frame ec-ext-embed-frame",
             editable &&
               selected &&
               "ext-embed-frame--selected ec-ext-embed-frame-selected"
           )}
         >
-          <EmbedMedia
-            interactive={!editable || (selected && dragWidth === null)}
-            kind={kind}
-            uri={attrs.uri ?? ""}
-          />
+          <div className="ext-embed-panel overflow-hidden ec-ext-embed-panel">
+            <EmbedMedia
+              interactive={!editable || (selected && dragWidth === null)}
+              kind={kind}
+              uri={attrs.uri ?? ""}
+            />
+          </div>
         </div>
         {editable
           ? [-1, 1].map((side) => (

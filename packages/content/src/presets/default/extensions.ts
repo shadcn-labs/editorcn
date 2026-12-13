@@ -55,27 +55,42 @@ export const extensions = {
   "ec-ext-dropdown-separator": "my-1 h-px bg-border",
   "ec-ext-embed": "my-4",
   "ec-ext-embed-actions":
-    "gap-1 rounded-lg bg-popover p-1 text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60",
+    "gap-1 rounded-xl border border-border/60 bg-popover p-1 text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]",
   "ec-ext-embed-error": "m-0 text-[0.75rem] text-destructive",
-  "ec-ext-embed-form": "gap-2",
+  "ec-ext-embed-form": "gap-2.5",
   "ec-ext-embed-frame":
-    "rounded-md bg-muted [transition:box-shadow_150ms_ease-out]",
-  "ec-ext-embed-frame-selected": "shadow-[0_0_0_2px_var(--ring)]",
+    "rounded-[14px] border border-border/60 bg-muted/50 p-[3px] dark:bg-white/[0.04]",
+  "ec-ext-embed-frame-selected":
+    "[&>.ext-embed-panel]:ring-2 [&>.ext-embed-panel]:ring-primary/80",
   "ec-ext-embed-hint": "m-0 text-center text-[0.75rem] text-muted-foreground",
+  "ec-ext-embed-input": "rounded-lg border-border/60 text-[0.875rem]",
   "ec-ext-embed-kind":
-    "h-7 gap-1.5 rounded-[calc(var(--radius)-6px)] px-2 text-[0.8125rem] font-normal text-muted-foreground hover:bg-transparent hover:text-foreground active:scale-100 data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgba(0,0,0,0.06)] [&>svg]:size-3.5",
-  "ec-ext-embed-kinds": "gap-0.5 rounded-sm bg-muted p-1",
-  "ec-ext-embed-placeholder": "w-full",
-  "ec-ext-embed-popover": "w-md max-w-[min(calc(100vw-2rem),28rem)] p-3",
+    "h-8 gap-1.5 rounded-md border border-transparent px-1.5 text-[0.8125rem] font-medium text-muted-foreground [transition:color_150ms_ease-out,background-color_150ms_ease-out] hover:bg-transparent hover:text-foreground active:scale-100 data-[state=on]:border-border/60 data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:data-[state=on]:bg-accent dark:data-[state=on]:shadow-none [&>svg]:size-3.5",
+  "ec-ext-embed-kinds":
+    "h-9 gap-0.5 rounded-lg bg-muted p-0.5 dark:bg-background",
+  "ec-ext-embed-panel":
+    "rounded-[10px] border border-border/60 bg-card shadow-xs [transition:box-shadow_150ms_ease-out]",
+  "ec-ext-embed-placeholder": "my-2 w-full",
+  "ec-ext-embed-popover":
+    "w-md max-w-[min(calc(100vw-2rem),28rem)] rounded-xl p-3 ring-0 border border-border/60",
   "ec-ext-embed-resize": "w-4",
   "ec-ext-embed-resize-bar":
     "h-12 max-h-[60%] w-1 rounded-full bg-foreground/30 opacity-0 [transition:opacity_150ms_ease-out] group-hover/embed:opacity-100",
   "ec-ext-embed-resize-bar-visible": "opacity-100",
   "ec-ext-embed-submit":
-    "w-full border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_85%,black)] hover:text-primary-foreground",
+    "h-8 w-full rounded-lg border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_85%,black)] hover:text-primary-foreground",
+  "ec-ext-embed-tile":
+    "size-10 rounded-[10px] border-2 border-background bg-muted text-muted-foreground shadow-[0_1px_3px_rgb(0_0_0/0.14)] [&>svg]:size-[18px]",
   "ec-ext-embed-trigger":
-    "w-full gap-3 rounded-md border-none bg-accent p-3 text-left text-[0.875rem] text-accent-foreground [transition:background-color_150ms_ease-out,color_150ms_ease-out,box-shadow_150ms_ease-out] hover:bg-secondary hover:text-secondary-foreground focus-visible:shadow-[0_0_0_2px_var(--ring)] [&>svg]:size-6",
-  "ec-ext-embed-trigger-selected": "shadow-[0_0_0_2px_var(--ring)]",
+    "rounded-[14px] border border-border/60 bg-muted/50 p-[3px] [transition:background-color_150ms_ease-out,box-shadow_150ms_ease-out] hover:bg-muted focus-visible:shadow-[0_0_0_2px_var(--ring)] dark:bg-white/[0.04]",
+  "ec-ext-embed-trigger-description": "text-[0.75rem] text-muted-foreground",
+  "ec-ext-embed-trigger-panel":
+    "gap-3 rounded-[10px] border border-border/60 bg-card p-3 shadow-xs",
+  "ec-ext-embed-trigger-selected":
+    "[&>.ext-embed-trigger-panel]:ring-2 [&>.ext-embed-trigger-panel]:ring-primary/80",
+  "ec-ext-embed-trigger-text": "gap-0.5",
+  "ec-ext-embed-trigger-title":
+    "truncate text-[0.875rem] font-medium text-foreground",
   "ec-ext-emoji-categories": "px-2 pb-1.5",
   "ec-ext-emoji-empty":
     "py-12 text-center text-[0.8125rem] text-muted-foreground",
