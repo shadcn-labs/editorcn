@@ -18,6 +18,8 @@
     "./collaboration/style.css": "./src/collaboration/style.css",
     "./core": "./src/core/index.ts",
     "./core/*": "./src/core/*",
+    "./embed": "./src/embed/index.ts",
+    "./embed-toolbar": "./src/embed/toolbar.tsx",
     "./emoji": "./src/emoji/index.ts",
     "./emoji-picker": "./src/emoji/picker.tsx",
     "./emoji-toolbar": "./src/emoji/toolbar.tsx",

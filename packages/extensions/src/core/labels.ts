@@ -8,9 +8,9 @@ export interface ExtensionLabels {
   aiAccept: string;
   aiAsk: string;
   aiCustom: string;
-  aiFollowUp: string;
   aiDiscard: string;
   aiError: string;
+  aiFollowUp: string;
   aiPlaceholder: string;
   aiRetry: string;
   aiSend: string;
@@ -41,6 +41,7 @@ export interface ExtensionLabels {
   copySource: string;
   deleteColumn: string;
   deleteDiagram: string;
+  deleteEmbed: string;
   deleteImage: string;
   deleteRow: string;
   deleteTable: string;
@@ -52,11 +53,22 @@ export interface ExtensionLabels {
   diagramSource: string;
   duplicate: string;
   editDiagram: string;
-  emptyDiagram: string;
+  embed: string;
+  embedAudio: string;
+  embedAudioPlaceholder: string;
+  embedHint: string;
   embedImage: string;
   embedImageHint: string;
   embedLink: string;
+  embedOptions: string;
+  embedPlaceholderHint: string;
+  embedUrlPlaceholder: string;
+  embedVideo: string;
+  embedVideoPlaceholder: string;
+  embedYouTube: string;
+  embedYouTubePlaceholder: string;
   emoji: string;
+  emptyDiagram: string;
   exportMarkdown: string;
   formatCode: string;
   fullWidth: string;
@@ -67,7 +79,9 @@ export interface ExtensionLabels {
   imageUrlPlaceholder: string;
   importMarkdown: string;
   insertTable: string;
+  invalidEmbedUrl: string;
   invalidImageUrl: string;
+  invalidYouTubeUrl: string;
   language: string;
   languages: string;
   layoutCode: string;
@@ -78,6 +92,7 @@ export interface ExtensionLabels {
   noResults: string;
   removeCallout: string;
   renderingDiagram: string;
+  replaceLink: string;
   resetCalloutIcon: string;
   rowActions: string;
   rows: string;
@@ -137,6 +152,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   copySource: "Copy source",
   deleteColumn: "Delete column",
   deleteDiagram: "Delete",
+  deleteEmbed: "Delete embed",
   deleteImage: "Delete image",
   deleteRow: "Delete row",
   deleteTable: "Delete table",
@@ -148,9 +164,20 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   diagramSource: "Mermaid source",
   duplicate: "Duplicate",
   editDiagram: "Edit",
+  embed: "Embed",
+  embedAudio: "Audio",
+  embedAudioPlaceholder: "Add audio",
+  embedHint: "YouTube links and audio, image or video files",
   embedImage: "Embed image",
   embedImageHint: "Works with any image from the web",
   embedLink: "Embed link",
+  embedOptions: "Embed options",
+  embedPlaceholderHint: "Paste a link to embed it",
+  embedUrlPlaceholder: "Paste the link...",
+  embedVideo: "Video",
+  embedVideoPlaceholder: "Add a video",
+  embedYouTube: "YouTube",
+  embedYouTubePlaceholder: "Add a YouTube video",
   emoji: "Emoji",
   emptyDiagram: "Empty diagram",
   exportMarkdown: "Export Markdown",
@@ -163,7 +190,9 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   imageUrlPlaceholder: "Paste the image link...",
   importMarkdown: "Import Markdown",
   insertTable: "Insert table",
+  invalidEmbedUrl: "Enter a valid link",
   invalidImageUrl: "Please enter a valid URL",
+  invalidYouTubeUrl: "Enter a YouTube video link",
   language: "Language",
   languages: "Languages",
   layoutCode: "Code",
@@ -174,6 +203,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   noResults: "No results",
   removeCallout: "Remove callout",
   renderingDiagram: "Rendering diagram...",
+  replaceLink: "Replace link",
   resetCalloutIcon: "Use default icon",
   rowActions: "Row actions",
   rows: "Rows",

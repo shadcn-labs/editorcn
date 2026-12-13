@@ -1,0 +1,23 @@
+---
+title: "December 13, 2026 - Media embeds"
+description: "A new Embed extension adds audio, image, video and YouTube placeholder blocks that render the media in place once you paste a URL."
+date: "2026-12-13"
+---
+
+The new [Embed extension](/docs/extensions/embed) adds a media placeholder block to the toolbar editor and block editor. Thanks to [Santos Vilanculos](https://github.com/SantosVilanculos) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/embed
+```
+
+## Highlights
+
+- **Placeholder first**: insert a placeholder, switch between Audio, Image, Video and YouTube, then paste a URL. YouTube links and common file endings pick the kind for you, and an invalid URL shows an inline error.
+- **Resize and align**: drag either edge to resize, and use the actions bar to align left, center or right, replace the link, duplicate, reset to full width or delete.
+- **Themed with your preset**: the placeholder, link form and actions bar use the same preset slots as the image extension.
+- **Toolbar and slash command**: an `EmbedToolbar` button and an **Embed** slash item for the block editor.
+- **Portable output**: `getHTML()` writes the real iframe, image, video or audio inside the embed, the [Static Renderer](/docs/static-renderer) shows it framed like the editor, and Markdown keeps it as a `data-*` div.
+
+## Upgrading
+
+Update to `@editorcn/static-renderer@0.7.0` to render embeds outside the editor. See its [changelog](https://github.com/shadcn-labs/editorcn/blob/main/packages/static-renderer/CHANGELOG.md).

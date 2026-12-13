@@ -2,6 +2,7 @@ import { defaultSlashCommandItems } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { aiSlashCommandItem } from "@editorcn/extensions/ai";
 import { calloutSlashCommandItem } from "@editorcn/extensions/callout";
+import { embedSlashCommandItem } from "@editorcn/extensions/embed";
 import { imagePlaceholderSlashCommandItem } from "@editorcn/extensions/image-placeholder";
 import { getMarkdownSlashCommandItems } from "@editorcn/extensions/markdown";
 import { mermaidSlashCommandItem } from "@editorcn/extensions/mermaid";
@@ -17,6 +18,7 @@ export const createSlashItems = (
   imagePlaceholderSlashCommandItem,
   tableSlashCommandItem,
   calloutSlashCommandItem,
+  embedSlashCommandItem,
   toggleSlashCommandItem,
   mermaidSlashCommandItem,
   ...getMarkdownSlashCommandItems(markdownFilename),
