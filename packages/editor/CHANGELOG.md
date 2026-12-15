@@ -1,5 +1,13 @@
 # @editorcn/editor
 
+## 0.6.3
+
+### Changes
+
+- The default variant's frame follows the double-border card: the gray shell has 3px of padding, and the content panel inside it has no border and a small `shadow-xs` in light mode.
+- In dark mode the content panel is darker than the gray shell around it, so the toolbar and footer read as a frame around the writing area instead of one flat surface.
+- The compact, sharp and soft presets keep their bordered, flat look.
+
 ## 0.6.1
 
 ### Fixes
