@@ -70,7 +70,7 @@ export const HomeFreeVsPro = ({ className }: { className?: string }) => (
     </div>
 
     <div className="mt-10 rounded-xl border border-border/60 bg-muted/50 p-1 sm:mt-12">
-      <div className="overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground">
+      <div className="overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">
             What editorcn and editorcn pro include

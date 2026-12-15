@@ -9,6 +9,8 @@ export const editor = {
   "ec-rte-button-size-icon": "size-7",
   "ec-rte-button-size-icon-sm": "size-6",
   "ec-rte-button-size-sm": "h-6 px-2 text-xs",
+  "ec-rte-content-variant-default":
+    "border border-(--rte-hairline) shadow-none dark:bg-[var(--card,var(--background))]",
   "ec-rte-control-button": "h-7 min-w-7 rounded-sm",
   "ec-rte-controls-group-variant-compact":
     "[&>button]:h-6 [&>button]:min-w-6 [&>button]:rounded-sm",
@@ -24,7 +26,7 @@ export const editor = {
   "ec-rte-popover-content": "gap-2 p-2",
   "ec-rte-root-variant-default": "p-0.5",
   "ec-rte-toggle-size-default": "h-7 min-w-7 px-2",
-  "ec-rte-toolbar-sticky-default": "p-0.5",
+  "ec-rte-toolbar-sticky-default": "-mx-1 -mt-1 p-0.5",
   "ec-rte-toolbar-variant-default": "gap-0.5 pb-0.5",
   "ec-rte-toolbar-variant-subtle": "gap-0.5 px-1 py-0.5",
   "ec-rte-tooltip-content": "rounded-sm px-1.5 py-0.5",

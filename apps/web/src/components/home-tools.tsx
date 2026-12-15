@@ -18,7 +18,7 @@ export const HomeTools = ({ className }: { className?: string }) => (
     </div>
 
     <div className="mt-10 rounded-xl border border-border/60 bg-muted/50 p-1 sm:mt-12">
-      <ul className="grid gap-0.5 rounded-lg border border-border/60 bg-card p-1.5 text-card-foreground sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-0.5 rounded-lg border border-border/60 bg-card dark:bg-background/60 p-1.5 text-card-foreground sm:grid-cols-2 lg:grid-cols-3">
         {TOOLS.map((tool) => (
           <li key={tool.slug}>
             <Link

@@ -79,7 +79,7 @@ export const generateMetadata = async (props: {
 const frameClassName = "rounded-xl border border-border/60 bg-muted/50 p-1";
 
 const framePanelClassName =
-  "rounded-lg border border-border/60 bg-card text-card-foreground";
+  "rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground";
 
 const headingClassName = "text-lg font-semibold tracking-tight text-foreground";
 

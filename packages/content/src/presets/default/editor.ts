@@ -72,7 +72,7 @@ export const editor = {
     "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
   "ec-rte-content": "w-full",
   "ec-rte-content-variant-default":
-    "rounded-lg border border-(--rte-hairline) bg-[var(--card,var(--background))]",
+    "rounded-lg bg-[var(--card,var(--background))] shadow-xs dark:bg-background/60 dark:shadow-none",
   "ec-rte-control-button":
     "h-8 min-w-8 rounded-md p-0 transition-[background-color,color,scale] duration-[150ms,150ms,100ms] ease-[ease-out] active:scale-96",
   "ec-rte-controls-group-variant-compact":
@@ -149,7 +149,7 @@ export const editor = {
     "rounded-xl border border-(--rte-hairline) bg-background [--rte-float-shadow:0_8px_30px_-12px_rgb(0_0_0/0.15)] [--rte-hairline:color-mix(in_srgb,var(--border)_60%,transparent)] [--rte-strip:color-mix(in_srgb,var(--muted)_50%,var(--background))] [transition:border-color_150ms_ease-out] [&_.rte-editor-icon]:size-4",
   "ec-rte-root-variant-compact":
     "rounded-lg data-[variant=compact]:[&_.rte-editor-icon]:size-3.5",
-  "ec-rte-root-variant-default": "bg-(--rte-strip) p-1",
+  "ec-rte-root-variant-default": "bg-(--rte-strip) p-[3px]",
   "ec-rte-toggle":
     "gap-1 rounded-md text-xs font-medium transition-all hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted data-[state=on]:bg-muted dark:aria-invalid:ring-destructive/40 [&_svg:not([class*='size-'])]:size-4",
   "ec-rte-toggle-size-default":
@@ -168,7 +168,7 @@ export const editor = {
   "ec-rte-toolbar-sticky":
     "bg-[color-mix(in_srgb,var(--rte-strip)_80%,transparent)] backdrop-blur-lg",
   "ec-rte-toolbar-sticky-default":
-    "-mx-1 -mt-1 rounded-ss-[calc(var(--radius)+3px)] rounded-se-[calc(var(--radius)+3px)] bg-[color-mix(in_srgb,var(--rte-strip)_85%,transparent)] p-1",
+    "-mx-[3px] -mt-[3px] rounded-ss-[calc(var(--radius)+3px)] rounded-se-[calc(var(--radius)+3px)] bg-[color-mix(in_srgb,var(--rte-strip)_85%,transparent)] p-[3px]",
   "ec-rte-toolbar-variant-compact":
     "gap-0.5 rounded-none px-1.5 py-1 first:rounded-ss-[calc(var(--radius)-1px)] first:rounded-se-[calc(var(--radius)-1px)]",
   "ec-rte-toolbar-variant-default":
