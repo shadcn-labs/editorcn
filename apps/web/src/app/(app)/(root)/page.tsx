@@ -124,7 +124,7 @@ export const HomePage = () => (
       <section className="container-wrapper">
         <div className="container">
           <BlockViewer
-            defaultItem="simple-document-editor"
+            defaultItem="email-composer"
             items={SHOWCASE}
             mobileDefaultItem="full-block-editor"
           />
