@@ -79,7 +79,7 @@ const Notes = ({
     <>
       <Header onShare={onShare} titlePlaceholder={titlePlaceholder} />
       <div
-        className="min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-border/60 bg-card"
+        className="min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border border-border/60 bg-card dark:bg-background/60"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) {
             event.preventDefault();
@@ -103,7 +103,7 @@ const Notes = ({
 const Loading = () => (
   <>
     <div className="h-9" />
-    <div className="min-h-96 flex-1 animate-pulse rounded-lg border border-border/60 bg-card motion-reduce:animate-none" />
+    <div className="min-h-96 flex-1 animate-pulse rounded-lg border border-border/60 bg-card dark:bg-background/60 motion-reduce:animate-none" />
   </>
 );
 

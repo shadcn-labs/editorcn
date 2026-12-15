@@ -117,7 +117,7 @@ const NotePageInner = ({
         </span>
       </header>
       <div
-        className="border-border/60 bg-card min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border"
+        className="border-border/60 bg-card dark:bg-background/60 min-h-0 flex-1 cursor-text overflow-y-auto rounded-lg border"
         onMouseDown={(event) => {
           if (event.target === event.currentTarget) {
             event.preventDefault();

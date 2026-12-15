@@ -69,7 +69,7 @@ export const extensions = {
   "ec-ext-embed-kinds":
     "h-9 gap-0.5 rounded-lg bg-muted p-0.5 dark:bg-background",
   "ec-ext-embed-panel":
-    "rounded-[10px] border border-border/60 bg-card shadow-xs [transition:box-shadow_150ms_ease-out]",
+    "rounded-[10px] border border-border/60 bg-card shadow-xs [transition:box-shadow_150ms_ease-out] dark:bg-background/60 dark:shadow-none",
   "ec-ext-embed-placeholder": "my-2 w-full",
   "ec-ext-embed-popover":
     "w-md max-w-[min(calc(100vw-2rem),28rem)] rounded-xl p-3 ring-0 border border-border/60",
@@ -85,7 +85,7 @@ export const extensions = {
     "rounded-[14px] border border-border/60 bg-muted/50 p-[3px] [transition:background-color_150ms_ease-out,box-shadow_150ms_ease-out] hover:bg-muted focus-visible:shadow-[0_0_0_2px_var(--ring)] dark:bg-white/[0.04]",
   "ec-ext-embed-trigger-description": "text-[0.75rem] text-muted-foreground",
   "ec-ext-embed-trigger-panel":
-    "gap-3 rounded-[10px] border border-border/60 bg-card p-3 shadow-xs",
+    "gap-3 rounded-[10px] border border-border/60 bg-card p-3 shadow-xs dark:bg-background/60 dark:shadow-none",
   "ec-ext-embed-trigger-selected":
     "[&>.ext-embed-trigger-panel]:ring-2 [&>.ext-embed-trigger-panel]:ring-primary/80",
   "ec-ext-embed-trigger-text": "gap-0.5",
@@ -203,7 +203,7 @@ export const extensions = {
   "ec-ext-mermaid-message-error": "text-destructive",
   "ec-ext-mermaid-message-idle": "text-muted-foreground",
   "ec-ext-mermaid-panel":
-    "@xl/mermaid:min-h-64 rounded-lg border border-border/60 bg-card",
+    "@xl/mermaid:min-h-64 rounded-lg border border-border/60 bg-card dark:bg-background/60",
   "ec-ext-mermaid-panel-split": "@xl/mermaid:grid-cols-2",
   "ec-ext-mermaid-save":
     "h-7 rounded-lg border-transparent bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground disabled:opacity-50 [@media(hover:none)_and_(pointer:coarse)]:h-9 [@media(hover:none)_and_(pointer:coarse)]:px-3.5 [@media(hover:none)_and_(pointer:coarse)]:text-sm",

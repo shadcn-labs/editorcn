@@ -57,7 +57,7 @@ export const TemplateGallery = ({ exclude }: { exclude?: string }) => (
           className="group flex flex-col rounded-xl border border-border/60 bg-muted/50 p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
           href={`${ROUTES.DOCS_TEMPLATES}/${template.name}`}
         >
-          <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-border/60 bg-card">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60">
             <iframe
               aria-hidden
               className="pointer-events-none absolute top-0 left-0 h-[400%] w-[400%] origin-top-left scale-25 border-0"
