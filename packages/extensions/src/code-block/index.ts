@@ -1,6 +1,7 @@
 import CodeBlockBase from "@tiptap/extension-code-block";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
+import { ignoreWrapperMutation } from "../core/node-view";
 import { createHighlightPlugin } from "./highlight";
 import { CodeBlockView } from "./view";
 
@@ -28,7 +29,9 @@ export const CodeBlock = CodeBlockBase.extend({
   },
 
   addNodeView() {
-    return ReactNodeViewRenderer(CodeBlockView);
+    return ReactNodeViewRenderer(CodeBlockView, {
+      ignoreMutation: ignoreWrapperMutation,
+    });
   },
 
   addProseMirrorPlugins() {
