@@ -15,8 +15,7 @@ export const STARTER_KIT = StarterKit.configure({
 // Server-safe: pass these to generateHTML() to turn the body into email HTML.
 export const EMAIL_EXTENSIONS = [
   STARTER_KIT,
-  // The link menu shows Open, so clicks edit. `rel` and `target` follow the
-  // "Open in new tab" option instead of forcing every link into a new tab.
+  // Null `rel` and `target` let "Open in new tab" set them per link.
   Link.configure({
     HTMLAttributes: { rel: null, target: null },
     openOnClick: false,

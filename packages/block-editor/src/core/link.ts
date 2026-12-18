@@ -4,8 +4,7 @@ import type { Mark, MarkType } from "@tiptap/pm/model";
 import { TextSelection } from "@tiptap/pm/state";
 import type { EditorState } from "@tiptap/pm/state";
 
-// Link behaviour shared by `editor` and `block-editor`. Each package keeps an
-// identical copy of this file (a test checks they match); only the UI differs.
+// Keep identical to the copy in the other editor package; a test checks this.
 
 export interface LinkRange {
   from: number;
@@ -18,12 +17,10 @@ export interface LinkDetails extends LinkRange {
 }
 
 export interface LinkFormTarget extends LinkRange {
-  /** The selection or link already has a link mark. */
   existing: boolean;
   href: string;
   newTab: boolean;
   text: string;
-  /** False when the range spans blocks or holds non-text nodes. */
   textEditable: boolean;
 }
 
@@ -55,12 +52,7 @@ const parseUrl = (value: string) => {
   }
 };
 
-/**
- * Turns what the user typed into an href, or returns `null` when it is not a
- * usable link. Bare domains get `https://`, emails get `mailto:`, and
- * `mailto:`, `tel:`, relative (`/`, `./`, `../`, `?`) and `#anchor` links are
- * kept as typed. `javascript:`, `data:`, `vbscript:` and `file:` are rejected.
- */
+/** Turns typed input into an href, or `null` when it isn't a usable link. */
 export const normalizeLinkHref = (input: string): string | null => {
   const value = input.trim();
   if (!value || /\s/.test(value)) {
@@ -91,7 +83,6 @@ export const normalizeLinkHref = (input: string): string | null => {
 export const getLinkType = (editor: Editor): MarkType | null =>
   editor.schema.marks.link ?? null;
 
-/** Whether the link extension sets `target` for every link, so a per-link toggle can't change it. */
 export const hasForcedLinkTarget = (editor: Editor) => {
   const link = editor.extensionManager.extensions.find(
     (extension) => extension.name === "link"
@@ -109,7 +100,6 @@ const toDetails = (mark: Mark, range: LinkRange): LinkDetails => ({
   to: range.to,
 });
 
-/** The link that covers `pos`, if any. */
 export const getLinkAt = (editor: Editor, pos: number): LinkDetails | null => {
   const type = getLinkType(editor);
   const { doc } = editor.state;
@@ -124,7 +114,6 @@ export const getLinkAt = (editor: Editor, pos: number): LinkDetails | null => {
   return range ? toDetails(mark, range) : null;
 };
 
-/** The link the caret sits in, when the selection is empty. */
 export const getCaretLink = (editor: Editor): LinkDetails | null => {
   const type = getLinkType(editor);
   const { selection, storedMarks } = editor.state;
@@ -155,7 +144,6 @@ const isPlainText = (state: EditorState, { from, to }: LinkRange) => {
   return plain;
 };
 
-/** What the link form edits: the link under the caret, the selection, or a new link at the caret. */
 export const getLinkFormTarget = (
   editor: Editor,
   link?: LinkDetails | null
@@ -193,12 +181,6 @@ interface LinkCommands {
   setLink: (attributes: ReturnType<typeof linkAttributes>) => boolean;
 }
 
-/**
- * Applies `input` to `range` and puts the caret after the link. Changing the
- * text (or adding a link with no selection) replaces the range with the new
- * text and keeps its other marks. Returns false when the link extension
- * rejects the href.
- */
 export const applyLink = (
   editor: Editor,
   range: LinkRange,
@@ -245,7 +227,6 @@ export const applyLink = (
     .run();
 };
 
-/** Removes the link mark from `range` and keeps the text. */
 export const removeLink = (editor: Editor, range: LinkRange): boolean => {
   const type = getLinkType(editor);
   if (!type) {
@@ -262,14 +243,11 @@ export const removeLink = (editor: Editor, range: LinkRange): boolean => {
     .run();
 };
 
-/** Opens `href` in a new tab without giving the page access to this one. */
 export const openLinkHref = (href: string) => {
   window.open(href, "_blank", "noopener,noreferrer");
 };
 
-// Toolbar and bubble menu buttons ask the link menu of their own editor to
-// open its form. Listeners are kept per editor, so several editors on one page
-// never open each other's form.
+// Listeners are kept per editor so editors on one page never open each other's form.
 const formRequests = new WeakMap<Editor, Set<() => void>>();
 
 export const onLinkFormRequest = (editor: Editor, listener: () => void) => {
@@ -281,7 +259,6 @@ export const onLinkFormRequest = (editor: Editor, listener: () => void) => {
   };
 };
 
-/** Opens the link form of this editor's link menu. Returns false when no menu is mounted. */
 export const requestLinkForm = (editor: Editor) => {
   const listeners = formRequests.get(editor);
   if (!listeners?.size) {

@@ -4,12 +4,6 @@ import { useRichTextEditorContext } from "../core/context";
 import { requestLinkForm } from "../core/link";
 import { RichTextEditorControl } from "./control";
 
-/**
- * Toolbar button that opens the link form for the selection or the link under
- * the caret. `RichTextEditor.Content` renders the form next to the text it
- * edits, so Mod+K, this button and the hover card's Edit action all open the
- * same form, and only in this editor.
- */
 export const LinkControl = () => {
   const { editor, editable, icons, labels } = useRichTextEditorContext();
 

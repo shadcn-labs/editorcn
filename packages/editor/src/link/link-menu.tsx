@@ -219,12 +219,6 @@ const LinkForm = ({
   );
 };
 
-/**
- * Link hover card and link form for the toolbar editor. Hovering a link or
- * putting the caret in one shows its URL with Open, Copy, Edit and Remove.
- * Mod+K, the toolbar's link button or Edit open the form. Rendered by
- * `RichTextEditor.Content`.
- */
 export const LinkMenu = () => {
   const { editable, editor, labels } = useRichTextEditorContext();
   const { actions, cardHandlers, cardRef, forcedTarget, view } =

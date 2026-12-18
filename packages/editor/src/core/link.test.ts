@@ -30,7 +30,6 @@ const createEditor = (content: string) => {
   return editor;
 };
 
-/** Position of the first character of `text` in the document. */
 const findText = (editor: Editor, text: string) => {
   let found = -1;
   editor.state.doc.descendants((node, pos) => {

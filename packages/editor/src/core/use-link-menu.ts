@@ -37,8 +37,7 @@ import {
 } from "./link";
 import type { LinkDetails, LinkFormTarget, LinkInput, LinkRange } from "./link";
 
-// The hover card and link form state shared by `editor` and `block-editor`.
-// Each package keeps an identical copy of this file and renders its own UI.
+// Keep identical to the copy in the other editor package; a test checks this.
 
 export type LinkMenuView =
   | { kind: "closed" }
@@ -81,11 +80,6 @@ const clampRange = (editor: Editor, { from, to }: LinkRange) => {
   };
 };
 
-/**
- * Drives the link hover card and link form for one editor: hover and caret
- * detection, Mod+K, Escape, Alt+F10 (moves focus into the card) and the
- * actions. Everything is scoped to `editor`.
- */
 export const useLinkMenu = (editor: Editor | null) => {
   const [hover, setHover] = useState<LinkDetails | null>(null);
   const [caret, setCaret] = useState<LinkDetails | null>(null);
@@ -175,7 +169,6 @@ export const useLinkMenu = (editor: Editor | null) => {
       ?.focus();
   }, []);
 
-  // Editor events: caret tracking, keeping ranges in step with the document.
   useEffect(() => {
     if (!editor || !enabled) {
       return;
@@ -204,7 +197,6 @@ export const useLinkMenu = (editor: Editor | null) => {
     };
   }, [editor, enabled, readCaret]);
 
-  // Toolbar and bubble menu buttons of this editor open the form.
   useEffect(() => {
     if (!editor || !enabled) {
       return;
@@ -214,7 +206,6 @@ export const useLinkMenu = (editor: Editor | null) => {
     });
   }, [editor, enabled, openForm]);
 
-  // Hover detection and keyboard shortcuts, registered on this editor only.
   const handlers = useRef({ dismiss, focusCard, openForm });
   useEffect(() => {
     handlers.current = { dismiss, focusCard, openForm };
@@ -302,7 +293,6 @@ export const useLinkMenu = (editor: Editor | null) => {
     };
   }, [editor, enabled]);
 
-  // Clicking outside an open form closes it.
   useEffect(() => {
     if (!form) {
       return;
@@ -353,7 +343,6 @@ export const useLinkMenu = (editor: Editor | null) => {
   };
 
   const actions = {
-    /** Applies the form. Returns an error key when the URL is not usable. */
     apply: (input: LinkInput): "invalid" | null => {
       if (!(editor && form)) {
         return null;
@@ -403,7 +392,6 @@ const HIDDEN: CSSProperties = {
   visibility: "hidden",
 };
 
-/** Positions the card under `range` and keeps it there while the page scrolls or resizes. */
 export const useLinkMenuPosition = (
   editor: Editor | null,
   range: LinkRange | null

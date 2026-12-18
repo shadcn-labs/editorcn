@@ -237,12 +237,6 @@ export interface LinkMenuProps {
   editor: Editor | null;
 }
 
-/**
- * Link hover card and link form for the block editor. Hovering a link or
- * putting the caret in one shows its URL with Open, Copy, Edit and Remove.
- * Mod+K, the bubble menu's link button or Edit open the form. `BlockEditor`
- * renders one for its editor.
- */
 export const LinkMenu = ({ editor }: LinkMenuProps) => {
   const { labels } = useStrings();
   const { actions, cardHandlers, cardRef, forcedTarget, view } =
