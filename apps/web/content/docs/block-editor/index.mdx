@@ -205,16 +205,33 @@ The default icons come from the `iconLibrary` in your `components.json` (see [Ic
 
 ### Labels
 
-| Key                | Default           | Description              |
-| ------------------ | ----------------- | ------------------------ |
-| `paragraphLabel`   | `"Text"`          | Label for paragraph node |
-| `headingLabel`     | `"Heading"`       | Label for heading nodes  |
-| `bulletListLabel`  | `"Bullet list"`   | Label for bullet list    |
-| `orderedListLabel` | `"Numbered list"` | Label for ordered list   |
-| `taskListLabel`    | `"To-do list"`    | Label for task list      |
-| `blockquoteLabel`  | `"Quote"`         | Label for blockquote     |
-| `codeBlockLabel`   | `"Code"`          | Label for code block     |
-| `dividerLabel`     | `"Divider"`       | Label for divider        |
+| Key                   | Default                               | Description                         |
+| --------------------- | ------------------------------------- | ----------------------------------- |
+| `paragraphLabel`      | `"Text"`                              | Label for paragraph node            |
+| `headingLabel`        | `"Heading"`                           | Label for heading nodes             |
+| `bulletListLabel`     | `"Bullet list"`                       | Label for bullet list               |
+| `orderedListLabel`    | `"Numbered list"`                     | Label for ordered list              |
+| `taskListLabel`       | `"To-do list"`                        | Label for task list                 |
+| `blockquoteLabel`     | `"Quote"`                             | Label for blockquote                |
+| `codeBlockLabel`      | `"Code"`                              | Label for code block                |
+| `dividerLabel`        | `"Divider"`                           | Label for divider                   |
+| `linkLabel`           | `"Link"`                              | Bubble menu link button             |
+| `linkCardLabel`       | `"Link"`                              | Hover card name                     |
+| `linkOpenLabel`       | `"Open link"`                         | Hover card Open button              |
+| `linkCopyLabel`       | `"Copy link"`                         | Hover card Copy button              |
+| `linkCopiedLabel`     | `"Link copied"`                       | Announced after copying             |
+| `linkEditLabel`       | `"Edit link"`                         | Hover card Edit button              |
+| `linkRemoveLabel`     | `"Remove link"`                       | Hover card Remove button            |
+| `linkAddTitle`        | `"Add link"`                          | Link form name for a new link       |
+| `linkEditTitle`       | `"Edit link"`                         | Link form name for an existing link |
+| `linkTextLabel`       | `"Text"`                              | Link form text field                |
+| `linkTextPlaceholder` | `"Link text"`                         | Text field placeholder              |
+| `linkUrlLabel`        | `"URL"`                               | Link form URL field                 |
+| `linkUrlPlaceholder`  | `"example.com or /page"`              | URL field placeholder               |
+| `linkNewTabLabel`     | `"Open in new tab"`                   | New tab checkbox                    |
+| `linkInvalidUrl`      | `"Enter a valid URL, email, or path"` | Invalid URL message                 |
+| `linkSave`            | `"Save"`                              | Link form Save button               |
+| `linkRemove`          | `"Remove"`                            | Link form Remove button             |
 
 ## BlockEditor.Content
 
@@ -238,6 +255,19 @@ A standalone bubble menu component that can be used outside the BlockEditor root
 ```
 
 Extra buttons, such as **Ask AI** from the [AI extension](/docs/extensions/ai), go in the `bubbleMenuItems` prop of `BlockEditor`, or in the children of `BlockEditor.BubbleMenu`. A button can hide the menu by running a transaction with `setMeta("hideBubbleMenu", true)`.
+
+## BlockEditor.LinkMenu
+
+The link hover card and link form. `BlockEditor` already renders it, so you only need it in a layout built without the root. Register the `Link` extension from `@editorcn/block-editor` (with `StarterKit.configure({ link: false })`) so `Mod-K`, URL completion and the new tab option work. See the [Link extension](/docs/editor/link).
+
+```tsx
+import { Link, LinkMenu } from "@editorcn/block-editor";
+
+<>
+  <EditorContent editor={editor} />
+  <LinkMenu editor={editor} />
+</>;
+```
 
 ## BlockEditor.BottomBar
 
@@ -419,9 +449,11 @@ Exported constants:
 | `alignCenterIcon`         | Bubble menu                                              |
 | `alignRightIcon`          | Bubble menu                                              |
 | `linkIcon`                | Bubble menu                                              |
-| `unlinkIcon`              | Bubble menu                                              |
-| `checkIcon`               | Bubble menu                                              |
-| `copyIcon`                | Bubble menu                                              |
+| `unlinkIcon`              | Bubble menu, link hover card                             |
+| `externalLinkIcon`        | Link hover card                                          |
+| `editIcon`                | Link hover card                                          |
+| `checkIcon`               | Bubble menu, link hover card                             |
+| `copyIcon`                | Bubble menu, link hover card                             |
 | `deleteIcon`              | Bubble menu                                              |
 | `dropdownArrowIcon`       | Bubble menu                                              |
 | `codeBlockLanguageIcon`   | Code block language selector                             |
@@ -490,7 +522,7 @@ Select text to see the floating bubble menu with:
 - **Node type selector** — Switch between paragraph, headings, lists, etc. (with icons)
 - **Inline formatting** — Bold, Italic, Underline, Strike, Code (with icons)
 - **Text color** — A single color button opens a dropdown with two stacked grids: **Text color** (when `@tiptap/extension-text-style` + `@tiptap/extension-color` are registered) and **Highlight** (when `@tiptap/extension-highlight` is registered with `multicolor: true`), each with a remove action
-- **Link insertion/removal** — Add or remove links
+- **Link** — Opens the link form for the selection (also `Mod-K`). Hovering a link, or moving the caret into one, shows a card with Open, Copy, Edit and Remove. See the [Link extension](/docs/editor/link)
 - **Text alignment** — Left, Center, Right (with icons)
 
 The bubble menu automatically positions itself near the selection and is styled with your theme's `--popover` tokens. All bubble menu icons can be overridden via the `icons` prop.

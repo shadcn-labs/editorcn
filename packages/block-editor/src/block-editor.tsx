@@ -8,6 +8,7 @@ import { BubbleMenu } from "./bubble-menu";
 import { BlockEditorProvider, useBlockEditorContext } from "./core/context";
 import type { BlockEditorProps } from "./core/types";
 import { IconPlaceholder } from "./icons/icon-placeholder";
+import { LinkMenu } from "./link/link-menu";
 import { cn } from "./ui/utils";
 
 const computePositionConfig = {
@@ -116,6 +117,7 @@ const BlockEditorRoot = ({
       )}
     >
       {children ?? <BlockEditorContent />}
+      <LinkMenu editor={editor} />
     </div>
   </BlockEditorProvider>
 );
@@ -124,4 +126,5 @@ export const BlockEditor = Object.assign(BlockEditorRoot, {
   BottomBar,
   BubbleMenu,
   Content: BlockEditorContent,
+  LinkMenu,
 });

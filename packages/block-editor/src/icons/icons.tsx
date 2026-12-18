@@ -147,6 +147,24 @@ export const DEFAULT_ICONS: BlockEditorIcons = {
       size={12}
     />
   ),
+  editIcon: (
+    <IconPlaceholder
+      lucide="Pencil"
+      tabler="IconPencil"
+      hugeicons="PencilEdit02Icon"
+      phosphor="PencilSimpleIcon"
+      remixicon="RiPencilLine"
+    />
+  ),
+  externalLinkIcon: (
+    <IconPlaceholder
+      lucide="ExternalLink"
+      tabler="IconExternalLink"
+      hugeicons="LinkSquare02Icon"
+      phosphor="ArrowSquareOutIcon"
+      remixicon="RiExternalLinkLine"
+    />
+  ),
   fallbackIcon: (
     <IconPlaceholder
       lucide="FileText"

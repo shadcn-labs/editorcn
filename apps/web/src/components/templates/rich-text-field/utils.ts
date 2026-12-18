@@ -16,7 +16,12 @@ export const STARTER_KIT = StarterKit.configure({
 // Server-safe: pass these to the Static Renderer or generateHTML().
 export const FIELD_EXTENSIONS = [
   STARTER_KIT,
-  Link.configure({ openOnClick: false }),
+  // The link menu shows Open, so clicks edit. `rel` and `target` follow the
+  // "Open in new tab" option instead of forcing every link into a new tab.
+  Link.configure({
+    HTMLAttributes: { rel: null, target: null },
+    openOnClick: false,
+  }),
 ];
 
 export const isSameContent = (a: unknown, b: unknown) =>

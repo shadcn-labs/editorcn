@@ -304,6 +304,46 @@ export const DEFAULT_ICONS: RichTextEditorIcons = {
       {...iconProps}
     />
   ),
+  linkCopiedIcon: (
+    <IconPlaceholder
+      lucide="Check"
+      tabler="IconCheck"
+      hugeicons="Tick01Icon"
+      phosphor="CheckIcon"
+      remixicon="RiCheckLine"
+      {...iconProps}
+    />
+  ),
+  linkCopyIcon: (
+    <IconPlaceholder
+      lucide="Copy"
+      tabler="IconCopy"
+      hugeicons="Copy01Icon"
+      phosphor="CopyIcon"
+      remixicon="RiFileCopyLine"
+      {...iconProps}
+    />
+  ),
+  linkEditIcon: (
+    <IconPlaceholder
+      lucide="Pencil"
+      tabler="IconPencil"
+      hugeicons="PencilEdit02Icon"
+      phosphor="PencilSimpleIcon"
+      remixicon="RiPencilLine"
+      {...iconProps}
+    />
+  ),
+  linkOpenIcon: (
+    <IconPlaceholder
+      lucide="ExternalLink"
+      tabler="IconExternalLink"
+      hugeicons="LinkSquare02Icon"
+      phosphor="ArrowSquareOutIcon"
+      remixicon="RiExternalLinkLine"
+      {...iconProps}
+    />
+  ),
   orderedListControlIcon: (
     <IconPlaceholder
       lucide="ListOrdered"

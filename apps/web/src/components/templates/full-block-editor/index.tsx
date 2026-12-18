@@ -2,6 +2,7 @@
 
 import {
   BlockEditor,
+  Link,
   SlashCommand,
   getSlashCommandSuggestion,
 } from "@editorcn/block-editor";
@@ -25,7 +26,6 @@ import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { Toggle } from "@editorcn/extensions/toggle";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
-import { Link } from "@tiptap/extension-link";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { TaskItem } from "@tiptap/extension-task-item";
 import { TaskList } from "@tiptap/extension-task-list";
@@ -107,12 +107,7 @@ const FullBlockEditorInner = ({
         heading: "People",
         items: searchUsers,
       }),
-      Link.configure({
-        autolink: true,
-        defaultProtocol: "https",
-        openOnClick: true,
-        protocols: ["http", "https"],
-      }),
+      Link.configure({ autolink: true }),
     ],
     immediatelyRender: false,
     onUpdate: ({ editor: current }) => onChange?.(current.getJSON()),
