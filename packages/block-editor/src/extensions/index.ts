@@ -1,3 +1,4 @@
+export { Link } from "./link";
 export { SlashCommand, slashCommandPluginKey } from "./slash-command/index";
 export {
   getSlashCommandSuggestion,

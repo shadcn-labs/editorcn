@@ -189,11 +189,23 @@
           "type": "registry:component"
         },
         {
+          "path": "block-editor/core/link.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "block-editor/core/types.ts",
           "type": "registry:component"
         },
         {
+          "path": "block-editor/core/use-link-menu.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "block-editor/extensions/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "block-editor/extensions/link.ts",
           "type": "registry:component"
         },
         {
@@ -222,6 +234,10 @@
         },
         {
           "path": "block-editor/icons/language-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "block-editor/link/link-menu.tsx",
           "type": "registry:component"
         },
         {
@@ -758,7 +774,15 @@
           "type": "registry:component"
         },
         {
+          "path": "editor/core/link.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "editor/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "editor/core/use-link-menu.ts",
           "type": "registry:component"
         },
         {
@@ -783,6 +807,10 @@
         },
         {
           "path": "editor/icons/language-icons.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "editor/link/link-menu.tsx",
           "type": "registry:component"
         },
         {
@@ -1149,7 +1177,6 @@
         "@tiptap/core@>=3.0.0 <4",
         "@tiptap/extension-color@>=3.0.0 <4",
         "@tiptap/extension-highlight@>=3.0.0 <4",
-        "@tiptap/extension-link@>=3.0.0 <4",
         "@tiptap/extension-placeholder@>=3.0.0 <4",
         "@tiptap/extension-task-item@>=3.0.0 <4",
         "@tiptap/extension-task-list@>=3.0.0 <4",

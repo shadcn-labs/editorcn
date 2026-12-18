@@ -41,6 +41,7 @@
     "@remixicon/react": "^4.9.0",
     "@tabler/icons-react": "^3.48.0",
     "@types/react": "^19",
+    "@types/react-dom": "^19",
     "tsup": "^8.4.0",
     "typescript": "^5"
   },
