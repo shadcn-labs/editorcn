@@ -26,9 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(post.data.date),
     url: `${baseUrl}${post.url}`,
   }));
-  const latestPost = posts
+  const [latestPost] = posts
     .map((post) => new Date(post.data.date))
-    .toSorted((a, b) => b.getTime() - a.getTime())[0];
+    .toSorted((a, b) => b.getTime() - a.getTime());
 
   return [
     { url: baseUrl },

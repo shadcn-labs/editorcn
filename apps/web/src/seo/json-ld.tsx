@@ -177,6 +177,7 @@ export const SoftwareApplicationJsonLd = () => (
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       applicationCategory: "DeveloperApplication",
+      codeRepository: LINK.GITHUB,
       description: SITE.DESCRIPTION.LONG,
       name: SITE.NAME,
       offers: {
@@ -184,7 +185,6 @@ export const SoftwareApplicationJsonLd = () => (
         price: "0",
         priceCurrency: "USD",
       },
-      codeRepository: LINK.GITHUB,
       operatingSystem: "Web",
       publisher: ORGANIZATION,
       sameAs: [LINK.GITHUB],
