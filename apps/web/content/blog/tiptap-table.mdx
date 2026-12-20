@@ -1,0 +1,287 @@
+---
+title: "Tiptap Table: Add Resizable Tables to a React Editor"
+description: Add a Tiptap table to a React editor with @tiptap/extension-table. Insert from a grid, add rows and columns, merge cells, resize, then save and render.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+A Tiptap table comes from `@tiptap/extension-table`, which adds the table, row, header and cell nodes plus commands like `insertTable`, `addRowAfter` and `mergeCells`. What it doesn't add is any UI. There's no button to insert a table, no menu to add a column, and no styling, so a new table shows up as an invisible grid of paragraphs.
+
+This guide adds **tables to a React rich text editor** with the [editorcn Table extension](/docs/extensions/table). It wraps Tiptap's table with a Notion-style grid picker, row and column menus, resizable columns and shadcn/ui styles. Then you'll save tables, render them on a public page and style them to match your theme.
+
+<ExtensionPreview slug="table" editor="toolbar" />
+
+In this guide you'll:
+
+1. Install the Table extension
+2. Add the table toolbar and the row and column handles
+3. Change the defaults and use the table commands in code
+4. Learn the keyboard shortcuts
+5. Save tables and render them with the Static Renderer
+6. Style tables on the page
+
+## What @tiptap/extension-table gives you
+
+The upstream extension is the engine. It's built on `prosemirror-tables`, so it handles the hard parts: cell selection across rows, merged cells with `colspan` and `rowspan`, column widths and keyboard movement between cells. In Tiptap 3, `@tiptap/extension-table` also exports a `TableKit` that bundles the table, row, cell and header nodes.
+
+Everything you see on screen is yours to build: the insert button, the menus, the hover handles and the CSS. That's the part editorcn fills in. Its `Table` extends Tiptap's `Table`, registers the row, cell and header nodes for you, and ships the controls as source files in your project.
+
+## Prerequisites
+
+- A shadcn/ui app with the [toolbar editor](/docs/editor) or the [block editor](/docs/block-editor). The [rich text editor guide](/blog/shadcn-rich-text-editor) covers the setup.
+- Tiptap 3. The extension uses `@tiptap/extension-table` 3.x.
+
+## Step 1: Install the Table extension
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/table.json"
+```
+
+This adds `components/extensions/table` with the extension, the toolbar control, the hover overlay and `style.css`. It installs `@tiptap/extension-table`, `@tiptap/extension-table-row`, `@tiptap/extension-table-cell` and `@tiptap/extension-table-header`, and adds the menu animations to the CSS file that imports `tailwindcss`.
+
+## Step 2: Add the toolbar and the row and column handles
+
+Register `Table`, put `TableToolbar` in a toolbar group and render `TableHoverOverlay` inside the content area:
+
+```tsx title="components/doc-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { Table } from "@/components/extensions/table";
+import { TableHoverOverlay } from "@/components/extensions/table/table-hover-overlay";
+import { TableToolbar } from "@/components/extensions/table/toolbar";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/table/style.css";
+
+export function DocEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, Table],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <RichTextEditor.Italic />
+        </RichTextEditor.ControlsGroup>
+        <RichTextEditor.ControlsGroup>
+          <TableToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content>
+        <TableHoverOverlay editor={editor} />
+      </RichTextEditor.Content>
+    </RichTextEditor>
+  );
+}
+```
+
+Here's what each part does:
+
+- **The grid picker.** Outside a table, the toolbar button opens a grid. Drag or hover across it to pick a size and click to insert. The grid starts at 6 by 6 and grows as you reach its edge, up to 10 by 10.
+- **The table menu.** With the cursor inside a table, the same control lists the actions for the table: add rows and columns, delete them, merge or split cells, toggle the header row and delete the table. Actions that can't run, such as merging a single cell, are disabled.
+- **The hover handles.** `TableHoverOverlay` shows a handle above the hovered column and to the left of the hovered row. Each opens that row's or column's actions, so people can edit a table without going back to the toolbar.
+
+### In the block editor
+
+The block editor has no toolbar, so insert tables from the slash menu with `tableSlashCommandItem`, and render the overlay next to the editor in a `relative` container:
+
+```tsx
+import { Table, tableSlashCommandItem } from "@/components/extensions/table";
+
+// extensions
+SlashCommand.configure({
+  suggestion: getSlashCommandSuggestion([tableSlashCommandItem]),
+});
+```
+
+```tsx
+<div className="relative">
+  <BlockEditor editor={editor} />
+  <TableHoverOverlay editor={editor} />
+</div>
+```
+
+Type `/table` and a 3 by 3 table with a header row appears. Don't put `overflow-hidden` on the wrapper, or the bubble menu and the handles get clipped.
+
+## Step 3: Change the defaults and use the commands
+
+`Table.configure()` takes editorcn's options and every option of `@tiptap/extension-table`:
+
+```tsx
+Table.configure({
+  defaultCols: 4,
+  defaultRows: 5,
+  withHeaderRow: true,
+  resizable: true,
+  HTMLAttributes: { class: "pricing-table" },
+});
+```
+
+- **`defaultCols` and `defaultRows`**: the size used by the slash command and by `insertTableWithHeader()`. Both default to 3.
+- **`withHeaderRow`**: give those tables a header row. On by default. The toolbar's grid picker always adds one.
+- **`resizable`**: drag the right edge of a column to resize it. On by default.
+
+The extension adds three commands of its own:
+
+```tsx
+editor.commands.insertTableWithHeader();
+editor.commands.moveColumn(0, 2);
+editor.commands.moveRow(1, 3);
+```
+
+`insertTableWithHeader()` inserts a table with your defaults. `moveColumn` and `moveRow` reorder by index and keep column widths. They act on the first table in the document, so they suit single-table documents, or serve as a starting point for drag-to-reorder controls of your own. To move a whole table, use the block editor's drag handle, which drags it like any other block.
+
+The upstream commands all work as usual, which is handy for your own buttons:
+
+```tsx
+editor.chain().focus().insertTable({ rows: 2, cols: 3 }).run();
+editor.chain().focus().addColumnAfter().run();
+editor.chain().focus().deleteRow().run();
+editor.chain().focus().mergeCells().run();
+editor.chain().focus().toggleHeaderRow().run();
+```
+
+Check `editor.can().mergeCells()` before showing a merge button, so it only appears when two or more cells are selected.
+
+## Step 4: Keyboard shortcuts
+
+Tiptap's table extension brings its own keys:
+
+| Key           | Action                                                  |
+| ------------- | ------------------------------------------------------- |
+| `Tab`         | Move to the next cell. In the last cell, add a new row. |
+| `Shift+Tab`   | Move to the previous cell                               |
+| `Shift+Arrow` | Extend a cell selection                                 |
+| `Backspace`   | With every cell selected, delete the table              |
+
+`StarterKit` includes the gap cursor, so you can click just above or below a table to place the cursor next to it. That's how people add a paragraph after a table that ends the document.
+
+## Step 5: Save tables and render them
+
+Tables are ordinary nodes, so `editor.getJSON()` and `editor.getHTML()` include them. In JSON, a table holds rows, and each row holds `tableHeader` or `tableCell` nodes:
+
+```json
+{
+  "type": "table",
+  "content": [
+    {
+      "type": "tableRow",
+      "content": [
+        {
+          "type": "tableHeader",
+          "attrs": { "colspan": 1, "rowspan": 1, "colwidth": [200] },
+          "content": [{ "type": "paragraph" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+A resized column stores its width in `colwidth`, in pixels. Merged cells use `colspan` and `rowspan`. In HTML, Tiptap writes a `<colgroup>` with the widths and puts every row in `<tbody>`, with header cells as `<th>`.
+
+To show saved tables without loading the editor, use the [Static Renderer](/docs/static-renderer):
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+For JSON, pass `Table` with the rest of your extensions. Every node in the document must be registered, or rendering throws:
+
+```tsx title="app/docs/[id]/page.tsx"
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { Table } from "@/components/extensions/table";
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+
+export default async function DocPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const doc = await getDoc(id);
+
+  return <StaticRenderer content={doc.json} extensions={[StarterKit, Table]} />;
+}
+```
+
+The extension's main file has no React code, so it imports safely in a server component. For HTML, pass the string instead. The built-in sanitizer keeps tables, `colgroup`, `colspan`, `rowspan`, `colwidth` and the width styles, and strips anything that could run code.
+
+If you also use the [Markdown extension](/docs/extensions/markdown), tables are written as GFM tables. Markdown has no merged cells or column widths, so keep JSON or HTML as the stored format when you need them.
+
+## Step 6: Style tables on the page
+
+In the editor, `extensions/table/style.css` styles cells with your theme: `--border` for the grid, `--muted` for header cells and `--accent` for selected cells. Columns default to 8rem, and a wide table scrolls sideways instead of squeezing its columns.
+
+The Static Renderer styles tables in its `block` preset, which is its default. The `document` preset, the one for toolbar editor output, has no table rules. Render with `preset="block"`, or add table styles under your own class:
+
+```css title="app/globals.css"
+.post .editorcn-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.post .editorcn-content th,
+.post .editorcn-content td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.post .editorcn-content th {
+  background: var(--muted);
+  font-weight: 600;
+}
+```
+
+```tsx
+<StaticRenderer
+  className="post"
+  content={doc.json}
+  extensions={[StarterKit, Table]}
+  preset="document"
+/>
+```
+
+`display: block` with `overflow-x: auto` lets a wide table scroll inside the post instead of widening the page. Including `.editorcn-content` in the selector makes the rules more specific than the preset's.
+
+## FAQ
+
+### How do I add a table to a Tiptap editor?
+
+Register a table extension and give people a way to insert one. With editorcn, add `Table` to your extensions and `TableToolbar` to the toolbar. In code, call `editor.commands.insertTable({ rows: 3, cols: 3, withHeaderRow: true })` or `insertTableWithHeader()`.
+
+### Is @tiptap/extension-table free?
+
+Yes. It's part of Tiptap's open source core and MIT licensed. editorcn's Table extension is MIT licensed as well.
+
+### Can users resize table columns?
+
+Yes. Resizing is on by default in editorcn's `Table`. Drag the right edge of a column, and the width is saved in the cell's `colwidth` attribute.
+
+### Can I drag rows and columns in a Tiptap table?
+
+Not with the mouse out of the box. Use `moveRow` and `moveColumn` to reorder them in code and build your own drag controls on top. Whole tables can be dragged in the block editor with the block drag handle.
+
+### How do I merge cells?
+
+Select two or more cells by dragging across them or with <kbd>Shift</kbd> and the arrow keys, then choose **Merge cells** from the table menu. `splitCell()` undoes it.
+
+## Next steps
+
+- [Table extension docs](/docs/extensions/table): every option and command
+- [Static Renderer](/docs/static-renderer): render saved tables on any page
+- [Tiptap JSON to HTML (and back)](/blog/tiptap-json-to-html): choose a storage format
+- [How to build a Notion-style editor in React](/blog/notion-style-editor-react): tables from the slash menu

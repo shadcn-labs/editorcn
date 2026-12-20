@@ -1,0 +1,268 @@
+---
+title: "Tiptap JSON to HTML (and Back): Save and Render Editor Content"
+description: Convert Tiptap JSON to HTML and HTML to JSON with getJSON, getHTML, generateHTML and generateJSON. Learn which output to store and how to render it safely.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+To turn Tiptap JSON into HTML, call `generateHTML(json, extensions)` from `@tiptap/html`. To go the other way, call `generateJSON(html, extensions)`. Inside a running editor you don't need either: `editor.getJSON()` and `editor.getHTML()` return the current document in each format, and `editor.commands.setContent()` loads either one back.
+
+The details are where people get stuck. Which format should go in the database? Why does HTML lose its classes after a round trip? Why does a saved document load as an empty page? This guide covers Tiptap's output formats, converting both ways on the server and in the browser, and rendering saved content safely with the editorcn [Static Renderer](/docs/static-renderer).
+
+<StaticRendererDemo />
+
+The panes under the editor render the same document twice, once from its HTML and once from its JSON.
+
+In this guide you'll:
+
+1. Compare Tiptap's output formats
+2. Decide what to store
+3. Save and load JSON from a React editor
+4. Convert JSON to HTML and HTML to JSON
+5. Render saved content on a page without an editor
+
+## Tiptap's output formats
+
+Tiptap keeps the document as a ProseMirror tree. Every output is a view of that tree:
+
+| Method                 | Returns                           | Good for                                |
+| ---------------------- | --------------------------------- | --------------------------------------- |
+| `editor.getJSON()`     | A JSON document                   | Storing, validating, transforming       |
+| `editor.getHTML()`     | An HTML string                    | Emails, RSS, systems that expect HTML   |
+| `editor.getText()`     | Plain text                        | Search indexes, previews, notifications |
+| `editor.getMarkdown()` | Markdown, with `@tiptap/markdown` | Files, AI prompts, git-friendly content |
+
+The JSON looks like this. Every node has a `type`, block nodes hold more nodes in `content`, settings such as a heading level go in `attrs`, and formatting is a list of `marks` on text:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 2 },
+      "content": [{ "type": "text", "text": "Release notes" }]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "Now with " },
+        { "type": "text", "marks": [{ "type": "bold" }], "text": "tables" }
+      ]
+    }
+  ]
+}
+```
+
+The same document from `getHTML()` is `<h2>Release notes</h2><p>Now with <strong>tables</strong></p>`. The [serialization format docs](/docs/editor/serialization-format) list the HTML each node and mark produces.
+
+An empty editor still has one empty paragraph, so `getHTML()` returns `<p></p>` rather than an empty string. Use `editor.isEmpty` to check for an empty document before you save or validate.
+
+## Store JSON, render HTML
+
+Store JSON in most cases:
+
+- **It's structured.** You can validate it, count words, find every mention or rewrite every image URL by walking the tree, without parsing HTML.
+- **It's what the editor works in.** Loading JSON skips HTML parsing, so the document comes back exactly as it was saved.
+- **It's safer to render.** The Static Renderer turns JSON into React elements, so a stored document can't inject a script tag.
+
+Store HTML when another system needs it, such as a CMS field, an email template or a search engine that indexes HTML. A common middle ground is to keep JSON as the source and save generated HTML next to it as a cache.
+
+## Prerequisites
+
+- A React app with a Tiptap editor. editorcn's [toolbar editor](/docs/editor) or [block editor](/docs/block-editor) both work, and the [rich text editor guide](/blog/shadcn-rich-text-editor) covers the setup.
+- Tiptap 3.
+
+## Step 1: Keep your extensions in one file
+
+Every conversion in this guide needs the list of extensions the editor uses. Tiptap only understands the nodes and marks those extensions define, so a mismatched list drops content or throws. Put the list in a file with no React code, so the server can import it too:
+
+```ts title="lib/editor-extensions.ts"
+import { Image } from "@tiptap/extension-image";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { Table } from "@/components/extensions/table";
+
+export const EXTENSIONS = [StarterKit, Image, Table];
+```
+
+The editorcn templates do the same thing in their `utils.ts` files. Add UI-only extensions, such as a placeholder or a slash menu, in the editor component instead, since they don't change the document.
+
+## Step 2: Save and load JSON in the editor
+
+Send the JSON to your server when the document changes:
+
+```tsx title="components/post-editor.tsx"
+"use client";
+
+import type { JSONContent } from "@tiptap/core";
+import { useEditor } from "@tiptap/react";
+
+import { RichTextEditor } from "@/components/editor";
+import { EXTENSIONS } from "@/lib/editor-extensions";
+
+import { savePost } from "./actions";
+
+import "@/components/editor/style.css";
+
+export function PostEditor({
+  id,
+  content,
+}: {
+  id: string;
+  content: JSONContent;
+}) {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: EXTENSIONS,
+    content,
+    onUpdate: ({ editor }) => {
+      savePost(id, structuredClone(editor.getJSON()));
+    },
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+Two details matter here:
+
+- **`structuredClone`**: ProseMirror keeps `attrs` in objects with a null prototype, which React can't pass to a server action. Cloning makes them plain objects. The [Email Composer](/docs/templates/email-composer) template does the same before it sends.
+- **Saving on every keystroke** is fine for a demo. In an app, debounce the call or save on blur.
+
+To replace the document later, for example after fetching another version, call `setContent`:
+
+```ts
+editor.commands.setContent(json, { emitUpdate: false });
+editor.commands.setContent(html, { emitUpdate: false });
+```
+
+`emitUpdate: false` keeps the load from firing `onUpdate`, so loading a document doesn't save it straight back.
+
+If the JSON contains a node type your extensions don't define, Tiptap logs a warning and loads an empty document instead. That's how a saved post seems to vanish after you remove an extension. Pass `errorOnInvalidContent: true` to get an error you can catch and report, as the converter tools on this site do.
+
+## Step 3: Convert Tiptap JSON to HTML
+
+`@tiptap/html` converts without an editor instance:
+
+```bash
+npm install @tiptap/html
+```
+
+```ts title="app/posts/actions.ts"
+"use server";
+
+import type { JSONContent } from "@tiptap/core";
+import { generateHTML } from "@tiptap/html";
+
+import { EXTENSIONS } from "@/lib/editor-extensions";
+
+export async function savePost(id: string, content: JSONContent) {
+  const html = generateHTML(content, EXTENSIONS);
+  await db.post.update({ where: { id }, data: { content, html } });
+}
+```
+
+`generateHTML` runs each node's `renderHTML`, the same code `editor.getHTML()` uses, so the output matches the editor's. It works on the server and in the browser. For plain text, `generateText(content, EXTENSIONS)` from `@tiptap/core` builds it from the same JSON.
+
+The output is bare HTML with no classes or styles. Styling it is a separate step, covered in Step 5. For email, which needs inline styles, see [how to send Tiptap content as email HTML](/blog/tiptap-email-html).
+
+## Step 4: Convert HTML to Tiptap JSON
+
+`generateJSON` parses HTML against the same schema:
+
+```ts
+import { generateJSON } from "@tiptap/html";
+
+import { EXTENSIONS } from "@/lib/editor-extensions";
+
+const json = generateJSON(post.html, EXTENSIONS);
+```
+
+This is how you migrate a database from HTML to JSON: loop over the rows, convert each one and save the result. Run it on a copy first and compare a few documents, because the conversion keeps only what the schema knows.
+
+### Why HTML changes after a round trip
+
+Tiptap doesn't keep raw HTML. Each node and mark has `parseHTML` rules that say which tags it reads. Anything no rule matches is dropped or turned into a paragraph, so wrapper `div`s, classes and unknown inline styles disappear.
+
+To keep an extra value, add an attribute with its own `parseHTML` and `renderHTML`. editorcn's [Code Block](/docs/extensions/code-block) keeps its caption through HTML this way:
+
+```ts
+caption: {
+  default: null,
+  parseHTML: (element) => element.dataset.caption ?? null,
+  renderHTML: (attributes) =>
+    attributes.caption === null
+      ? {}
+      : { "data-caption": attributes.caption },
+},
+```
+
+`renderHTML` writes `data-caption` into the HTML and `parseHTML` reads it back, so the value survives `getHTML()`, `generateJSON()` and pasting.
+
+To see what survives without writing code, paste into the free converters: [HTML to Tiptap JSON](/tools/html-to-tiptap-json), [Tiptap JSON to HTML](/tools/tiptap-json-to-html) and [Markdown to Tiptap JSON](/tools/markdown-to-tiptap-json). They run in your browser with a headless editor, so nothing is uploaded.
+
+## Step 5: Render saved content safely
+
+To show a post, you don't need an editor or `generateHTML`. The Static Renderer takes either format and renders styled, read-only output in a server component:
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+```tsx title="app/posts/[id]/page.tsx"
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+import { EXTENSIONS } from "@/lib/editor-extensions";
+
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const post = await getPost(id);
+
+  return <StaticRenderer content={post.content} extensions={EXTENSIONS} />;
+}
+```
+
+- **JSON** renders through React, never as raw HTML, so it's the safest choice for content users write.
+- **HTML** is inserted with `dangerouslySetInnerHTML`, so the renderer sanitizes it by default. The sanitizer keeps the tags and attributes the editors produce and strips scripts, event handlers and `javascript:` URLs. Pass `content={post.html}` and leave out `extensions`.
+
+Treat HTML from `generateHTML` like any other user HTML. Whoever calls your API can send any JSON, so sanitize the result before you put it in a page yourself. The renderer exports its sanitizer as `sanitizeHtml` if you render HTML without the component.
+
+Use `preset="document"` for content from the toolbar editor and the default `"block"` preset for the block editor, so the page matches what the author saw.
+
+## FAQ
+
+### How do I get HTML from a Tiptap editor?
+
+Call `editor.getHTML()`. Outside an editor, use `generateHTML(json, extensions)` from `@tiptap/html` with the extensions your editor uses.
+
+### How do I convert HTML to Tiptap JSON?
+
+Use `generateJSON(html, extensions)` from `@tiptap/html`, or load the HTML with `editor.commands.setContent(html)` and read `editor.getJSON()`. Both parse the HTML against your extensions.
+
+### Should I store Tiptap JSON or HTML?
+
+JSON, in most cases. It's structured, loads back exactly, and renders through React without raw HTML. Generate HTML when another system needs it.
+
+### Why does my saved content load as an empty editor?
+
+The JSON probably has a node or mark type that isn't in the editor's extensions, so Tiptap falls back to an empty document. Register the missing extension, and pass `errorOnInvalidContent: true` to `setContent` to surface the error.
+
+### Can I render Tiptap JSON without loading the editor?
+
+Yes. The [Static Renderer](/docs/static-renderer) renders JSON or HTML as React in a server component, with the same styles as the editor.
+
+## Next steps
+
+- [Static Renderer docs](/docs/static-renderer): props, custom nodes and syntax highlighting
+- [Serialization format](/docs/editor/serialization-format): the HTML and JSON for every node
+- [Tiptap JSON to HTML converter](/tools/tiptap-json-to-html): inspect a stored document
+- [How to send Tiptap content as email HTML](/blog/tiptap-email-html)
