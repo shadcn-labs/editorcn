@@ -1,0 +1,377 @@
+---
+title: How to Build a Notion-Style Editor in React with Tiptap
+description: Build a Notion-like block editor in React with Tiptap and shadcn/ui. Slash commands, drag handles, toggles, callouts and custom blocks, saved as Tiptap JSON.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+Notion changed what people expect from a text box. Type `/` and pick a block. Grab the handle on the left and drag a paragraph somewhere else. Select a word and a small menu appears. Once users have seen that, a fixed toolbar feels dated.
+
+[Tiptap](https://tiptap.dev/) can do all of it, but none of it comes in the box. The slash menu, the drag handle, the bubble menu and the block actions are UI you build yourself. This guide skips that work with the [editorcn block editor](/docs/block-editor), a **shadcn block editor** built on Tiptap that you install with the shadcn CLI and own as source code.
+
+<TemplateShowcase name="full-block-editor" />
+
+In this guide you'll:
+
+1. Install the block editor
+2. Render a Notion-style editor in React
+3. Add tables, images, callouts and toggles to the slash menu
+4. Write your own slash command
+5. Save the document and render it on a public page
+
+## What makes an editor feel like Notion
+
+A Notion-like block editor usually has five parts:
+
+- **A slash menu**: type `/` to insert a heading, list, quote, code block or anything else.
+- **Drag handles**: a grip next to each block that moves it up or down the page.
+- **A bubble menu**: formatting buttons that appear over selected text instead of in a toolbar.
+- **Markdown shortcuts**: `# ` for a heading, `- ` for a list, `[] ` for a task.
+- **Rich blocks**: toggles, callouts, tables and images, not just paragraphs.
+
+The editorcn block editor ships the first four in one component, and the [editorcn extensions](/docs/extensions) cover the blocks.
+
+## Prerequisites
+
+- React 18 or 19 with shadcn/ui and Tailwind CSS v4. Run `npx shadcn@latest init` if you haven't.
+- An `iconLibrary` of `lucide`, `tabler`, `hugeicons`, `phosphor` or `remixicon` in `components.json`. The block editor's icons follow it.
+- The editorcn registry in `components.json`:
+
+```json title="components.json"
+{
+  "registries": {
+    "@editorcn": "https://www.rtecn.space/r/styles/{style}/{name}.json"
+  }
+}
+```
+
+## Step 1: Install the block editor
+
+```bash
+npx shadcn@latest add @editorcn/block-editor
+```
+
+The CLI copies the editor into `components/block-editor/` and installs Tiptap v3 along with the suggestion and drag handle packages. Import its styles after your shadcn globals, because the editor reads your theme variables:
+
+```tsx title="app/layout.tsx"
+import "@/app/globals.css";
+import "@/components/block-editor/style.css";
+```
+
+<Callout title="Seeing an icon-placeholder error?">
+  Older projects may have `"iconLibrary": "radix"`, which the CLI can't map, so
+  the build fails on `./icon-placeholder`. Set it to `"lucide"` (and install
+  `lucide-react`), then add the block editor again.
+</Callout>
+
+## Step 2: Render a Notion-style editor in React
+
+`BlockEditor` takes a Tiptap editor from `useEditor`. Add `SlashCommand` to the extensions to turn on the `/` menu:
+
+```tsx title="components/notes-editor.tsx"
+"use client";
+
+import { Placeholder } from "@tiptap/extension-placeholder";
+import { TaskItem } from "@tiptap/extension-task-item";
+import { TaskList } from "@tiptap/extension-task-list";
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+
+function NotesEditorInner() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      Placeholder.configure({ placeholder: "Type / for commands..." }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      SlashCommand.configure({ suggestion: getSlashCommandSuggestion() }),
+    ],
+  });
+
+  return (
+    <div className="relative mx-auto w-full max-w-3xl px-4">
+      <BlockEditor editor={editor} />
+    </div>
+  );
+}
+
+export function NotesEditor() {
+  return (
+    <Suspense fallback={null}>
+      <NotesEditorInner />
+    </Suspense>
+  );
+}
+```
+
+That's a working Notion-style editor. You get:
+
+- **The slash menu** with Text, Heading 1 to 3, Bullet List, Numbered List, Task List, Quote, Code and Divider. Arrow keys move through it and Enter inserts the block.
+- **A drag handle** on the left of every block. Drag it to reorder, or click it for **Copy** and **Delete**.
+- **A bubble menu** with a block type selector, bold, italic, underline, strike, code, link and alignment.
+- **A bottom bar on touch devices**, where hover menus don't work. It opens the slash menu and holds the same formatting controls.
+
+A few details matter in Next.js:
+
+- **`"use client"` and `immediatelyRender: false`** keep Tiptap out of server rendering and avoid hydration mismatches.
+- **The `<Suspense>` boundary** is there because `useEditor` reads `Math.random()`, which Next.js `cacheComponents` rejects during prerender.
+- **The container** gives the drag handles room. They sit in a gutter to the left of the content, so `max-w-3xl px-4` keeps them off the edge of the window.
+
+The bubble menu also shows a text color and highlight picker once you register `TextStyle`, `Color` and `Highlight.configure({ multicolor: true })` from Tiptap.
+
+## Step 3: Add Notion-like blocks to the slash menu
+
+Paragraphs and lists only get you so far. Each editorcn extension that inserts a block also exports a ready-made slash item, so adding a block is one install and two lines:
+
+```bash
+npx shadcn@latest add @editorcn/table @editorcn/image-placeholder @editorcn/callout @editorcn/toggle
+```
+
+```tsx title="components/notes-editor.tsx"
+import {
+  Callout,
+  calloutSlashCommandItem,
+} from "@/components/extensions/callout";
+import {
+  ImagePlaceholder,
+  ResizableImage,
+  imagePlaceholderSlashCommandItem,
+} from "@/components/extensions/image-placeholder";
+import { Table, tableSlashCommandItem } from "@/components/extensions/table";
+import { TableHoverOverlay } from "@/components/extensions/table/table-hover-overlay";
+import { Toggle, toggleSlashCommandItem } from "@/components/extensions/toggle";
+
+import "@/components/extensions/callout/style.css";
+import "@/components/extensions/image-placeholder/style.css";
+import "@/components/extensions/table/style.css";
+import "@/components/extensions/toggle/style.css";
+
+const editor = useEditor({
+  immediatelyRender: false,
+  extensions: [
+    StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+    Placeholder.configure({ placeholder: "Type / for commands..." }),
+    TaskList,
+    TaskItem.configure({ nested: true }),
+    Table,
+    ResizableImage,
+    ImagePlaceholder,
+    Callout,
+    Toggle,
+    SlashCommand.configure({
+      suggestion: getSlashCommandSuggestion([
+        imagePlaceholderSlashCommandItem,
+        tableSlashCommandItem,
+        calloutSlashCommandItem,
+        toggleSlashCommandItem,
+      ]),
+    }),
+  ],
+});
+
+return (
+  <div className="relative mx-auto w-full max-w-3xl px-4">
+    <BlockEditor editor={editor} />
+    <TableHoverOverlay editor={editor} />
+  </div>
+);
+```
+
+The items you pass are merged with the built-in ones, so you only list the extras. Here's what each block adds:
+
+- **[Toggle](/docs/extensions/toggle)**: collapsible sections like Notion's toggles. Type `+++` on an empty line or pick **Toggle**. It saves native `<details>` HTML.
+- **[Callout](/docs/extensions/callout)**: a highlighted note block with variants.
+- **[Table](/docs/extensions/table)**: tables with a hover overlay for adding rows and columns.
+- **[Image Placeholder](/docs/extensions/image-placeholder)**: an upload or embed-by-URL block that turns into a resizable image. The [image upload guide](/blog/tiptap-image-upload) shows how to send files to your own storage.
+
+For syntax highlighting, swap StarterKit's code block for the [Code Block extension](/docs/extensions/code-block). For `@` mentions, add the [Mention extension](/docs/extensions/mention). Mentions use `@` and the slash menu uses `/`, so both work in the same editor.
+
+## Step 4: Write your own slash command
+
+A slash command is an object with an `id`, a `title`, a `description`, search `keywords` and a `command` that runs when it's picked. The editor below has a custom **Greeting** item next to the built-in ones. Type `/greet` to find it:
+
+<BlockEditorCustomSlashCommandsDemo />
+
+A more useful one inserts a meeting notes skeleton:
+
+```tsx title="components/slash-items.ts"
+import type { SlashCommandSuggestionItem } from "@/components/block-editor";
+
+export const meetingNotesItem: SlashCommandSuggestionItem = {
+  id: "meeting-notes",
+  title: "Meeting notes",
+  description: "Agenda and action items",
+  keywords: ["meeting", "notes", "agenda", "todo"],
+  command: ({ editor, range }) => {
+    editor
+      .chain()
+      .focus()
+      .deleteRange(range)
+      .insertContent([
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Agenda" }],
+        },
+        { type: "paragraph" },
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [{ type: "text", text: "Action items" }],
+        },
+        {
+          type: "taskList",
+          content: [
+            {
+              type: "taskItem",
+              attrs: { checked: false },
+              content: [{ type: "paragraph" }],
+            },
+          ],
+        },
+      ])
+      .run();
+  },
+};
+```
+
+`deleteRange(range)` removes the `/meeting` text the user typed before the new content goes in. Pass the item to `getSlashCommandSuggestion([meetingNotesItem, ...])`. Your items show first, and an item with the same `id` as a built-in one replaces it, so you can also rename or reorder the defaults.
+
+The icon is optional. Without one, the item gets the editor's fallback icon. Pass any React node as `icon` to set your own, or override the built-in icons with the `icons` prop on `BlockEditor`. To translate the built-in block names, use the `labels` prop.
+
+## Step 5: Save and render the document
+
+The block editor uses standard Tiptap nodes, so a document is plain Tiptap JSON. A page with a heading, a paragraph and a task looks like this:
+
+```json
+{
+  "type": "doc",
+  "content": [
+    {
+      "type": "heading",
+      "attrs": { "level": 1 },
+      "content": [{ "type": "text", "text": "Launch plan" }]
+    },
+    {
+      "type": "paragraph",
+      "content": [{ "type": "text", "text": "Ship the beta on Friday." }]
+    },
+    {
+      "type": "taskList",
+      "content": [
+        {
+          "type": "taskItem",
+          "attrs": { "checked": true },
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [{ "type": "text", "text": "Write the changelog" }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Save it from `onUpdate`, debounced so you don't write on every keystroke:
+
+```tsx
+const editor = useEditor({
+  // ...same options as above
+  content: page.content,
+  onUpdate: ({ editor }) => saveDraft(page.id, editor.getJSON()),
+});
+```
+
+A `jsonb` column in Postgres is a good fit. `editor.getHTML()`, `editor.getText()` and, with the [Markdown extension](/docs/extensions/markdown), `editor.getMarkdown()` work too. The [serialization format](/docs/block-editor/serialization-format) docs cover each one.
+
+To show a page without loading the editor, install the [Static Renderer](/docs/static-renderer) and pass it the same extensions:
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+```tsx title="app/pages/[id]/page.tsx"
+import { TaskItem } from "@tiptap/extension-task-item";
+import { TaskList } from "@tiptap/extension-task-list";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+
+const extensions = [StarterKit, TaskList, TaskItem];
+
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const page = await getPage(id);
+
+  return <StaticRenderer content={page.content} extensions={extensions} />;
+}
+```
+
+The renderer's default `preset` is `"block"`, so headings, lists and quotes look the way they did in the block editor. It renders on the server, so the page is fast and indexable.
+
+## Skip the wiring with a template
+
+Two templates give you a Notion-style page in one command:
+
+- **[Full Block Editor](/docs/block-editor#full-setup)** (the editor at the top of this post): every extension wired up, including images, tables, callouts, toggles, mentions, Mermaid diagrams, paste cleanup and Markdown import and export. It takes `content` and an `onChange` that gets Tiptap JSON.
+- **[Note Page](/docs/templates/note-page)**: a big title above a block editor body, like a single Notion page.
+
+```bash
+npx shadcn@latest add @editorcn/full-block-editor
+```
+
+```tsx
+import { FullBlockEditor } from "@/components/templates/full-block-editor";
+
+<FullBlockEditor
+  content={doc.content}
+  onChange={(json) => saveDocument(doc.id, json)}
+/>;
+```
+
+Want several people on the same page at once? The [Collaborative Notes](/docs/templates/collaborative-notes) template adds live cursors on top. The [Tiptap collaboration guide](/blog/tiptap-collaboration-yjs) explains how it works.
+
+## FAQ
+
+### Is this a full Notion clone?
+
+No. It's the editor part of Notion: blocks, a slash menu, drag handles and a bubble menu. Sidebars, nested pages and permissions are your app's job. The code lives in your project, so you can put the editor inside your own layout and routing.
+
+### Does the block editor use custom node types?
+
+The core block editor uses standard Tiptap nodes, so its JSON works with any Tiptap tool. Extensions such as Callout and Toggle add their own nodes. Register the same extensions wherever you load or render that content.
+
+### Can I use the block editor and the toolbar editor in the same app?
+
+Yes. Both are UI layers over the same Tiptap `useEditor` hook, and both save the same JSON. Use the block editor for documents and the [toolbar editor](/docs/editor) for smaller fields like comments.
+
+### Does it work on phones?
+
+Yes. On touch screens the drag handle and bubble menu are hidden, and a bar pinned above the keyboard holds an add-block button and the formatting controls.
+
+### Is it free?
+
+Yes. editorcn is open source and MIT licensed, and the code is [on GitHub](https://github.com/shadcn-labs/editorcn).
+
+## Next steps
+
+- [Block Editor docs](/docs/block-editor): every prop, label and icon key
+- [Extensions](/docs/extensions): tables, images, callouts, toggles, mentions and more
+- [How to build a shadcn markdown editor](/blog/shadcn-markdown-editor): load and save markdown in the same editor
+- [Templates](/docs/templates): the Note Page, Collaborative Notes and other starting points
