@@ -1,5 +1,19 @@
 # @editorcn/editor
 
+## 0.7.0
+
+### Features
+
+- A card appears when you hover a link or move the caret into one, with Open, Copy, Edit and Remove. Read-only editors show Open and Copy only.
+- The link form edits the address, the link text and "Open in new tab", and shows an inline error for invalid input. With nothing selected, it inserts the typed text as a new link.
+- Bare domains get `https://` and emails become `mailto:`. Relative paths, `#anchor`, `mailto:` and `tel:` links are kept as typed. `javascript:`, `data:`, `vbscript:` and `file:` links are rejected, and the card won't open them if a document already contains one.
+- New exports: `normalizeLinkHref` and `requestLinkForm`.
+
+### Changes
+
+- `Link` no longer gives every link `target="_blank"`. New links open in the same tab unless "Open in new tab" is ticked.
+- Mod+K opens the link form only in the focused editor. It no longer sends the `edit-link` window event; call `requestLinkForm(editor)` to open the form from your own button.
+
 ## 0.6.3
 
 ### Changes
