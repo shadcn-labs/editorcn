@@ -243,7 +243,19 @@ export const removeLink = (editor: Editor, range: LinkRange): boolean => {
     .run();
 };
 
+const isBlockedHref = (href: string) => {
+  try {
+    const { protocol } = new URL(href, window.location.href);
+    return BLOCKED_SCHEMES.has(protocol.slice(0, -1));
+  } catch {
+    return true;
+  }
+};
+
 export const openLinkHref = (href: string) => {
+  if (isBlockedHref(href)) {
+    return;
+  }
   window.open(href, "_blank", "noopener,noreferrer");
 };
 

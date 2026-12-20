@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 import { Editor } from "@tiptap/core";
 import { StarterKit } from "@tiptap/starter-kit";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Link } from "../extensions/link";
 import {
@@ -13,6 +13,7 @@ import {
   hasForcedLinkTarget,
   normalizeLinkHref,
   onLinkFormRequest,
+  openLinkHref,
   removeLink,
   requestLinkForm,
 } from "./link";
@@ -90,6 +91,22 @@ describe(normalizeLinkHref, () => {
     "https://",
   ])("rejects %j", (input) => {
     expect(normalizeLinkHref(input)).toBeNull();
+  });
+});
+
+describe(openLinkHref, () => {
+  it.each([
+    ["https://example.com", 1],
+    ["/docs", 1],
+    ["mailto:me@example.com", 1],
+    [`${SCRIPT_SCHEME}:alert(1)`, 0],
+    [`java\nscript:alert(1)`, 0],
+    ["data:text/html,hi", 0],
+  ])("opens %j %i times", (href, times) => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    openLinkHref(href);
+    expect(open).toHaveBeenCalledTimes(times);
+    open.mockRestore();
   });
 });
 

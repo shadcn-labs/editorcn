@@ -126,6 +126,7 @@ const LinkForm = ({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    event.stopPropagation();
     setInvalid(onSubmit({ href, newTab, text }) === "invalid");
   };
 
@@ -262,7 +263,7 @@ export const LinkMenu = () => {
       {isForm ? (
         <LinkForm
           forcedTarget={forcedTarget}
-          key={`${view.target.from}:${view.target.to}`}
+          key={view.id}
           onRemove={() => actions.remove(view.target)}
           onSubmit={actions.apply}
           target={view.target}

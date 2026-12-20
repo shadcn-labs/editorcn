@@ -42,7 +42,7 @@ import type { LinkDetails, LinkFormTarget, LinkInput, LinkRange } from "./link";
 export type LinkMenuView =
   | { kind: "closed" }
   | { kind: "preview"; link: LinkDetails }
-  | { kind: "form"; target: LinkFormTarget };
+  | { id: number; kind: "form"; target: LinkFormTarget };
 
 type Timer = ReturnType<typeof setTimeout>;
 
@@ -84,6 +84,7 @@ export const useLinkMenu = (editor: Editor | null) => {
   const [hover, setHover] = useState<LinkDetails | null>(null);
   const [caret, setCaret] = useState<LinkDetails | null>(null);
   const [form, setForm] = useState<LinkFormTarget | null>(null);
+  const [formId, setFormId] = useState(0);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const dismissedAt = useRef<number | null>(null);
   const openTimer = useRef<Timer | null>(null);
@@ -97,7 +98,7 @@ export const useLinkMenu = (editor: Editor | null) => {
 
   const view: LinkMenuView = (() => {
     if (form) {
-      return { kind: "form", target: form };
+      return { id: formId, kind: "form", target: form };
     }
     const link = hover ?? caret;
     return link ? { kind: "preview", link } : { kind: "closed" };
@@ -134,6 +135,7 @@ export const useLinkMenu = (editor: Editor | null) => {
       clearTimers();
       setHover(null);
       setForm(getLinkFormTarget(editor, link));
+      setFormId((current) => current + 1);
       if (!editor.state.selection.empty) {
         editor.view.dispatch(
           editor.state.tr.setMeta(HIDE_BUBBLE_MENU_META, true)
@@ -387,9 +389,10 @@ export const useLinkMenu = (editor: Editor | null) => {
 
 const HIDDEN: CSSProperties = {
   left: 0,
+  opacity: 0,
+  pointerEvents: "none",
   position: "fixed",
   top: 0,
-  visibility: "hidden",
 };
 
 export const useLinkMenuPosition = (
