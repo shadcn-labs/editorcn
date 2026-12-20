@@ -168,17 +168,26 @@ export const getLinkFormTarget = (
   };
 };
 
-const linkAttributes = ({
-  href,
-  newTab,
-}: Pick<LinkInput, "href" | "newTab">) => ({
-  href,
-  rel: newTab ? NEW_TAB_REL : null,
-  target: newTab ? "_blank" : null,
-});
+interface LinkAttributes {
+  href: string;
+  rel?: string | null;
+  target?: string | null;
+}
+
+const linkAttributes = (
+  editor: Editor,
+  { href, newTab }: Pick<LinkInput, "href" | "newTab">
+): LinkAttributes =>
+  hasForcedLinkTarget(editor)
+    ? { href }
+    : {
+        href,
+        rel: newTab ? NEW_TAB_REL : null,
+        target: newTab ? "_blank" : null,
+      };
 
 interface LinkCommands {
-  setLink: (attributes: ReturnType<typeof linkAttributes>) => boolean;
+  setLink: (attributes: LinkAttributes) => boolean;
 }
 
 export const applyLink = (
@@ -187,7 +196,7 @@ export const applyLink = (
   input: LinkInput
 ): boolean => {
   const type = getLinkType(editor);
-  const attributes = linkAttributes(input);
+  const attributes = linkAttributes(editor, input);
   if (!type || !(editor.can() as unknown as LinkCommands).setLink(attributes)) {
     return false;
   }

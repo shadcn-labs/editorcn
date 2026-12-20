@@ -221,6 +221,25 @@ describe("link commands", () => {
   });
 });
 
+describe("fixed link target", () => {
+  afterEach(destroyEditors);
+
+  it("keeps the configured target and rel when saving a link", () => {
+    const editor = new Editor({
+      content: "<p>Hello</p>",
+      extensions: [StarterKit],
+    });
+    editors.push(editor);
+    editor.commands.selectAll();
+    const target = getLinkFormTarget(editor);
+    applyLink(editor, target, { ...target, href: "https://example.com" });
+
+    expect(hasForcedLinkTarget(editor)).toBeTruthy();
+    expect(editor.getHTML()).toContain('target="_blank"');
+    expect(editor.getHTML()).toContain('rel="noopener noreferrer nofollow"');
+  });
+});
+
 describe("link form requests", () => {
   afterEach(destroyEditors);
 
