@@ -210,9 +210,7 @@ export default async function DocPage({
   const { id } = await params;
   const doc = await getDoc(id);
 
-  return (
-    <StaticRenderer content={doc.json} extensions={[StarterKit, Table]} />
-  );
+  return <StaticRenderer content={doc.json} extensions={[StarterKit, Table]} />;
 }
 ```
 
