@@ -92,20 +92,21 @@ export const HomePage = () => (
           <PageHero
             description={
               <>
-                Ready to use, customizable rich text editor components for
-                React. <br className="hidden sm:block" />
-                Built on Tiptap. Distributed via shadcn.
+                Build beautiful rich text editors in minutes.{" "}
+                <br className="hidden sm:block" />
+                Ready to use, customizable components, installed with the shadcn
+                CLI.
               </>
             }
             descriptionClassName="max-w-2xl text-base text-foreground/80 sm:text-lg"
             showAnnouncement
             title={
               <>
-                Build{" "}
+                The{" "}
                 <mark className="rounded-md bg-yellow-200 px-2 text-foreground dark:bg-yellow-500/40">
-                  beautiful
+                  shadcn
                 </mark>{" "}
-                rich text editors in minutes
+                rich text editor for React, built on Tiptap
                 <span
                   aria-hidden
                   className="ml-1 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-[caret-blink_1s_step-end_infinite] rounded-full motion-reduce:animate-none bg-foreground"

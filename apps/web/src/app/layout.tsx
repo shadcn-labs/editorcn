@@ -9,7 +9,11 @@ import { ViewTransitionShim } from "@/components/view-transition-shim";
 import { META_THEME_COLORS } from "@/constants/site";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-import { SoftwareApplicationJsonLd, WebSiteJsonLd } from "@/seo/json-ld";
+import {
+  OrganizationJsonLd,
+  SoftwareApplicationJsonLd,
+  WebSiteJsonLd,
+} from "@/seo/json-ld";
 import { baseMetadata } from "@/seo/metadata";
 
 import "@/styles/globals.css";
@@ -26,6 +30,7 @@ const RootLayout = ({
     <head>
       <WebSiteJsonLd />
       <SoftwareApplicationJsonLd />
+      <OrganizationJsonLd />
       <script
         dangerouslySetInnerHTML={{
           __html: `
