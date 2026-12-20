@@ -127,6 +127,7 @@ The language is a Shiki language id or alias, so `ts`, `typescript` and `tsx` al
 
 In HTML, the language becomes a class on `<code>`, and wrapping and the caption become data attributes, so they survive `getHTML()` and loading the HTML back:
 
+{/* prettier-ignore */}
 ```html
 <pre
   data-wrap=""
@@ -224,10 +225,7 @@ export const CodeBlockSchema = CodeBlockBase.extend({
 ```tsx
 <StaticRenderer
   content={doc.json}
-  extensions={[
-    StarterKit.configure({ codeBlock: false }),
-    CodeBlockSchema,
-  ]}
+  extensions={[StarterKit.configure({ codeBlock: false }), CodeBlockSchema]}
   highlighter={highlighter}
 />
 ```
