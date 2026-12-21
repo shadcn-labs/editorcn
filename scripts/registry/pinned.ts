@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   existsSync,
   mkdirSync,
@@ -21,6 +22,10 @@ const ARCHIVE =
 const ATTEMPTS = 3;
 
 const root = resolve(import.meta.dirname, "../..");
+const STAMP = ".source";
+const stamp = createHash("sha256")
+  .update(readFileSync(import.meta.filename))
+  .digest("hex");
 
 const download = async (version: string, attempt = 1): Promise<Buffer> => {
   try {
@@ -52,7 +57,8 @@ const pinItem = (json: string, version: string) =>
 
 const pinVersion = async (version: string) => {
   const target = resolve(root, pinnedDir, version);
-  if (existsSync(target)) {
+  const stampFile = join(target, STAMP);
+  if (existsSync(stampFile) && readFileSync(stampFile, "utf-8") === stamp) {
     return;
   }
   const work = mkdtempSync(join(tmpdir(), "editorcn-registry-"));
@@ -76,6 +82,8 @@ const pinVersion = async (version: string) => {
         pinItem(readFileSync(join(source, file), "utf-8"), version)
       );
     }
+    writeFileSync(join(partial, STAMP), stamp);
+    rmSync(target, { force: true, recursive: true });
     renameSync(partial, target);
     console.log(`Pinned registry ${version}: ${files.length} files`);
   } finally {
