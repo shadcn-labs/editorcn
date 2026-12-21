@@ -29,6 +29,10 @@ export const registryUrl = (name: string, style?: string, preset?: string) => {
 
 export const outDir = "apps/web/public/r";
 
+export const pinnedDir = "apps/web/public/pinned";
+
+export const pinnedVersions = ["v1"];
+
 export const sources: Source[] = [
   {
     dir: "packages",

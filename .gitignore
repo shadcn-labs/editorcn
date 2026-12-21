@@ -10,6 +10,7 @@ build
 
 # Generated files
 apps/web/src/routeTree.gen.ts
+apps/web/public/pinned
 
 # Environment variables
 .env
