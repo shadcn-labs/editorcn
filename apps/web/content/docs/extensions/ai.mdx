@@ -14,6 +14,10 @@ The AI extension adds writing help to the editor with the model provider of your
 - While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again. **Write a prompt…** asks for changes to the reply, such as "make it shorter".
 - The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
 
+<ProTemplateCard path="/docs/blocks/ai-panel" title="AI panel for Tiptap">
+  The AI Panel block lets people ask about a document, or select text and accept or reject a rewrite shown as a diff.
+</ProTemplateCard>
+
 ## Installation
 
 ```bash
