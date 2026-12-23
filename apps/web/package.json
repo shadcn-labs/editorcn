@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node ../../scripts/registry/build.ts && next dev --port 3001",
-    "build": "node ../../scripts/registry/build.ts && next build",
+    "build": "node ../../scripts/registry/build.ts && node ../../scripts/registry/pinned.ts && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit"
   },

@@ -31,6 +31,12 @@ pnpm build
 
 This builds the shadcn registry first, then the Next.js app.
 
+### Pinned registry versions
+
+`/r/styles/<style>/v1/<item>.json` (`@editorcn/v1/<item>` in the shadcn CLI) serves the registry as it was at the `v1` git tag, so projects that depend on it don't change when `main` does. The build downloads each version listed in `pinnedVersions` in `scripts/registry/config.ts`.
+
+To add a version, tag the commit, push the tag, and add it to `pinnedVersions`. Never move or delete a tag, or drop a version from the list, because installs depend on it.
+
 ## Testing
 
 ```bash

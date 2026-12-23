@@ -70,6 +70,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -373,6 +377,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -481,6 +489,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -534,6 +546,7 @@
         "@liveblocks/react-tiptap@^3.25.2",
         "@liveblocks/react@^3.25.2",
         "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "@tiptap/suggestion@>=3.0.0 <4",
         "clsx@^2.1.1",
@@ -589,6 +602,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -967,6 +984,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -1089,6 +1110,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -1233,6 +1258,7 @@
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/extension-image@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "clsx@^2.1.1",
         "lucide-react@>=0.400.0 <2.0.0",
@@ -1262,6 +1288,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -1390,6 +1420,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -1484,6 +1518,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/core/types.ts",
           "type": "registry:component"
         },
@@ -1523,6 +1561,7 @@
     {
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "clsx@^2.1.1",
         "lucide-react@>=0.400.0 <2.0.0",
@@ -1553,6 +1592,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -1669,6 +1712,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -1819,6 +1866,7 @@
         "@tiptap/extension-table-header@>=3.0.0 <4",
         "@tiptap/extension-table-row@>=3.0.0 <4",
         "@tiptap/extension-table@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "clsx@^2.1.1",
         "lucide-react@>=0.400.0 <2.0.0",
@@ -1848,6 +1896,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
@@ -1964,6 +2016,10 @@
         },
         {
           "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
           "type": "registry:component"
         },
         {
