@@ -12,6 +12,23 @@ export interface BlockEditorLabels {
   blockquoteLabel?: string;
   codeBlockLabel?: string;
   dividerLabel?: string;
+  linkLabel?: string;
+  linkCardLabel?: string;
+  linkOpenLabel?: string;
+  linkCopyLabel?: string;
+  linkCopiedLabel?: string;
+  linkEditLabel?: string;
+  linkRemoveLabel?: string;
+  linkAddTitle?: string;
+  linkEditTitle?: string;
+  linkTextLabel?: string;
+  linkTextPlaceholder?: string;
+  linkUrlLabel?: string;
+  linkUrlPlaceholder?: string;
+  linkNewTabLabel?: string;
+  linkInvalidUrl?: string;
+  linkSave?: string;
+  linkRemove?: string;
 }
 
 export type BlockEditorPreset =

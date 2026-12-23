@@ -23,6 +23,8 @@ export const editor = {
   "ec-rte-embed-selector-btn": "h-7 min-w-7 px-1.5",
   "ec-rte-footer-variant-default": "min-h-7 px-1.5 pt-0.5",
   "ec-rte-input": "h-7 rounded-md px-2 text-sm",
+  "ec-rte-link-editor": "gap-2 p-2",
+  "ec-rte-link-preview": "h-9 px-0.5",
   "ec-rte-popover-content": "gap-2 p-2",
   "ec-rte-root-variant-default": "p-0.5",
   "ec-rte-toggle-size-default": "h-7 min-w-7 px-2",

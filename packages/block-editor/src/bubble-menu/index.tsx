@@ -7,6 +7,7 @@ import { Fragment, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useOptionalBlockEditorContext } from "../core/context";
+import { LinkMenu } from "../link/link-menu";
 import { Separator } from "../ui";
 import { TextAlignSelector } from "./align-selector";
 import { ColorSelector } from "./color-selector";
@@ -96,7 +97,7 @@ export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
     },
   ].filter((section) => section.show);
 
-  return (
+  const menu = (
     <TiptapBubbleMenu
       className="z-50"
       editor={editor}
@@ -115,5 +116,16 @@ export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
         </div>
       )}
     </TiptapBubbleMenu>
+  );
+
+  // Outside `BlockEditor` nothing else renders the link form, so the bubble
+  // menu brings its own for the link button.
+  return context ? (
+    menu
+  ) : (
+    <>
+      {menu}
+      <LinkMenu editor={editor} />
+    </>
   );
 };

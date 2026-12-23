@@ -24,6 +24,7 @@ export const editor = {
   "ec-rte-embed-selector-input": "rounded-full px-3.5",
   "ec-rte-footer-variant-default": "px-3 pt-1.5",
   "ec-rte-input": "h-9 rounded-full px-3.5",
+  "ec-rte-link-menu": "rounded-2xl",
   "ec-rte-popover-content": "rounded-2xl p-3",
   "ec-rte-root": "rounded-3xl",
   "ec-rte-root-variant-default": "p-1.5",

@@ -126,10 +126,25 @@ export const editor = {
   "ec-rte-footer-word-count-unit": "text-muted-foreground",
   "ec-rte-input":
     "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-  "ec-rte-link-editor": "gap-1",
-  "ec-rte-link-editor-input": "h-8 min-w-[200px] text-sm",
-  "ec-rte-link-editor-save": "h-8 rounded-ss-none rounded-es-none",
-  "ec-rte-link-popover": "w-72 p-3",
+  "ec-rte-link-editor": "w-72 max-w-[calc(100vw-1rem)] gap-2.5 p-2.5",
+  "ec-rte-link-editor-actions": "justify-end gap-1.5",
+  "ec-rte-link-editor-checkbox": "size-3.5 accent-primary",
+  "ec-rte-link-editor-error": "text-xs text-destructive",
+  "ec-rte-link-editor-field": "gap-1.5",
+  "ec-rte-link-editor-input": "text-sm",
+  "ec-rte-link-editor-label": "text-xs font-medium text-muted-foreground",
+  "ec-rte-link-editor-new-tab": "gap-2 text-xs text-muted-foreground",
+  "ec-rte-link-editor-remove":
+    "mr-auto text-destructive hover:text-destructive",
+  "ec-rte-link-editor-save": "h-7",
+  "ec-rte-link-editor-text": "text-sm",
+  "ec-rte-link-menu":
+    "animate-rte-bubble-pop-in rounded-lg border border-[color-mix(in_srgb,var(--border)_60%,transparent)] bg-popover text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)]",
+  "ec-rte-link-menu-form": "rounded-xl",
+  "ec-rte-link-preview":
+    "h-10 max-w-[min(28rem,calc(100vw-1rem))] gap-0.5 px-1",
+  "ec-rte-link-preview-url":
+    "min-w-0 px-2 text-[0.8125rem] text-muted-foreground",
   "ec-rte-link-trigger": "p-0",
   "ec-rte-popover-content":
     "w-72 gap-2.5 rounded-lg bg-popover p-2.5 text-xs text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",

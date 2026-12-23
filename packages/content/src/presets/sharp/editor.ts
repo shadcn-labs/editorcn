@@ -8,6 +8,7 @@ export const editor = {
   "ec-rte-dialog-content": "rounded-none",
   "ec-rte-embed-selector": "border-border",
   "ec-rte-footer": "rounded-es-none rounded-ee-none",
+  "ec-rte-link-menu": "border-border",
   "ec-rte-popover-content": "ring-border",
   "ec-rte-root": "rounded-none [--rte-hairline:var(--border)]",
   "ec-rte-root-variant-default": "p-1",
