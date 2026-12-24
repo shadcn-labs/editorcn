@@ -1,0 +1,81 @@
+---
+title: Contract Clause
+seoTitle: "Contract Clause Editor with Fill-in Fields for React"
+description: "A free contract clause editor for React, built on Tiptap and shadcn/ui: type [ to insert fill-in fields, see which are empty, and preview with values filled in."
+---
+
+A clause editor for contracts, proposals, offer letters and other documents built from templates. Type `[` to pick a field like **Client name** or **Monthly fee**, or use **Insert field** in the toolbar. Fields show as chips while you write, the header counts the ones that still have no value, and **Preview** shows the clause with every value filled in.
+
+<TemplateShowcase name="contract-clause" />
+
+<ProTemplateCard
+  path="/docs/templates/contract-editor"
+  title="Contract editor template"
+>
+  The Contract Editor template builds whole contracts with a Fields panel,
+  redlines in suggestion mode and signer cards.
+</ProTemplateCard>
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/contract-clause.json"
+```
+
+The CLI installs the template, the [editor](/docs/editor), the [Mention](/docs/extensions/mention) extension it builds fields on, and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+Pass the fields people can insert, each with an `id`, a `label` and an optional `value`. `onChange` receives the clause as Tiptap JSON, where each field is a `field` node with its `id` and `label`.
+
+```tsx
+"use client";
+
+import { ContractClause } from "@/components/templates/contract-clause";
+
+export const PaymentTerms = ({ deal }: { deal: Deal }) => (
+  <ContractClause
+    fields={[
+      { id: "client", label: "Client name", value: deal.clientName },
+      { id: "fee", label: "Monthly fee", value: deal.fee },
+      { id: "notice", label: "Notice period", value: deal.noticePeriod },
+    ]}
+    onChange={(content) => saveClause(deal.id, content)}
+  />
+);
+```
+
+## Fill in the values
+
+`fillFields(content, fields)` in `utils.ts` swaps every field for its value, in bold, and leaves empty ones as their label in brackets. Use it with the Static Renderer to show or export the final text.
+
+```tsx
+import { StaticRenderer } from "@editorcn/static-renderer";
+
+import {
+  CLAUSE_EXTENSIONS,
+  fillFields,
+} from "@/components/templates/contract-clause/utils";
+
+export const FinalClause = ({ clause, fields }: FinalClauseProps) => (
+  <StaticRenderer
+    content={fillFields(clause, fields)}
+    extensions={CLAUSE_EXTENSIONS}
+  />
+);
+```
+
+## Props
+
+| Prop             | Type            | Description                                  |
+| ---------------- | --------------- | -------------------------------------------- |
+| `fields`         | `ClauseField[]` | Fields people can insert (required)          |
+| `initialContent` | `JSONContent`   | Starting clause                              |
+| `onChange`       | `function`      | Gets the clause as Tiptap JSON on every edit |
+| `title`          | `string`        | Header title, default `Clause`               |
+| `placeholder`    | `string`        | Shown when the clause is empty               |
+| `className`      | `string`        | Outer container classes                      |
+
+## More templates
+
+<TemplateGallery exclude="contract-clause" />

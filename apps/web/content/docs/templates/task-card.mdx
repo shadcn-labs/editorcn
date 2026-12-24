@@ -1,0 +1,73 @@
+---
+title: Task Card
+seoTitle: "Tiptap Task Card Template for React and shadcn/ui"
+description: "A free Linear-style task card for React, built on Tiptap and shadcn/ui: a title, status and priority menus, and a description with checklists and progress."
+---
+
+A task or issue card for a project tracker, a bug tracker or a to-do app. It has a title, **Status** and **Priority** menus in the style of Linear, and a description editor with bold, italic, code, links, lists and checklists. Type `[ ]` at the start of a line, or press the checklist button, to add a checklist item. The header shows how many items are done.
+
+<TemplateShowcase name="task-card" />
+
+<ProTemplateCard
+  path="/docs/templates/issue-tracker"
+  title="Linear clone template"
+>
+  The Issue Tracker template puts cards like this in a full app, with projects,
+  labels, issues grouped by status, sub-issues, comments and an activity feed.
+</ProTemplateCard>
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/task-card.json"
+```
+
+The CLI installs the template, the [editor](/docs/editor) and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+`onChange` receives the whole task on every edit: `{ title, status, priority, description }`, with the description as Tiptap JSON.
+
+```tsx
+"use client";
+
+import { TaskCard } from "@/components/templates/task-card";
+
+export const Issue = ({ issue }: { issue: Issue }) => (
+  <TaskCard
+    id={issue.key}
+    initialTask={issue}
+    onChange={(task) => saveIssue(issue.id, task)}
+  />
+);
+```
+
+Status is one of `backlog`, `todo`, `in-progress` and `done`. Priority is one of `none`, `low`, `medium`, `high` and `urgent`. Change the labels, icons and colors in `STATUSES` and `PRIORITIES` in `utils.ts`.
+
+## Show the description
+
+Render the saved description with the Static Renderer and the template's `TASK_EXTENSIONS`, for example in a list of tasks.
+
+```tsx
+import { StaticRenderer } from "@editorcn/static-renderer";
+
+import { TASK_EXTENSIONS } from "@/components/templates/task-card/utils";
+
+export const Description = ({ task }: { task: Task }) => (
+  <StaticRenderer content={task.description} extensions={TASK_EXTENSIONS} />
+);
+```
+
+## Props
+
+| Prop          | Type            | Description                                      |
+| ------------- | --------------- | ------------------------------------------------ |
+| `id`          | `string`        | Short id in the header, like `ENG-142`           |
+| `initialTask` | `Partial<Task>` | Starting title, status, priority and description |
+| `onChange`    | `function`      | Gets the whole task on every edit                |
+| `placeholder` | `string`        | Shown when the description is empty              |
+| `className`   | `string`        | Outer container classes                          |
+
+## More templates
+
+<TemplateGallery exclude="task-card" />

@@ -1,0 +1,11 @@
+{
+  "name": "contract-clause",
+  "type": "registry:block",
+  "title": "Contract Clause",
+  "description": "A contract clause editor with fill-in fields: type [ to insert a field like the client name, see which fields are still empty, and switch to Preview to read the clause with the values filled in.",
+  "dependencies": [
+    "@tiptap/extension-mention",
+    "@tiptap/pm",
+    "@tiptap/static-renderer@>=3.21.0 <4"
+  ]
+}

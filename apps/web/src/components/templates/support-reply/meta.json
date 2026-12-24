@@ -1,0 +1,7 @@
+{
+  "name": "support-reply",
+  "type": "registry:block",
+  "title": "Support Reply",
+  "description": "A help desk reply box: switch between a reply to the customer and an internal note, insert canned replies with the customer's name filled in, and send with Mod+Enter. The message as Tiptap JSON.",
+  "dependencies": ["@tiptap/pm"]
+}
