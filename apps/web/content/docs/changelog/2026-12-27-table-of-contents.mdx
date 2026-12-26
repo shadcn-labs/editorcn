@@ -1,0 +1,24 @@
+---
+title: "December 27, 2026 - Table of contents"
+description: "A new Table of Contents extension shows a document's headings as a small minimap that opens into a full outline, with links that survive renaming."
+date: "2026-12-27"
+---
+
+Find your way around long documents with the new [Table of Contents extension](/docs/extensions/table-of-contents). Thanks to [Marcos Paulo Diniz](https://github.com/mdiniz97) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/table-of-contents
+```
+
+## Highlights
+
+- **Minimap**: each heading is a small bar at the edge of the editor, with the current section highlighted. Hover the bars, or reach them with the keyboard, to open the full list.
+- **Links that last**: heading ids are saved with the document, so a link to a section still works after you rename it. Headings that already have an `id` keep it.
+- **Follows your scrolling**: works with the page or a scrolling panel, and respects sticky headers and reduced motion.
+- **Build your own**: `onUpdate(anchors)` gives you the headings for a custom outline.
+- **Full Block Editor**: the [Full Block Editor](/docs/block-editor#full-setup) now includes the outline. Pass `showOutline={false}` to leave it out.
+
+## Upgrading
+
+- The Full Block Editor now saves an `id` and a `data-toc-id` on each heading.
+- The [Static Renderer](/docs/static-renderer) keeps these ids when it sanitizes HTML. The registry version has this now, and npm users get it in the next release of `@editorcn/static-renderer`.

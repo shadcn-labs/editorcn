@@ -1,0 +1,28 @@
+---
+title: "December 23, 2026 - Link hover card"
+description: "Links in both editors get a hover card with Open, Copy, Edit and Remove, one shared link form on Mod+K, and URLs that are completed for you."
+date: "2026-12-23"
+---
+
+Links work the same way in the toolbar editor and the block editor now. Hover a link, or move the caret into one, and a card appears with **Open**, **Copy**, **Edit** and **Remove**. See the [Link docs](/docs/editor/link).
+
+## Highlights
+
+- **One link form**: edit the address, the link text and "Open in new tab" in one place. With nothing selected, it inserts the text you type as a new link.
+- **Mod+K**: opens the form in the focused editor only, and now works in the block editor too.
+- **Addresses completed for you**: bare domains get `https://` and emails become `mailto:`. Relative paths, `#anchor` and `tel:` links stay as typed.
+- **Safer links**: `javascript:`, `data:`, `vbscript:` and `file:` addresses are rejected, and the card won't open them if a document already has one.
+- **Read-only editors**: the card shows Open and Copy only.
+
+## Fixes
+
+- Adding a code block or callout no longer freezes the page on iPhone and Android.
+- The placeholder in an empty code block lines up with the code.
+
+## Upgrading
+
+- Links open in the same tab unless "Open in new tab" is ticked. Before, every link opened a new tab.
+- In the block editor, use the exported `Link` extension so that setting is saved per link.
+- Mod+K no longer sends the `edit-link` window event. Call `requestLinkForm(editor)` to open the form from your own button.
+
+The registry has these changes now. npm users get them in the next release of `@editorcn/editor` and `@editorcn/block-editor`.
