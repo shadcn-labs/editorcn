@@ -83,10 +83,11 @@ export const BlockEditorPreview = ({ className }: { className?: string }) => (
   <FullBlockEditor
     aiTransport={aiDemoTransport}
     className={cn(
-      "mx-auto w-full max-w-3xl font-inter text-foreground [&_.ProseMirror]:text-[15px]",
+      "w-full font-inter text-foreground [&_.ProseMirror]:text-[15px]",
       className
     )}
     content={DEMO_CONTENT}
+    contentClassName="mx-auto max-w-[56rem]"
     markdownFilename="editorcn.md"
     searchUsers={searchPeople}
   />

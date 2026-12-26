@@ -31,6 +31,7 @@ const SHOWCASE: BlockViewerItem[] = [
     title: "Full Toolbar Editor",
   },
   {
+    bleed: true,
     category: "Editors",
     code: <RegistryCode files={fullBlockEditorItem.files} />,
     docs: `${ROUTES.DOCS_BLOCK_EDITOR}#full-setup`,

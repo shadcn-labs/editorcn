@@ -41,6 +41,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface BlockViewerItem {
+  bleed?: boolean;
   category: string;
   code: ReactNode;
   docs: string;
@@ -89,6 +90,9 @@ const PreviewFrame = ({ src, title }: { src: string; title: string }) => {
   );
 };
 
+const SCROLLBAR_CLS =
+  "[&_.block-editor-content::-webkit-scrollbar]:w-1.5 [&_.block-editor-content::-webkit-scrollbar-thumb]:rounded-full [&_.block-editor-content::-webkit-scrollbar-thumb]:bg-border [&_.block-editor-content::-webkit-scrollbar-track]:bg-transparent [&_.rte-content::-webkit-scrollbar]:w-1.5 [&_.rte-content::-webkit-scrollbar-thumb]:rounded-full [&_.rte-content::-webkit-scrollbar-thumb]:bg-border [&_.rte-content::-webkit-scrollbar-track]:bg-transparent";
+
 const PreviewPane = ({
   item,
   src,
@@ -102,12 +106,15 @@ const PreviewPane = ({
     ) : null;
   }
   return (
-    <div className="sm:px-8 sm:py-12">
+    <div className={cn("sm:py-12", !item.bleed && "sm:px-8")}>
       <div
         className={cn(
           "mx-auto max-sm:[&_.rte-root]:rounded-none! max-sm:[&_.rte-root]:border-0! max-sm:[&>*]:rounded-none max-sm:[&>*]:border-0",
-          !item.wide &&
-            "max-w-3xl [&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto sm:[&_.block-editor-content]:max-h-[36rem] sm:[&_.rte-content]:max-h-[32rem]"
+          !item.wide && [
+            !item.bleed && "max-w-3xl",
+            SCROLLBAR_CLS,
+            "[&_.block-editor-content]:max-h-[32rem] [&_.block-editor-content]:overflow-y-auto [&_.rte-content]:max-h-[28rem] [&_.rte-content]:overflow-y-auto sm:[&_.block-editor-content]:max-h-[36rem] sm:[&_.rte-content]:max-h-[32rem]",
+          ]
         )}
       >
         <TemplateDemo name={item.name} />
