@@ -35,7 +35,7 @@ describe("outline sidebar", () => {
       expect(
         container.querySelector('[aria-current="location"]')?.textContent
       ).toBe("Nested");
-      link.click();
+      await act(() => link.click());
       expect(scroll.mock.calls[0]?.[0]).toStrictEqual({
         behavior: "smooth",
         block: "start",

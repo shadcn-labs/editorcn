@@ -25,14 +25,18 @@ export function DocumentEditor() {
     immediatelyRender: false,
   });
   return (
-    <div className="grid gap-6 md:grid-cols-[14rem_1fr]">
+    <div className="flex gap-10">
       <TableOfContents editor={editor} />
-      <EditorContent editor={editor} />
+      <EditorContent className="min-w-0 flex-1" editor={editor} />
     </div>
   );
 }
 ```
 
-For a custom sidebar, use `DocumentOutline.configure({ onUpdate(anchors) { /* update your outline */ } })`. Each anchor includes `id`, `textContent`, `level`, and `isActive`. By default the extension tracks window scrolling. If the editor scrolls inside a panel, set `scrollParent` to a function that returns that element.
+Each heading shows as a small bar, shorter for deeper levels, with the current section darker. Hover the bars, or move to them with <kbd>Tab</kbd>, to open the full list. Pass `side="right"` when the outline sits to the right of the editor, so the list opens toward the text. With `align="center"` the list opens around the middle of the bars, which suits an outline centered on the edge of the page.
 
-Heading IDs are saved with the document. Renaming a heading keeps its link; two headings with the same title have distinct links. When publishing JSON, pass `[StarterKit, DocumentOutline]` to the Static Renderer's `extensions` prop. When publishing `editor.getHTML()`, the default sanitizer preserves the generated heading IDs.
+For a custom outline, use `DocumentOutline.configure({ onUpdate(anchors) { /* update your outline */ } })`. Each anchor includes `id`, `textContent`, `level`, and `isActive`. By default the extension tracks window scrolling. If the editor scrolls inside a panel, set `scrollParent` to a function that returns that element. Outline links then scroll that panel and leave the page where it is.
+
+If a sticky header covers the top of the page, give the headings a scroll margin, for example `[&_:is(h1,h2,h3)]:scroll-mt-20` on `EditorContent`. Links stop below the header, and the highlighted section uses the same offset.
+
+Heading IDs are saved with the document, and headings that already have an `id` keep it. Renaming a heading keeps its link; two headings with the same title have distinct links. When publishing JSON, pass `[StarterKit, DocumentOutline]` to the Static Renderer's `extensions` prop. When publishing `editor.getHTML()`, the default sanitizer preserves the generated heading IDs and removes any others.

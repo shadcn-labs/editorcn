@@ -107,4 +107,112 @@ describe("document outline", () => {
       editor.destroy();
     }
   });
+
+  it("loads without an undo step or an update event", async () => {
+    const onUpdate = vi.fn<() => void>();
+    const editor = new Editor({
+      content: "<h2>First</h2>",
+      extensions: [StarterKit, DocumentOutline],
+      onUpdate,
+    });
+    try {
+      await vi.waitFor(() =>
+        expect(editor.storage.documentOutline.anchors).toHaveLength(1)
+      );
+      expect(editor.can().undo()).toBeFalsy();
+      expect(onUpdate).not.toHaveBeenCalled();
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("keeps heading ids that are already in the document", async () => {
+    const editor = new Editor({
+      content: '<h2 id="intro">First</h2>',
+      extensions: [StarterKit, DocumentOutline],
+    });
+    try {
+      await vi.waitFor(() =>
+        expect(editor.storage.documentOutline.anchors[0]?.id).toBe("intro")
+      );
+      editor.commands.setContent('<h2 id="setup">Setup</h2>');
+      expect(editor.storage.documentOutline.anchors[0]?.id).toBe("setup");
+    } finally {
+      editor.destroy();
+    }
+  });
+
+  it("scrolls only the panel and marks the heading it lands on", async () => {
+    const panel = document.createElement("div");
+    const element = document.createElement("div");
+    panel.append(element);
+    document.body.append(panel);
+    const editor = new Editor({
+      content: "<h2>First</h2><h2>Second</h2><h2>Third</h2>",
+      element,
+      extensions: [
+        StarterKit,
+        DocumentOutline.configure({ scrollParent: () => panel }),
+      ],
+    });
+    try {
+      await vi.waitFor(() =>
+        expect(editor.storage.documentOutline.anchors).toHaveLength(3)
+      );
+      const { anchors, scrollToAnchor } = editor.storage.documentOutline;
+      const tops = [-200, 300.4, 700];
+      vi.spyOn(panel, "getBoundingClientRect").mockReturnValue({
+        top: 100,
+      } as DOMRect);
+      for (const [index, { dom }] of anchors.entries()) {
+        dom.style.scrollMarginTop = "20px";
+        vi.spyOn(dom, "getBoundingClientRect").mockImplementation(
+          () => ({ top: tops[index] }) as DOMRect
+        );
+      }
+      const scrollPanel = vi.spyOn(panel, "scrollTo");
+      const [, second] = anchors;
+      if (!second) {
+        throw new Error("Expected a second heading");
+      }
+      const scrollPage = vi.spyOn(second.dom, "scrollIntoView");
+      scrollToAnchor(second.id);
+      expect(scrollPage).not.toHaveBeenCalled();
+      expect(scrollPanel.mock.calls[0]?.[0]).toMatchObject({
+        top: expect.closeTo(180.4),
+      });
+      tops[1] = 120.4;
+      panel.dispatchEvent(new Event("scroll"));
+      expect(
+        editor.storage.documentOutline.anchors.map((a) => a.isActive)
+      ).toStrictEqual([false, true, false]);
+    } finally {
+      editor.destroy();
+      panel.remove();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps the chosen heading active until the reader scrolls", async () => {
+    const editor = new Editor({
+      content: "<h2>First</h2><h2>Second</h2>",
+      extensions: [StarterKit, DocumentOutline],
+    });
+    const active = () =>
+      editor.storage.documentOutline.anchors.map((a) => a.isActive);
+    try {
+      await vi.waitFor(() =>
+        expect(editor.storage.documentOutline.anchors).toHaveLength(2)
+      );
+      const { anchors, scrollToAnchor } = editor.storage.documentOutline;
+      scrollToAnchor(anchors[0]?.id ?? "");
+      window.dispatchEvent(new Event("scroll"));
+      expect(active()).toStrictEqual([true, false]);
+      window.dispatchEvent(new Event("wheel"));
+      window.dispatchEvent(new Event("scroll"));
+      expect(active()).toStrictEqual([false, true]);
+    } finally {
+      editor.destroy();
+    }
+  });
 });
