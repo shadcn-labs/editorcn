@@ -11,10 +11,13 @@ import { BlockEditorPreview } from "@/components/block-editor-preview";
 import { CollaborativeNotesDemo } from "@/components/collaborative-notes-demo";
 import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
+import { ContractClause } from "@/components/templates/contract-clause";
 import { EmailComposer } from "@/components/templates/email-composer";
 import { NotePage } from "@/components/templates/note-page";
 import { RichTextField } from "@/components/templates/rich-text-field";
 import { SimpleDocumentEditor } from "@/components/templates/simple-document-editor";
+import { SupportReply } from "@/components/templates/support-reply";
+import { TaskCard } from "@/components/templates/task-card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -239,6 +242,90 @@ const RichTextFieldDemo = ({ className }: { className?: string }) => {
   );
 };
 
+const paragraph = (...content: Record<string, unknown>[]) => ({
+  content,
+  type: "paragraph",
+});
+
+const field = (id: string, label: string) => ({
+  attrs: { id, label },
+  type: "field",
+});
+
+const DEMO_FIELDS = [
+  { id: "client", label: "Client name", value: "Northwind Traders" },
+  { id: "provider", label: "Provider name", value: "Acme Studio" },
+  { id: "fee", label: "Monthly fee", value: "$4,500" },
+  { id: "notice", label: "Notice period", value: "" },
+];
+
+const DEMO_CLAUSE = {
+  content: [
+    paragraph(
+      text("This agreement is between "),
+      field("client", "Client name"),
+      text(' ("Client") and '),
+      field("provider", "Provider name"),
+      text(' ("Provider"). Client pays Provider '),
+      field("fee", "Monthly fee"),
+      text(" each month, due within 14 days of each invoice.")
+    ),
+    paragraph(
+      text("Either party may end this agreement with "),
+      field("notice", "Notice period"),
+      text(" written notice.")
+    ),
+  ],
+  type: "doc",
+};
+
+const taskItem = (checked: boolean, value: string) => ({
+  attrs: { checked },
+  content: [{ content: [text(value)], type: "paragraph" }],
+  type: "taskItem",
+});
+
+const DEMO_TASK = {
+  content: [
+    {
+      content: [
+        text(
+          "Customers on Safari lose their cart when they sign in at checkout. Repro on 17.4 and later."
+        ),
+      ],
+      type: "paragraph",
+    },
+    {
+      content: [
+        taskItem(true, "Reproduce on Safari 17.4"),
+        taskItem(true, "Find where the session cookie is dropped"),
+        taskItem(false, "Ship the fix behind a flag"),
+        taskItem(false, "Confirm with the two reporting customers"),
+      ],
+      type: "taskList",
+    },
+  ],
+  type: "doc",
+};
+
+const DEMO_CANNED = [
+  {
+    id: "refund",
+    text: "Hi {{first_name}},\n\nI've sent your refund. It usually shows on your statement within 5 to 10 business days.\n\nThanks for your patience!",
+    title: "Refund sent",
+  },
+  {
+    id: "more-info",
+    text: "Hi {{first_name}},\n\nThanks for reaching out. Could you send a screenshot of what you see, and the browser you're using? That will help me find the cause quickly.",
+    title: "Ask for details",
+  },
+  {
+    id: "fixed",
+    text: "Hi {{first_name}},\n\nGood news: we've shipped a fix for this. Refresh the page and it should work again. Let me know if it doesn't!",
+    title: "Bug fixed",
+  },
+];
+
 const DEMOS = {
   "collaborative-notes": (className?: string) => (
     <CollaborativeNotesDemo className={className ?? "mx-auto max-w-3xl"} />
@@ -252,6 +339,14 @@ const DEMOS = {
         name: "Sofia Martins",
       }}
       initialComments={DEMO_COMMENTS}
+    />
+  ),
+  "contract-clause": (className?: string) => (
+    <ContractClause
+      className={className ?? "mx-auto max-w-2xl"}
+      fields={DEMO_FIELDS}
+      initialContent={DEMO_CLAUSE}
+      title="Payment and term"
     />
   ),
   "email-composer": (className?: string) => (
@@ -294,6 +389,28 @@ const DEMOS = {
         } catch {
           toast.error("Couldn't copy the link");
         }
+      }}
+    />
+  ),
+  "support-reply": (className?: string) => (
+    <SupportReply
+      cannedReplies={DEMO_CANNED}
+      className={className ?? "mx-auto max-w-2xl"}
+      customer={{ email: "maya@northwind.com", name: "Maya Lindqvist" }}
+      onSend={({ internal }) => {
+        toast.success(internal ? "Note added" : "Reply sent to Maya");
+      }}
+    />
+  ),
+  "task-card": (className?: string) => (
+    <TaskCard
+      className={className ?? "mx-auto max-w-2xl"}
+      id="ENG-142"
+      initialTask={{
+        description: DEMO_TASK,
+        priority: "high",
+        status: "in-progress",
+        title: "Cart is cleared after signing in on Safari",
       }}
     />
   ),

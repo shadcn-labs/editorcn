@@ -6,22 +6,28 @@ import { highlightCode } from "@/lib/highlight-code";
 
 import collaborativeNotesItem from "../../public/r/collaborative-notes.json";
 import commentBoxItem from "../../public/r/comment-box.json";
+import contractClauseItem from "../../public/r/contract-clause.json";
 import emailComposerItem from "../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../public/r/full-block-editor.json";
 import fullEditorItem from "../../public/r/full-editor.json";
 import notePageItem from "../../public/r/note-page.json";
 import richTextFieldItem from "../../public/r/rich-text-field.json";
 import simpleDocumentEditorItem from "../../public/r/simple-document-editor.json";
+import supportReplyItem from "../../public/r/support-reply.json";
+import taskCardItem from "../../public/r/task-card.json";
 
 const ITEMS = {
   "collaborative-notes": collaborativeNotesItem,
   "comment-box": commentBoxItem,
+  "contract-clause": contractClauseItem,
   "email-composer": emailComposerItem,
   "full-block-editor": fullBlockEditorItem,
   "full-editor": fullEditorItem,
   "note-page": notePageItem,
   "rich-text-field": richTextFieldItem,
   "simple-document-editor": simpleDocumentEditorItem,
+  "support-reply": supportReplyItem,
+  "task-card": taskCardItem,
 } satisfies Record<TemplateName, unknown>;
 
 export const RegistryCode = async ({

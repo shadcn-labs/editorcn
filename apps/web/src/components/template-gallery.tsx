@@ -20,6 +20,13 @@ const TEMPLATES = [
   },
   {
     description:
+      "A contract clause with fill-in fields you add by typing [, a count of empty fields, and a Preview with the values filled in.",
+    name: "contract-clause",
+    tags: ["Fields", "Contracts", "Preview"],
+    title: "Contract Clause",
+  },
+  {
+    description:
       "A compose card with To, Subject, a formatted message body, and Send and Discard buttons.",
     name: "email-composer",
     tags: ["Email", "Links", "Lists"],
@@ -45,6 +52,20 @@ const TEMPLATES = [
     name: "simple-document-editor",
     tags: ["Toolbar", "Tables", "Markdown"],
     title: "Simple Document Editor",
+  },
+  {
+    description:
+      "A help desk reply box with a Reply and Internal note switch, canned replies with the customer's name filled in, and Mod+Enter to send.",
+    name: "support-reply",
+    tags: ["Help desk", "Canned replies", "Internal notes"],
+    title: "Support Reply",
+  },
+  {
+    description:
+      "A Linear-style task card with status and priority menus, a description with checklists, and checklist progress.",
+    name: "task-card",
+    tags: ["Checklist", "Status", "Priority"],
+    title: "Task Card",
   },
 ] as const;
 

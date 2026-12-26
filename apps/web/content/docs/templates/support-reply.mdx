@@ -1,0 +1,66 @@
+---
+title: Support Reply
+seoTitle: "Support Reply Box with Canned Replies for React"
+description: "A free help desk reply box for React, built on Tiptap and shadcn/ui: reply or add an internal note, insert canned replies with the customer's name, Mod+Enter."
+---
+
+A reply box for a help desk, a shared inbox or a customer chat. Switch between **Reply**, which goes to the customer, and **Internal note**, which turns the box amber so it's clear only your team sees it. **Canned replies** inserts a saved answer with the customer's first name already filled in. `Mod+Enter` sends.
+
+<TemplateShowcase name="support-reply" />
+
+<ProTemplateCard
+  path="/docs/templates/support-inbox"
+  title="Zendesk clone template"
+>
+  The Support Inbox template is a full help desk with a ticket board, SLA
+  timers, macros, @mentions in notes and a customer panel.
+</ProTemplateCard>
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/support-reply.json"
+```
+
+The CLI installs the template, the [editor](/docs/editor) and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+`onSend` receives `{ content, internal }`: the message as Tiptap JSON, and whether it's an internal note. The box clears once `onSend` finishes, and keeps the message and shows an error if it throws.
+
+```tsx
+"use client";
+
+import { SupportReply } from "@/components/templates/support-reply";
+
+export const TicketReply = ({ ticket }: { ticket: Ticket }) => (
+  <SupportReply
+    cannedReplies={[
+      {
+        id: "refund",
+        text: "Hi {{first_name}},\n\nI've sent your refund.",
+        title: "Refund sent",
+      },
+    ]}
+    customer={{ email: ticket.email, name: ticket.name }}
+    onSend={({ content, internal }) =>
+      internal ? addNote(ticket.id, content) : sendReply(ticket.id, content)
+    }
+  />
+);
+```
+
+A canned reply is plain text with a blank line between paragraphs. `{{first_name}}` and `{{name}}` are swapped for the customer's name when it's inserted.
+
+## Props
+
+| Prop            | Type            | Description                                  |
+| --------------- | --------------- | -------------------------------------------- |
+| `customer`      | `Customer`      | `{ name, email }` of the customer (required) |
+| `cannedReplies` | `CannedReply[]` | Saved replies in the Canned replies menu     |
+| `onSend`        | `function`      | Gets `{ content, internal }`                 |
+| `className`     | `string`        | Outer container classes                      |
+
+## More templates
+
+<TemplateGallery exclude="support-reply" />

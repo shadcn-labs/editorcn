@@ -704,6 +704,44 @@
     },
     {
       "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-mention@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "@tiptap/static-renderer@>=3.21.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A contract clause editor with fill-in fields: type [ to insert a field like the client name, see which fields are still empty, and switch to Preview to read the clause with the values filled in.",
+      "files": [
+        {
+          "path": "templates/contract-clause/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/contract-clause/field.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/contract-clause/toolbar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/contract-clause/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/contract-clause/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "contract-clause",
+      "title": "Contract Clause",
+      "type": "registry:block"
+    },
+    {
+      "dependencies": [
         "@floating-ui/dom@^1.6.0",
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/extension-character-count@>=3.0.0 <4",
@@ -1865,6 +1903,34 @@
     },
     {
       "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A help desk reply box: switch between a reply to the customer and an internal note, insert canned replies with the customer's name filled in, and send with Mod+Enter. The message as Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/support-reply/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/support-reply/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/support-reply/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "support-reply",
+      "title": "Support Reply",
+      "type": "registry:block"
+    },
+    {
+      "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/extension-table-cell@>=3.0.0 <4",
         "@tiptap/extension-table-header@>=3.0.0 <4",
@@ -2047,6 +2113,41 @@
       "name": "table-of-contents",
       "title": "Table of contents",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.0.0 <4",
+        "@tiptap/extension-link@>=3.0.0 <4",
+        "@tiptap/extension-placeholder@>=3.0.0 <4",
+        "@tiptap/extension-task-item@>=3.0.0 <4",
+        "@tiptap/extension-task-list@>=3.0.0 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "@tiptap/starter-kit@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "A Linear-style task card: a title, status and priority menus, a description editor with checklists, and checklist progress in the header. Controlled with onChange and Tiptap JSON.",
+      "files": [
+        {
+          "path": "templates/task-card/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/task-card/toolbar.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/task-card/types.ts",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/task-card/utils.ts",
+          "type": "registry:block"
+        }
+      ],
+      "name": "task-card",
+      "title": "Task Card",
+      "type": "registry:block"
     },
     {
       "dependencies": [
