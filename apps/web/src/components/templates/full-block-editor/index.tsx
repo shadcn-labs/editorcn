@@ -23,6 +23,8 @@ import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
+import { DocumentOutline } from "@editorcn/extensions/table-of-contents";
+import { TableOfContents } from "@editorcn/extensions/table-of-contents/table-of-contents";
 import { Toggle } from "@editorcn/extensions/toggle";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
@@ -35,7 +37,7 @@ import { Underline } from "@tiptap/extension-underline";
 import { useEditor } from "@tiptap/react";
 import type { Content, JSONContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -54,21 +56,33 @@ export interface FullBlockEditorProps {
   aiTransport?: AiTransport;
   className?: string;
   content?: Content;
+  contentClassName?: string;
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
+  showOutline?: boolean;
 }
+
+const findScrollParent = (root: HTMLElement | null) => {
+  const content = root?.querySelector<HTMLElement>(".block-editor-content");
+  const scrolls =
+    content && /auto|scroll/.test(getComputedStyle(content).overflowY);
+  return scrolls ? content : window;
+};
 
 const FullBlockEditorInner = ({
   aiTransport,
   className,
   content,
+  contentClassName,
   markdownFilename = "document.md",
   onChange,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
+  showOutline = true,
 }: FullBlockEditorProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const editor = useEditor({
     content,
     extensions: [
@@ -108,6 +122,13 @@ const FullBlockEditorInner = ({
         items: searchUsers,
       }),
       Link.configure({ autolink: true }),
+      ...(showOutline
+        ? [
+            DocumentOutline.configure({
+              scrollParent: () => findScrollParent(rootRef.current),
+            }),
+          ]
+        : []),
     ],
     immediatelyRender: false,
     onUpdate: ({ editor: current }) => onChange?.(current.getJSON()),
@@ -115,18 +136,36 @@ const FullBlockEditorInner = ({
   });
 
   return (
-    <div className={cn("relative", className)}>
-      <BlockEditor
-        bubbleMenuItems={
-          aiTransport ? (
-            <AiBubbleButton className="h-7" editor={editor} />
-          ) : undefined
-        }
-        className="px-2"
-        editor={editor}
-      />
-      <TableHoverOverlay editor={editor} />
-      {aiTransport && <AiMenu editor={editor} />}
+    <div
+      className={cn("relative @container min-h-fit", className)}
+      ref={rootRef}
+    >
+      {showOutline && (
+        <aside className="pointer-events-none absolute inset-y-0 left-4 z-10 hidden @xl:block">
+          <div className="sticky top-0 flex h-full max-h-svh items-center">
+            <TableOfContents
+              align="center"
+              className="pointer-events-auto"
+              editor={editor}
+            />
+          </div>
+        </aside>
+      )}
+      <div className={cn(showOutline && "@xl:px-16", contentClassName)}>
+        <div className="relative">
+          <BlockEditor
+            bubbleMenuItems={
+              aiTransport ? (
+                <AiBubbleButton className="h-7" editor={editor} />
+              ) : undefined
+            }
+            className="px-2"
+            editor={editor}
+          />
+          <TableHoverOverlay editor={editor} />
+          {aiTransport && <AiMenu editor={editor} />}
+        </div>
+      </div>
     </div>
   );
 };

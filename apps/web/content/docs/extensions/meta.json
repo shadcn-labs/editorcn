@@ -14,6 +14,7 @@
     "mermaid",
     "paste-cleanup",
     "table",
+    "table-of-contents",
     "toggle"
   ]
 }
