@@ -1,5 +1,33 @@
 # @editorcn/block-editor
 
+## 0.7.0
+
+### Features
+
+- A card appears when you hover a link or move the caret into one, with Open, Copy, Edit and Remove. Read-only editors show Open and Copy only.
+- The link form edits the address, the link text and "Open in new tab", and shows an inline error for invalid input. With nothing selected, it inserts the typed text as a new link.
+- Bare domains get `https://` and emails become `mailto:`. Relative paths, `#anchor`, `mailto:` and `tel:` links are kept as typed. `javascript:`, `data:`, `vbscript:` and `file:` links are rejected, and the card won't open them if a document already contains one.
+- Mod+K opens the link form.
+- New exports: `Link`, `LinkMenu` (also `BlockEditor.LinkMenu`), `normalizeLinkHref` and `requestLinkForm`.
+
+### Changes
+
+- The bubble menu's link button opens the shared link form instead of its own URL field. `BlockEditor` renders the form, and a standalone `BubbleMenu` brings its own.
+- Use the exported `Link` extension so "Open in new tab" is set per link. Tiptap's own `Link` gives every link `target="_blank"` by default, which hides the option.
+
+## 0.6.4
+
+### Fixes
+
+- On touch screens, the bottom toolbar stays on top of the on-screen keyboard when the editor sits inside a scrolling or `overflow: hidden` box. Before, it could end up behind the keyboard or in the middle of the editor.
+- The editor is a flex column, so the bottom toolbar sits at the bottom of the height the editor is given instead of right under the last line of text.
+
+## 0.6.2
+
+### Changes
+
+- The source uses preset slots, which the build turns into the default preset's classes. No change to exports, styles or behavior for npm users.
+
 ## 0.6.0
 
 ### Changes

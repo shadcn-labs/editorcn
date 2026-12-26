@@ -11,7 +11,7 @@ const DropdownSeparator = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rte-bubble-dropdown-divider -mx-1 my-1 h-px bg-[color-mix(in_srgb,var(--border)_60%,transparent)]",
+      "rte-bubble-dropdown-divider ec-rte-bubble-dropdown-divider",
       className
     )}
     {...props}

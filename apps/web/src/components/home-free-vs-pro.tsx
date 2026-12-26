@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LINK } from "@/constants/links";
 import { ROUTES } from "@/constants/routes";
+import { withUtm } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 const ROWS = [
@@ -69,7 +70,7 @@ export const HomeFreeVsPro = ({ className }: { className?: string }) => (
     </div>
 
     <div className="mt-10 rounded-xl border border-border/60 bg-muted/50 p-1 sm:mt-12">
-      <div className="overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground">
+      <div className="overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">
             What editorcn and editorcn pro include
@@ -129,7 +130,11 @@ export const HomeFreeVsPro = ({ className }: { className?: string }) => (
               </td>
               <td className={cn(PLAN, "py-3")}>
                 <Button asChild className="rounded-lg" size="sm">
-                  <a href={LINK.PRO_PRICING} rel="noopener" target="_blank">
+                  <a
+                    href={withUtm(LINK.PRO_PRICING)}
+                    rel="noopener"
+                    target="_blank"
+                  >
                     Get Pro
                     <ArrowUpRightIcon aria-hidden className="hidden sm:block" />
                   </a>

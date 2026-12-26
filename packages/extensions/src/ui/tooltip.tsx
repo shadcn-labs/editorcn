@@ -24,10 +24,10 @@ const CLOSE_DELAY = 80;
 const EXIT_DURATION = 150;
 
 const ROOT_CLASS =
-  "ext-tooltip fixed top-0 left-0 z-70 inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-2 py-1 text-xs text-background [transition:left_150ms_ease-out,top_150ms_ease-out] data-[instant]:transition-none data-[state=closed]:animate-ext-tooltip-out data-[state=open]:animate-ext-tooltip-in";
+  "ext-tooltip fixed top-0 left-0 z-70 inline-flex ec-ext-tooltip items-center";
 
 const ARROW_CLASS =
-  "ext-tooltip-arrow pointer-events-none absolute size-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-foreground";
+  "ext-tooltip-arrow pointer-events-none absolute ec-ext-tooltip-arrow";
 
 let state: TooltipState | null = null;
 

@@ -140,21 +140,21 @@ export const ImagePlaceholderNode = ({
   ).join(",");
 
   const triggerClass = cn(
-    "ext-image-placeholder-trigger flex w-full cursor-pointer items-center gap-3 rounded-md border-none bg-accent p-3 text-left text-[0.875rem] text-accent-foreground [transition:background-color_150ms_ease-out,color_150ms_ease-out,box-shadow_150ms_ease-out] hover:bg-secondary hover:text-secondary-foreground focus-visible:shadow-[0_0_0_2px_var(--ring)] focus-visible:outline-none [&>svg]:size-6 [&>svg]:shrink-0",
+    "ext-image-placeholder-trigger flex ec-ext-image-placeholder-trigger cursor-pointer items-center focus-visible:outline-none [&>svg]:shrink-0",
     selected &&
-      "ext-image-placeholder-trigger--selected shadow-[0_0_0_2px_var(--ring)] outline-none"
+      "ext-image-placeholder-trigger--selected ec-ext-image-placeholder-trigger-selected outline-none"
   );
 
   const uploadZoneClass = cn(
-    "ext-image-upload-zone my-2 rounded-md border border-dashed border-border text-[0.875rem] [transition:border-color_150ms_ease-out,background-color_150ms_ease-out] hover:bg-secondary",
+    "ext-image-upload-zone ec-ext-image-upload-zone",
     isDragActive &&
-      "ext-image-upload-zone--dragging border-primary bg-secondary",
+      "ext-image-upload-zone--dragging ec-ext-image-upload-zone-dragging",
     isDragReject &&
-      "ext-image-upload-zone--reject border-destructive bg-destructive/10"
+      "ext-image-upload-zone--reject ec-ext-image-upload-zone-reject"
   );
 
   return (
-    <NodeViewWrapper className="ext-image-placeholder w-full">
+    <NodeViewWrapper className="ext-image-placeholder ec-ext-image-placeholder">
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -169,7 +169,7 @@ export const ImagePlaceholderNode = ({
           </button>
         }
       >
-        <PopoverContent className="ext-image-placeholder-popover w-md max-w-[min(calc(100vw-2rem),28rem)] p-3">
+        <PopoverContent className="ext-image-placeholder-popover ec-ext-image-placeholder-popover">
           <Tabs defaultValue="upload">
             <TabsList>
               <TabsTrigger value="upload">
@@ -201,7 +201,7 @@ export const ImagePlaceholderNode = ({
                 />
                 <label
                   htmlFor={fileInputId}
-                  className="ext-image-upload-label flex h-28 w-full cursor-pointer flex-col items-center justify-center text-center select-none [&>svg]:mx-auto [&>svg]:mb-2 [&>svg]:size-6 [&>svg]:shrink-0"
+                  className="ext-image-upload-label flex ec-ext-image-upload-label cursor-pointer flex-col items-center justify-center select-none [&>svg]:shrink-0"
                 >
                   <Upload />
                   {labels.uploadImageHint}
@@ -211,7 +211,7 @@ export const ImagePlaceholderNode = ({
             <TabsContent value="url">
               <form
                 onSubmit={handleInsertEmbed}
-                className="ext-image-embed grid gap-2"
+                className="ext-image-embed grid ec-ext-image-embed"
               >
                 <Input
                   value={url}
@@ -224,17 +224,17 @@ export const ImagePlaceholderNode = ({
                   placeholder={labels.imageUrlPlaceholder}
                 />
                 {urlError ? (
-                  <p className="ext-image-error m-0 text-[0.75rem] text-destructive">
+                  <p className="ext-image-error ec-ext-image-error">
                     {labels.invalidImageUrl}
                   </p>
                 ) : null}
                 <Button
                   type="submit"
-                  className="ext-image-embed-submit w-full border-transparent bg-primary text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary)_85%,black)] hover:text-primary-foreground"
+                  className="ext-image-embed-submit ec-ext-image-embed-submit"
                 >
                   {labels.embedImage}
                 </Button>
-                <p className="ext-image-hint m-0 text-center text-[0.75rem] text-muted-foreground">
+                <p className="ext-image-hint ec-ext-image-hint">
                   {labels.embedImageHint}
                 </p>
               </form>

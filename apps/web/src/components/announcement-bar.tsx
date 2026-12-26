@@ -2,6 +2,7 @@ import { ArrowRightIcon, SparkleIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 
 import { LINK } from "@/constants/links";
+import { withUtm } from "@/lib/url";
 
 const MESSAGES = [
   "editorcn pro is live",
@@ -38,7 +39,7 @@ export const AnnouncementBar = () => (
   <a
     aria-label="editorcn pro is live: get it"
     className="group flex h-11 items-center gap-3 bg-primary pr-3 text-sm text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
-    href={LINK.PRO}
+    href={withUtm(LINK.PRO)}
     rel="noopener"
     target="_blank"
   >

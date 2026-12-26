@@ -84,6 +84,7 @@ export const Editor = ({ doc }) => (
 | `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
 | `placeholder`      | `string`   | Placeholder for an empty document                      |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
 | `variant`          | `string`   | Editor variant, default `default`                      |
 | `className`        | `string`   | Outer container classes                                |
 
@@ -338,9 +339,18 @@ A floating formatting menu that appears when you select text inside the content 
 
 ### Props
 
-| Prop     | Type             | Default | Description                |
-| -------- | ---------------- | ------- | -------------------------- |
-| `editor` | `Editor \| null` | —       | The Tiptap editor instance |
+| Prop       | Type             | Default | Description                                        |
+| ---------- | ---------------- | ------- | -------------------------------------------------- |
+| `editor`   | `Editor \| null` | —       | The Tiptap editor instance                         |
+| `children` | `ReactNode`      | —       | Extra buttons, shown before the formatting buttons |
+
+Pass buttons from extensions as children, such as **Ask AI** from the [AI extension](/docs/extensions/ai). A button can hide the menu by running a transaction with `setMeta("hideBubbleMenu", true)`.
+
+```tsx
+<RichTextEditor.BubbleMenu editor={editor}>
+  <AiBubbleButton editor={editor} />
+</RichTextEditor.BubbleMenu>
+```
 
 The bubble menu uses Floating UI via `@tiptap/react/menus` and hides automatically when the editor becomes read-only (`editor.setEditable(false)`). Its visuals follow your shadcn theme tokens and can be customized with the `.rte-bubble-menu`, `.rte-bubble-btn`, and `.rte-bubble-dropdown` classes.
 
@@ -591,6 +601,7 @@ The [editorcn extensions](/docs/extensions) ship their own toolbar controls. Put
 
 | Control                   | Extension                                               |
 | ------------------------- | ------------------------------------------------------- |
+| `AiToolbar`               | [AI](/docs/extensions/ai)                               |
 | `TableToolbar`            | [Table](/docs/extensions/table)                         |
 | `ImagePlaceholderToolbar` | [Image Placeholder](/docs/extensions/image-placeholder) |
 | `CalloutToolbar`          | [Callout](/docs/extensions/callout)                     |
@@ -601,7 +612,7 @@ The [editorcn extensions](/docs/extensions) ship their own toolbar controls. Put
 
 ## Link extension
 
-`@editorcn/editor` ships a custom `Link` extension that extends `@tiptap/extension-link`. It is required for the `Mod-K` keyboard shortcut and the link popover UI to work correctly.
+`@editorcn/editor` ships a `Link` extension built on `@tiptap/extension-link`. Use it in place of StarterKit's link so `Mod-K`, URL completion and the **Open in new tab** option work.
 
 ```tsx
 import { Link, RichTextEditor } from "@/components/editor";
@@ -620,7 +631,7 @@ const editor = useEditor({
 </RichTextEditor.ControlsGroup>;
 ```
 
-The link button opens a popover where users can enter or edit a URL. The `Mod-K` shortcut opens the link editor on selected text.
+The link button and `Mod-K` open the link form at the selection. Hovering a link, or moving the caret into one, shows a card with Open, Copy, Edit and Remove. See the [Link extension](/docs/editor/link) for the details.
 
 ## Embed extensions
 
@@ -804,6 +815,20 @@ interface RichTextEditorLabels {
   linkEditorExternalLink: string;
   linkEditorInternalLink: string;
   linkEditorSave: string;
+  linkEditorAddTitle: string;
+  linkEditorEditTitle: string;
+  linkEditorTextLabel: string;
+  linkEditorTextPlaceholder: string;
+  linkEditorInvalidUrl: string;
+  linkEditorRemove: string;
+
+  // Link hover card
+  linkCardLabel: string;
+  linkCardOpen: string;
+  linkCardCopy: string;
+  linkCardCopied: string;
+  linkCardEdit: string;
+  linkCardRemove: string;
 }
 ```
 
@@ -846,11 +871,23 @@ import { DEFAULT_LABELS } from "@/components/editor";
   tasksSinkLabel: "Decrease task level",
   tasksLiftLabel: "Increase task level",
   sourceCodeControlLabel: "Source code",
-  linkEditorInputLabel: "Enter URL",
-  linkEditorInputPlaceholder: "https://example.com",
+  linkEditorInputLabel: "URL",
+  linkEditorInputPlaceholder: "example.com or /page",
   linkEditorExternalLink: "Open in new tab",
   linkEditorInternalLink: "Open in same tab",
   linkEditorSave: "Save",
+  linkEditorAddTitle: "Add link",
+  linkEditorEditTitle: "Edit link",
+  linkEditorTextLabel: "Text",
+  linkEditorTextPlaceholder: "Link text",
+  linkEditorInvalidUrl: "Enter a valid URL, email, or path",
+  linkEditorRemove: "Remove",
+  linkCardLabel: "Link",
+  linkCardOpen: "Open link",
+  linkCardCopy: "Copy link",
+  linkCardCopied: "Link copied",
+  linkCardEdit: "Edit link",
+  linkCardRemove: "Remove link",
 }
 ```
 
@@ -957,6 +994,10 @@ interface RichTextEditorIcons {
   hrControlIcon: React.ReactNode;
   linkControlIcon: React.ReactNode;
   unlinkControlIcon: React.ReactNode;
+  linkOpenIcon: React.ReactNode; // link hover card
+  linkCopyIcon: React.ReactNode; // link hover card
+  linkCopiedIcon: React.ReactNode; // link hover card
+  linkEditIcon: React.ReactNode; // link hover card
   undoControlIcon: React.ReactNode;
   redoControlIcon: React.ReactNode;
   alignLeftControlIcon: React.ReactNode;

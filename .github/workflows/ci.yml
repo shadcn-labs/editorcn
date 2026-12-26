@@ -67,8 +67,8 @@ jobs:
 
       - name: Check the committed registry is up to date
         run: |
-          git diff --exit-code -- apps/web/public/r
-          untracked=$(git ls-files --others --exclude-standard -- apps/web/public/r)
+          git diff --exit-code -- apps/web/public/r apps/web/src/styles/presets.css
+          untracked=$(git ls-files --others --exclude-standard -- apps/web/public/r apps/web/src/styles/presets.css)
           if [ -n "$untracked" ]; then
             echo "Generated registry files are not committed:"
             echo "$untracked"

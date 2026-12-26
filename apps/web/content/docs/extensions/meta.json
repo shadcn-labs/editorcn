@@ -2,8 +2,12 @@
   "title": "@editorcn/extensions",
   "pages": [
     "index",
+    "ai",
     "callout",
     "code-block",
+    "collaboration",
+    "embed",
+    "emoji",
     "image-placeholder",
     "markdown",
     "mention",

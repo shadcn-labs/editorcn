@@ -1,5 +1,15 @@
 # @editorcn/static-renderer
 
+## 0.7.0
+
+Media from the new Embed extension renders as framed media.
+
+### Changes
+
+- `div[data-type="embed"]` renders its YouTube player, image, video or audio in a bordered frame, in light and dark mode, with the width and alignment saved by the editor. Placeholders without a link are hidden.
+- The sanitizer keeps `<video>` and `<audio>` (`src`, `controls`, `preload`), the `allow` attribute on iframes from the allowed embed hosts, and the embed's `data-node` and `data-uri` attributes, so embeds survive HTML mode. Unsafe sources are still removed.
+- JSON mode needs only `Embed` in `extensions`. `StaticRenderer` stays synchronous and works in server components. See [Embed](https://www.rtecn.space/docs/extensions/embed#static-renderer).
+
 ## 0.6.0
 
 Mermaid diagrams from the new Mermaid extension get a styled card.

@@ -1,13 +1,18 @@
 "use client";
 
 import { FullBlockEditor } from "@/components/templates/full-block-editor";
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
+import { cn } from "@/lib/utils";
 
 const DEMO_CONTENT = `
 <h1 style="text-align: center;">Block Editor</h1>
 <p>A block-style editor built on <strong>Tiptap</strong> and <strong>shadcn/ui</strong>. Type <code>/</code> to open the command menu and insert blocks, or <code>@</code> to mention someone like <span data-type="mention" data-id="1" data-label="Ada Lovelace"></span>. Drag the handle on the left to reorder any block.</p>
 <h2>Text Formatting</h2>
 <p>Select any text to see the <strong>bubble menu</strong> with <em>formatting</em> options. You can also use <u>underline</u>, <s>strikethrough</s>, and <code>inline code</code>.</p>
+<h2>AI Writing</h2>
+<p>Select the sentence below and click <strong>Ask AI</strong> in the bubble menu, or type <code>/ai</code> on an empty line. This demo plays back sample replies; connect any model through a transport.</p>
+<p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p>
 <h2>Task List</h2>
 <ul data-type="taskList">
    <li data-type="taskItem" data-checked="true">Design the component API</li>
@@ -61,6 +66,8 @@ function MyEditor() {
   B --&gt;|Yes| C[Apply]
   B --&gt;|No| D[Edit the source]
   D --&gt; B</code></pre></div>
+<h2>Media Embed</h2>
+<p>Type <code>/embed</code> to insert a media placeholder, then paste a URL to embed audio, an image, a video or YouTube.</p>
 <h2>Callout</h2>
 <div data-type="callout" data-variant="info"><p>Type <code>/callout</code> to insert a callout, or <code>&gt; [!WARNING]</code> and a space. Click the icon to switch between info, tip, warning, danger, and note.</p></div>
 <h2>Blockquote</h2>
@@ -72,9 +79,13 @@ function MyEditor() {
 <p>Type <code>/image</code> to insert an image by URL. Links are auto-detected and open in a new tab. Drag handles let you reorder any block — try it on this paragraph.</p>
 `.trim();
 
-export const BlockEditorPreview = () => (
+export const BlockEditorPreview = ({ className }: { className?: string }) => (
   <FullBlockEditor
-    className="rounded-2xl border border-border/60 bg-background font-inter text-foreground [&_.ProseMirror]:text-[15px]"
+    aiTransport={aiDemoTransport}
+    className={cn(
+      "mx-auto w-full max-w-3xl font-inter text-foreground [&_.ProseMirror]:text-[15px]",
+      className
+    )}
     content={DEMO_CONTENT}
     markdownFilename="editorcn.md"
     searchUsers={searchPeople}

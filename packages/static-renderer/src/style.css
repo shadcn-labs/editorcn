@@ -341,6 +341,47 @@
   height: auto;
 }
 
+.rte-static-renderer div[data-type="embed"] {
+  max-width: 100%;
+  margin: 1em auto;
+  padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+.rte-static-renderer div[data-type="embed"][data-align="left"] {
+  margin-left: 0;
+}
+
+.rte-static-renderer div[data-type="embed"][data-align="right"] {
+  margin-right: 0;
+}
+
+.rte-static-renderer div[data-type="embed"]:empty {
+  display: none;
+}
+
+.rte-static-renderer div[data-type="embed"] > :is(img, video, audio, iframe) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.rte-static-renderer div[data-type="embed"] > img {
+  height: auto;
+}
+
+.rte-static-renderer div[data-type="embed"] > :is(video, iframe) {
+  aspect-ratio: 16 / 9;
+  height: auto;
+  background: #000;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rte-static-renderer details > summary::before {
     transition: none;

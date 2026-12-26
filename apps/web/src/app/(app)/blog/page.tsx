@@ -44,7 +44,7 @@ export default function BlogPage() {
             </header>
 
             <div className="mb-24 rounded-xl border border-border/60 bg-muted/50 p-1">
-              <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground">
+              <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
                 {posts.map((post) => (
                   <li key={post.url}>
                     <Link

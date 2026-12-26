@@ -97,22 +97,22 @@ const useSearchList = <T,>(
 };
 
 const MENU_LABEL_CLASS =
-  "ext-code-block-menu-label px-2 py-1.5 text-[0.75rem] text-muted-foreground";
+  "ext-code-block-menu-label ec-ext-code-block-menu-label";
 
-const TRAILING_CLASS = "ext-code-block-trailing ml-auto";
+const TRAILING_CLASS = "ext-code-block-trailing ec-ext-code-block-trailing";
 
 const TOOLBAR_BUTTON_CLASS = "size-6 rounded-sm [&>svg]:size-3.5";
 
 const SWITCH_CLASS =
-  "ext-code-block-switch relative h-4 w-7 rounded-full bg-input [transition:background-color_150ms_ease-out] after:absolute after:top-0.5 after:left-0.5 after:size-3 after:rounded-full after:bg-background after:content-[''] after:[transition:translate_150ms_ease-out] data-checked:bg-primary data-checked:after:translate-x-3";
+  "ext-code-block-switch relative ec-ext-code-block-switch after:absolute after:top-0.5 after:left-0.5 after:content-['']";
 
 const SearchInput = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement>
 >((props, ref) => (
-  <div className="ext-code-block-search sticky top-0 z-2 -mx-1 flex items-center rounded-t-lg bg-popover p-1 [&>svg]:pointer-events-none [&>svg]:absolute [&>svg]:left-3 [&>svg]:size-3.5 [&>svg]:text-muted-foreground">
+  <div className="ext-code-block-search sticky top-0 z-2 ec-ext-code-block-search flex items-center [&>svg]:pointer-events-none [&>svg]:absolute [&>svg]:left-3">
     <Search />
-    <Input ref={ref} className="h-8 pl-7" {...props} />
+    <Input ref={ref} className="ec-ext-code-block-search-input" {...props} />
   </div>
 ));
 SearchInput.displayName = "SearchInput";
@@ -172,7 +172,7 @@ const LanguageMenu = ({
   };
 
   return (
-    <div className="ext-code-block-languages w-60 animate-ext-pop-in overflow-hidden rounded-lg bg-popover px-1 pt-0 pb-1 text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] ring-1 ring-border/60">
+    <div className="ext-code-block-languages ec-ext-code-block-languages overflow-hidden">
       <SearchInput
         ref={inputRef}
         placeholder={`${labels.searchLanguages}...`}
@@ -192,7 +192,7 @@ const LanguageMenu = ({
         ref={listRef}
         id={listId}
         role="listbox"
-        className="ext-code-block-language-list max-h-60 min-w-0 animate-none overflow-y-auto rounded-none bg-transparent p-0 shadow-none ring-0 supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-color:var(--border)_transparent] supports-[not_selector(::-webkit-scrollbar)]:[scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-thumb:hover]:bg-muted-foreground [&::-webkit-scrollbar-track]:hidden"
+        className="ext-code-block-language-list ec-ext-code-block-language-list overflow-y-auto [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:hidden"
         activeItem={activeItem}
       >
         {items.length === 0 && (
@@ -269,7 +269,7 @@ const ActionsMenu = ({
   return (
     <DropdownMenuContent
       ref={listRef}
-      className="ext-code-block-actions w-64"
+      className="ext-code-block-actions ec-ext-code-block-actions"
       activeItem={activeItem}
     >
       <SearchInput
@@ -557,7 +557,7 @@ export const CodeBlockView = ({
     <NodeViewWrapper className="ext-code-block" data-language={language}>
       <div className="ext-code-block-box group/code-block">
         <div
-          className="ext-code-block-header pointer-events-none absolute top-1.5 right-1.5 z-10 flex items-center gap-0.5 rounded-md bg-[color-mix(in_srgb,var(--muted)_60%,var(--background))] p-0.5 text-muted-foreground opacity-0 [transition:opacity_150ms_ease-out] *:pointer-events-none group-hover/code-block:opacity-100 group-hover/code-block:*:pointer-events-auto focus-within:opacity-100 focus-within:*:pointer-events-auto data-active:opacity-100 data-active:*:pointer-events-auto data-open:opacity-100 data-open:*:pointer-events-auto"
+          className="ext-code-block-header pointer-events-none absolute top-1.5 right-1.5 z-10 flex items-center ec-ext-code-block-header *:pointer-events-none group-hover/code-block:*:pointer-events-auto focus-within:*:pointer-events-auto data-active:*:pointer-events-auto data-open:*:pointer-events-auto"
           contentEditable={false}
           data-active={active ? "" : undefined}
           data-open={menu ? "" : undefined}
@@ -567,7 +567,7 @@ export const CodeBlockView = ({
               open={menu === "language"}
               onOpenChange={openMenu("language")}
               trigger={
-                <Button className="ext-code-block-lang h-6 gap-1 rounded-sm px-2 text-[0.8125rem] font-normal text-muted-foreground [&>svg]:size-3.5">
+                <Button className="ext-code-block-lang ec-ext-code-block-lang">
                   {getLanguageLabel(language)}
                   <ChevronDown />
                 </Button>
@@ -576,11 +576,11 @@ export const CodeBlockView = ({
               <LanguageMenu value={language} onSelect={setLanguage} />
             </DropdownMenu>
           ) : (
-            <span className="ext-code-block-lang inline-flex h-6 items-center gap-1 px-2 text-[0.8125rem] font-normal text-muted-foreground">
+            <span className="ext-code-block-lang inline-flex ec-ext-code-block-lang-static items-center">
               {getLanguageLabel(language)}
             </span>
           )}
-          <div className="ext-code-block-toolbar flex gap-0.5">
+          <div className="ext-code-block-toolbar flex ec-ext-code-block-toolbar">
             <Button
               size="icon-sm"
               className={TOOLBAR_BUTTON_CLASS}

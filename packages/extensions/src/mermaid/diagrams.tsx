@@ -10,7 +10,7 @@ import type { MermaidTheme } from "./render";
 const SOURCE_SELECTOR = 'div[data-type="mermaid"] > pre > code';
 
 const SVG_CLASS =
-  "ext-mermaid-svg flex justify-center overflow-auto p-4 [&_svg]:h-auto [&_svg]:max-w-full";
+  "ext-mermaid-svg flex justify-center overflow-auto ec-ext-mermaid-svg";
 
 const draw = async (
   block: HTMLElement,

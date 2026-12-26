@@ -9,7 +9,7 @@ const Icon = React.forwardRef<HTMLSpanElement, IconProps>(
     <span
       ref={ref}
       className={cn(
-        "rte-bubble-btn-icon flex size-4 shrink-0 items-center justify-center [&_svg]:size-full",
+        "rte-bubble-btn-icon flex ec-rte-bubble-btn-icon shrink-0 items-center justify-center",
         className
       )}
       {...props}

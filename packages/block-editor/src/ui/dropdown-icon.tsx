@@ -9,7 +9,7 @@ const DropdownIcon = React.forwardRef<HTMLSpanElement, DropdownIconProps>(
     <span
       ref={ref}
       className={cn(
-        "block-editor-bubble-dropdown-icon flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-full",
+        "block-editor-bubble-dropdown-icon flex ec-block-editor-bubble-dropdown-icon shrink-0 items-center justify-center",
         className
       )}
       {...props}

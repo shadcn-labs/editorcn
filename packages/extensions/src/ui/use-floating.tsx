@@ -153,6 +153,7 @@ export const useFloating = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         close();
+        triggerRef.current?.focus();
       }
     };
     document.addEventListener("pointerdown", handlePointerDown, true);

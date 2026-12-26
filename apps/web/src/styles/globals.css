@@ -1,4 +1,5 @@
 @import "@editorcn/ui/globals.css";
+@import "./presets.css";
 @import "../../../../packages/editor/src/theme.css";
 @import "../../../../packages/block-editor/src/theme.css";
 @import "../../../../packages/extensions/src/ui/theme.css";
@@ -9,4 +10,5 @@
 @source "../../../../packages/extensions/src";
 @source "../../../../packages/static-renderer/src";
 @source "../../../../packages/ui/src";
+@source "../../../../packages/content/src/presets/default";
 @source not "../../public/r";

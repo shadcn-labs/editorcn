@@ -121,7 +121,7 @@ const EmailComposerInner = ({
         editor={editor}
         variant="compact"
       >
-        <div className="border-border/60 bg-card flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
+        <div className="border-border/60 bg-card dark:bg-background/60 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
           <div className={ROW}>
             <label className={LABEL} htmlFor={`${id}-to`}>
               To

@@ -25,9 +25,10 @@ import { showImagePrompt } from "@/components/image-prompt";
 import "@editorcn/editor/style.css";
 import "@editorcn/static-renderer/style.css";
 
+// Starts at h2: the docs page already has its own h1.
 const CONTENT = `
-<h1>Writing on the web</h1>
-<h2>Why prose matters</h2>
+<h2>Writing on the web</h2>
+<h3>Why prose matters</h3>
 <p>
   Your saved document can be rendered anywhere — a blog post, an email, a chat
   message, a print view. The <strong>StaticRenderer</strong> styles the exact

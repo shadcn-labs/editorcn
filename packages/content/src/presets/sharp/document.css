@@ -1,0 +1,30 @@
+.editorcn-content[data-preset="document"] h1,
+.editorcn-content[data-preset="document"] h2,
+.editorcn-content[data-preset="document"] h3 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.editorcn-content[data-preset="document"] h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.375rem;
+}
+
+.editorcn-content[data-preset="document"] ul {
+  list-style-type: square;
+}
+
+.editorcn-content[data-preset="document"] ol li::marker {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.editorcn-content[data-preset="document"] blockquote {
+  border-left: 3px solid var(--foreground);
+  color: var(--foreground);
+  font-style: normal;
+}
+
+.editorcn-content[data-preset="document"] code {
+  border-radius: 0;
+}

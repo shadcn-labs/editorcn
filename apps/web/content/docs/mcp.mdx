@@ -1,10 +1,23 @@
 ---
 title: MCP
-seoTitle: "shadcn MCP Server Setup"
-description: "Set up the shadcn MCP server so AI coding assistants can discover and install editorcn editor components and extensions from the registry for you."
+seoTitle: "Install Tiptap Editors with AI Agents (shadcn MCP)"
+description: "Let Claude Code, Cursor, VS Code or Codex find and install editorcn's Tiptap editors for you. Add the registry, run one command and ask in plain English."
 ---
 
-[MCP](https://modelcontextprotocol.io/) is an open protocol that standardizes how applications provide context to LLMs. The shadcn CLI can register an MCP server so your editor can discover registry components—including items you install from **editorcn** via the same CLI.
+The shadcn MCP server lets your AI coding assistant browse, search and install components from shadcn registries, including every **editorcn** editor, extension and template. [MCP](https://modelcontextprotocol.io/) is the open protocol it uses to talk to your assistant.
+
+## Add the editorcn registry
+
+The MCP server only searches registries listed in your `components.json`. Add **editorcn** first:
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "registries": {
+    "@editorcn": "https://www.rtecn.space/r/styles/{style}/{name}.json"
+  }
+}
+```
 
 ## Configure MCP
 
@@ -14,16 +27,35 @@ Run:
 npx shadcn@latest mcp init
 ```
 
-Choose your MCP client when prompted, then enable the MCP server in that client to finish setup.
+Choose your MCP client when prompted (Claude Code, Cursor, VS Code, Codex or OpenCode), then enable the MCP server in that client to finish setup.
 
 ## Usage
 
-With MCP enabled, you can ask your IDE to work with **editorcn** editors and registry components. Example prompts:
+Ask your assistant for what you want to build. It looks up the matching **editorcn** items and installs them with the shadcn CLI. Example prompts:
 
-- Build a blog post editor with a **Toolbar**, inline formatting, and image support.
-- Create a comment box with **Mentions** and emoji reactions.
-- Add a rich text editor with tables, code blocks, and slash commands.
-- Set up a minimal markdown editor with live preview.
-- Build a documentation editor with headings, callouts, and custom controls.
+- Show me all the editors in the editorcn registry.
+- Add the editorcn toolbar editor to my blog post form.
+- Build a Notion-style note page with the editorcn block editor.
+- Add a rich text field with a character limit to my React Hook Form.
+- Add tables and code blocks to my editorcn editor.
+- Set up a markdown editor that saves markdown to my database.
 
-Install components from this registry with `npx shadcn@latest add` and the JSON URL from each docs page. Components work with sensible defaults.
+You can also install any item yourself with `npx shadcn@latest add @editorcn/<name>`, for example `npx shadcn@latest add @editorcn/editor`.
+
+## FAQ
+
+### Do I need a separate editorcn MCP server?
+
+No. editorcn is a shadcn registry, so the shadcn MCP server covers it. Add the `@editorcn` entry to your `components.json` and run `npx shadcn@latest mcp init` once.
+
+### Why can't my assistant find editorcn components?
+
+The `@editorcn` registry is missing from your `components.json`. Add it, then restart the MCP server in your client so it reads the new config.
+
+### Which AI coding assistants work with it?
+
+Any client that supports MCP. `npx shadcn@latest mcp init` sets up Claude Code, Cursor, VS Code, Codex and OpenCode for you.
+
+### Does the assistant install the code or a package?
+
+The code. It runs the shadcn CLI, which copies the editor source into your project, so you own it and can change anything.

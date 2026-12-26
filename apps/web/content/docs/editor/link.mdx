@@ -1,24 +1,30 @@
 ---
 title: Link Extension
-seoTitle: "Tiptap Link Extension with Cmd/Ctrl+K Shortcut"
-description: "A Tiptap link extension for the editorcn editor. Press Mod-K to add or edit links in a popover, with all the standard link features built in."
+seoTitle: "Tiptap Link Extension with Hover Card and Cmd/Ctrl+K"
+description: "Add, edit, open, copy and remove links in the editorcn editor and block editor. A hover card shows the link, Mod-K opens the link form, and URLs are completed for you."
 package: "@editorcn/editor"
 ---
 
-`@editorcn/editor` ships a custom `Link` extension that extends `@tiptap/extension-link`.
+`@editorcn/editor` and `@editorcn/block-editor` each export a `Link` extension built on `@tiptap/extension-link`. Both editors share the same link behaviour and render it with their own styles.
 
 ## Features
 
-- All standard link functionality
-- `Mod-k` keyboard shortcut to open the link editor
-- Proper link editing via popover UI
+- A hover card on every link with **Open**, **Copy**, **Edit** and **Remove**
+- A link form for the address, the link text and **Open in new tab**
+- `Mod-K` opens the form in the focused editor only
+- Addresses are completed for you (see [URL handling](#url-handling))
+- With nothing selected, the form inserts its text as a new link
+- Invalid addresses show an inline error
+- Keyboard and screen reader friendly
 
 ## Usage
 
-Import the `Link` extension and add it to your Tiptap extensions:
+Swap StarterKit's link for the editorcn one.
 
 ```tsx
 import { Link } from "@editorcn/editor";
+// or, for the block editor:
+// import { Link } from "@editorcn/block-editor";
 
 const editor = useEditor({
   extensions: [
@@ -28,9 +34,29 @@ const editor = useEditor({
 });
 ```
 
-## Link Control
+`Link` is `@tiptap/extension-link` configured with:
 
-Use `RichTextEditor.Link` in your toolbar to add the link popover button:
+```ts
+TipTapLink.configure({
+  defaultProtocol: "https",
+  HTMLAttributes: { rel: null, target: null },
+  openOnClick: false,
+});
+```
+
+Clicking a link places the caret so it can be edited, and the hover card's **Open** button follows it. `rel` and `target` come from each link's **Open in new tab** setting, so links open in the same tab unless that box is ticked. Pass any other Tiptap link option with `Link.configure()`, for example `Link.configure({ autolink: true })`.
+
+<Callout title="Forced targets">
+  If you set `HTMLAttributes.target` yourself, every link gets that target and
+  the **Open in new tab** box is hidden, since it would have no effect.
+</Callout>
+
+## Hover card and link form
+
+The menu is rendered for you:
+
+- **`RichTextEditor`**: `RichTextEditor.Content` renders it, and `RichTextEditor.Link` in the toolbar opens the link form.
+- **`BlockEditor`**: the root renders it, and the bubble menu's link button opens the form. If you build your own layout without `BlockEditor`, render `<LinkMenu editor={editor} />` from `@editorcn/block-editor`. The standalone `BubbleMenu` already renders one.
 
 ```tsx
 <RichTextEditor.ControlsGroup>
@@ -39,4 +65,72 @@ Use `RichTextEditor.Link` in your toolbar to add the link popover button:
 </RichTextEditor.ControlsGroup>
 ```
 
-The link button opens a popover where users can enter or edit a URL. The link is applied to the selected text.
+The card appears when you hover a link or move the caret into one. In a read-only editor it offers **Open** and **Copy** only.
+
+The form edits the link under the caret, or links the selected text. The text field shows when the selection is plain text in one block. With nothing selected, the text you type is inserted as a new link.
+
+## Keyboard
+
+| Keys      | Where           | Action                                        |
+| --------- | --------------- | --------------------------------------------- |
+| `Mod-K`   | Editor          | Open the link form in this editor             |
+| `Alt-F10` | Caret on a link | Move focus into the hover card                |
+| `Escape`  | Hover card      | Close the card                                |
+| `Escape`  | Link form       | Close the form and return focus to the editor |
+| `Enter`   | Link form       | Save                                          |
+
+The card and form have ARIA labels, every button has an accessible name, and the form announces errors.
+
+## URL handling
+
+When you save, the address is completed like this:
+
+| You type             | Saved as                 |
+| -------------------- | ------------------------ |
+| `example.com`        | `https://example.com`    |
+| `localhost:3000`     | `https://localhost:3000` |
+| `hi@example.com`     | `mailto:hi@example.com`  |
+| `mailto:…`, `tel:…`  | Kept as typed            |
+| `/docs`, `./page`    | Kept as typed            |
+| `#section`, `?tab=2` | Kept as typed            |
+| `http://…`           | Kept as typed            |
+
+`javascript:`, `data:`, `vbscript:` and `file:` addresses, text with spaces, and anything that isn't a URL, email or path show the error message instead.
+
+The helpers are exported if you need them elsewhere:
+
+```ts
+import { normalizeLinkHref, requestLinkForm } from "@editorcn/editor";
+
+normalizeLinkHref("example.com"); // "https://example.com"
+requestLinkForm(editor); // opens the link form in this editor
+```
+
+## Labels
+
+These `RichTextEditor` labels change the menu's text. See [Labels and localization](/docs/editor#labels-and-localization).
+
+| Label                        | Default                             |
+| ---------------------------- | ----------------------------------- |
+| `linkCardLabel`              | `Link`                              |
+| `linkCardOpen`               | `Open link`                         |
+| `linkCardCopy`               | `Copy link`                         |
+| `linkCardCopied`             | `Link copied`                       |
+| `linkCardEdit`               | `Edit link`                         |
+| `linkCardRemove`             | `Remove link`                       |
+| `linkEditorAddTitle`         | `Add link`                          |
+| `linkEditorEditTitle`        | `Edit link`                         |
+| `linkEditorTextLabel`        | `Text`                              |
+| `linkEditorTextPlaceholder`  | `Link text`                         |
+| `linkEditorInputLabel`       | `URL`                               |
+| `linkEditorInputPlaceholder` | `example.com or /page`              |
+| `linkEditorExternalLink`     | `Open in new tab`                   |
+| `linkEditorInvalidUrl`       | `Enter a valid URL, email, or path` |
+| `linkEditorRemove`           | `Remove`                            |
+| `linkEditorSave`             | `Save`                              |
+
+The block editor's link labels are listed in [its docs](/docs/block-editor#labels).
+
+## Styling
+
+The menu has the `rte-link-menu` and `block-editor-link-menu` class hooks, and `ec-*` slots that every style preset can restyle: `ec-rte-link-menu`, `ec-rte-link-preview` and `ec-rte-link-editor` in the editor, and `ec-block-editor-link-menu`, `ec-block-editor-link-preview` and `ec-block-editor-link-form` in the block editor.
