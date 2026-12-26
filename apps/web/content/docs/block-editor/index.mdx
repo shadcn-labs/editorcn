@@ -64,7 +64,7 @@ Then add the package to Tailwind's sources in the CSS file that imports `tailwin
 
 ## Full setup
 
-To start from the complete block editor on the [homepage](/), install the **Full Block Editor**. It brings the block editor, a slash menu with images, tables, callouts and Markdown import and export, and the [Callout](/docs/extensions/callout), [Code Block](/docs/extensions/code-block), [Image Placeholder](/docs/extensions/image-placeholder), [Markdown](/docs/extensions/markdown), [Mention](/docs/extensions/mention), [Mermaid](/docs/extensions/mermaid), [Paste Cleanup](/docs/extensions/paste-cleanup) and [Table](/docs/extensions/table) extensions in one command:
+To start from the complete block editor on the [homepage](/), install the **Full Block Editor**. It brings the block editor, a slash menu with images, tables, callouts and Markdown import and export, and the [Callout](/docs/extensions/callout), [Code Block](/docs/extensions/code-block), [Image Placeholder](/docs/extensions/image-placeholder), [Markdown](/docs/extensions/markdown), [Mention](/docs/extensions/mention), [Mermaid](/docs/extensions/mermaid), [Paste Cleanup](/docs/extensions/paste-cleanup), [Table](/docs/extensions/table) and [Table of Contents](/docs/extensions/table-of-contents) extensions in one command:
 
 ```bash
 npx shadcn@latest add "https://www.rtecn.space/r/full-block-editor.json"
@@ -84,15 +84,17 @@ export const Page = ({ doc }) => (
 );
 ```
 
-| Prop               | Type       | Description                                            |
-| ------------------ | ---------- | ------------------------------------------------------ |
-| `content`          | `Content`  | Tiptap JSON or HTML to start with                      |
-| `onChange`         | `function` | Gets the document as Tiptap JSON                       |
-| `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
-| `placeholder`      | `string`   | Placeholder for an empty document                      |
-| `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
-| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
-| `className`        | `string`   | Outer container classes                                |
+| Prop               | Type       | Description                                                                                                     |
+| ------------------ | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `content`          | `Content`  | Tiptap JSON or HTML to start with                                                                               |
+| `onChange`         | `function` | Gets the document as Tiptap JSON                                                                                |
+| `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok)                                                          |
+| `placeholder`      | `string`   | Placeholder for an empty document                                                                               |
+| `markdownFilename` | `string`   | File name for Markdown export, default `document.md`                                                            |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport                                                          |
+| `className`        | `string`   | Outer container classes                                                                                         |
+| `showOutline`      | `boolean`  | Heading outline at the left edge, on by default. Hidden when the editor is under 36rem wide                     |
+| `contentClassName` | `string`   | Classes for the editor column, such as `mx-auto max-w-[56rem]` to center it while the outline stays at the edge |
 
 ## Install extensions
 
