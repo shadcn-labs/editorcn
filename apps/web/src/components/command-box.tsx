@@ -68,7 +68,7 @@ export const CommandBox = ({ className }: { className?: string }) => {
             </span>
           ) : null}
         </div>
-        <pre className="overflow-hidden rounded-lg border border-border/60 bg-card px-4 py-3.5 text-card-foreground">
+        <pre className="overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 px-4 py-3.5 text-card-foreground">
           <code
             data-language="bash"
             className="text-left block font-mono text-sm text-muted-foreground max-sm:leading-6"

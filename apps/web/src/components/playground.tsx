@@ -807,7 +807,7 @@ const OutputPanel = ({
           ))}
         </div>
       </div>
-      <div className="flex flex-col gap-6 rounded-lg border border-border/60 bg-card p-4 sm:p-5">
+      <div className="flex flex-col gap-6 rounded-lg border border-border/60 bg-card dark:bg-background/60 p-4 sm:p-5">
         {output === "install" ? (
           <InstallSteps
             hasTheme={
@@ -939,7 +939,7 @@ export const Playground = () => {
               Reset all
             </button>
           </div>
-          <div className="no-scrollbar divide-y divide-border/60 overflow-y-auto rounded-lg border border-border/60 bg-card lg:max-h-[calc(100svh-9rem)]">
+          <div className="no-scrollbar divide-y divide-border/60 overflow-y-auto rounded-lg border border-border/60 bg-card dark:bg-background/60 lg:max-h-[calc(100svh-9rem)]">
             <PresetSection
               onSelect={(name) => {
                 setPreset(name);

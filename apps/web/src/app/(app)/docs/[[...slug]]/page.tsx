@@ -16,6 +16,7 @@ import { ROUTES } from "@/constants/routes";
 import { formatTitleFromSlug } from "@/lib/docs";
 import { extractFaqs } from "@/lib/faq";
 import { source } from "@/lib/source";
+import { withUtm } from "@/lib/url";
 import { absoluteUrl } from "@/lib/utils";
 import { mdxComponents } from "@/mdx-components";
 import {
@@ -175,7 +176,7 @@ const Page = async (props: { params: Promise<{ slug?: string[] }> }) => {
                         variant="outline"
                       >
                         <Link
-                          href={links.doc}
+                          href={withUtm(links.doc)}
                           target="_blank"
                           rel="noreferrer"
                           prefetch={false}
@@ -191,7 +192,7 @@ const Page = async (props: { params: Promise<{ slug?: string[] }> }) => {
                         variant="outline"
                       >
                         <Link
-                          href={links.api}
+                          href={withUtm(links.api)}
                           target="_blank"
                           rel="noreferrer"
                           prefetch={false}

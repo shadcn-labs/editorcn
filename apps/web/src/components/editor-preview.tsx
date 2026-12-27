@@ -3,6 +3,7 @@
 import type { RichTextEditorVariant } from "@editorcn/editor";
 
 import { FullEditor } from "@/components/templates/full-editor";
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
 const DEMO_CONTENT = `
@@ -11,6 +12,9 @@ const DEMO_CONTENT = `
 <hr>
 <h2>Text Formatting</h2>
 <p>Use the toolbar to apply <strong>bold</strong>, <em>italic</em>, <u>underline</u>, <s>strikethrough</s>, <mark>highlighted text</mark>, H<sub>2</sub>O (subscript), and E=mc<sup>2</sup> (superscript). Inline <code>code</code> is also supported.</p>
+<h2>AI Writing</h2>
+<p>Select the sentence below and click <strong>Ask AI</strong> in the bubble menu, or use the sparkles button in the toolbar. This demo plays back sample replies; connect any model through a transport.</p>
+<p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p>
 <h2>Headings</h2>
 <h3>Heading 3 — Section Title</h3>
 <p>Headings from H1 through H6 are available. This editor uses six levels for deep document structure.</p>
@@ -58,6 +62,7 @@ const DEMO_CONTENT = `
 <p style="text-align: right;">Right aligned — useful for captions or annotations.</p>
 <p style="text-align: justify;">Justified text stretches each line to fill the container width, creating clean edges on both sides. This works best for longer paragraphs where readability matters.</p>
 <h2>Embeds</h2>
+<p>Use the <strong>Embed</strong> button to add a media placeholder, then paste a URL to turn it into a YouTube, video, audio or image embed.</p>
 <p>Use the <strong>YouTube</strong> and <strong>Twitter</strong> buttons in the toolbar to paste a URL and embed content. Select an embed to see the resize handles — drag to resize. Embeds maintain their dimensions in the document and can be aligned left, center, or right.</p>
 <h2>Table</h2>
 <p>Tables use fixed-width columns that you can resize by dragging the handles on column edges. Hover over the table to see the controls.</p>
@@ -97,6 +102,7 @@ export const EditorPreview = ({
   variant?: RichTextEditorVariant;
 }) => (
   <FullEditor
+    aiTransport={aiDemoTransport}
     className="font-inter [&_.ProseMirror]:text-[15px]"
     content={DEMO_CONTENT}
     markdownFilename="editorcn.md"

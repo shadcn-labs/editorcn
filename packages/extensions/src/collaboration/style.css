@@ -1,0 +1,95 @@
+.collaboration-carets__caret {
+  position: relative;
+  margin-inline: -1px;
+  border-inline-start: 2px solid var(--caret-color);
+  border-radius: 1px;
+  word-break: normal;
+}
+
+.collaboration-carets__caret::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -0.1875rem;
+  inset-inline-start: calc(-0.15625rem - 1px);
+  inline-size: 0.3125rem;
+  block-size: 0.3125rem;
+  border-radius: 9999px;
+  background: var(--caret-color);
+  box-shadow: 0 0 0 1.5px var(--background, #fff);
+  transition: opacity 150ms ease-out;
+}
+
+.collaboration-carets__label {
+  position: absolute;
+  inset-block-end: calc(100% + 0.25rem);
+  inset-inline-start: -2px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  block-size: 1.25rem;
+  padding-inline: 0.375rem;
+  border-radius: calc(var(--radius, 0.625rem) - 4px);
+  border-end-start-radius: 2px;
+  background: var(--caret-color);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 8px 30px -12px rgb(0 0 0 / 0.15);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.25rem) scale(0.98);
+  transform-origin: bottom left;
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+  user-select: none;
+  pointer-events: none;
+}
+
+.collaboration-carets__caret[data-active] .collaboration-carets__label,
+.collaboration-carets__caret:hover .collaboration-carets__label {
+  opacity: 1;
+  transform: none;
+}
+
+.collaboration-carets__caret[data-active]::before,
+.collaboration-carets__caret:hover::before {
+  opacity: 0;
+}
+
+.collaboration-carets__selection {
+  background-color: color-mix(in srgb, var(--caret-color) 20%, transparent);
+}
+
+.dark .collaboration-carets__selection {
+  background-color: color-mix(in srgb, var(--caret-color) 32%, transparent);
+}
+
+.collaboration-carets__caret[data-below] .collaboration-carets__label {
+  inset-block-start: calc(100% + 0.25rem);
+  inset-block-end: auto;
+  border-start-start-radius: 2px;
+  border-end-start-radius: calc(var(--radius, 0.625rem) - 4px);
+  transform: translateY(-0.25rem) scale(0.98);
+  transform-origin: top left;
+}
+
+.collaboration-carets__caret[data-below][data-active]
+  .collaboration-carets__label,
+.collaboration-carets__caret[data-below]:hover .collaboration-carets__label {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collaboration-carets__caret::before,
+  .collaboration-carets__label {
+    transition: none;
+  }
+}

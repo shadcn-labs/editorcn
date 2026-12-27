@@ -9,6 +9,8 @@ export const blockEditor = {
   "ec-block-editor-bubble-menu": "h-10 rounded-full px-1.5",
   "ec-block-editor-drag-handle": "rounded-md",
   "ec-block-editor-link-input": "h-9 rounded-full px-3",
+  "ec-block-editor-link-menu": "rounded-2xl",
+  "ec-block-editor-link-save": "rounded-full",
   "ec-block-editor-slash-menu": "rounded-3xl",
   "ec-block-editor-slash-menu-item": "h-9 rounded-xl px-2.5",
   "ec-block-editor-slash-menu-list": "p-1.5",

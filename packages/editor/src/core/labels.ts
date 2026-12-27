@@ -37,6 +37,19 @@ export interface RichTextEditorLabels {
   linkEditorExternalLink: string;
   linkEditorInternalLink: string;
   linkEditorSave: string;
+  linkEditorAddTitle: string;
+  linkEditorEditTitle: string;
+  linkEditorTextLabel: string;
+  linkEditorTextPlaceholder: string;
+  linkEditorInvalidUrl: string;
+  linkEditorRemove: string;
+  // link hover card
+  linkCardLabel: string;
+  linkCardOpen: string;
+  linkCardCopy: string;
+  linkCardCopied: string;
+  linkCardEdit: string;
+  linkCardRemove: string;
 }
 
 export const DEFAULT_LABELS: RichTextEditorLabels = {
@@ -59,12 +72,24 @@ export const DEFAULT_LABELS: RichTextEditorLabels = {
   highlightControlLabel: "Highlight",
   hrControlLabel: "Horizontal rule",
   italicControlLabel: "Italic",
+  linkCardCopied: "Link copied",
+  linkCardCopy: "Copy link",
+  linkCardEdit: "Edit link",
+  linkCardLabel: "Link",
+  linkCardOpen: "Open link",
+  linkCardRemove: "Remove link",
   linkControlLabel: "Link",
+  linkEditorAddTitle: "Add link",
+  linkEditorEditTitle: "Edit link",
   linkEditorExternalLink: "Open in new tab",
-  linkEditorInputLabel: "Enter URL",
-  linkEditorInputPlaceholder: "https://example.com",
+  linkEditorInputLabel: "URL",
+  linkEditorInputPlaceholder: "example.com or /page",
   linkEditorInternalLink: "Open in same tab",
+  linkEditorInvalidUrl: "Enter a valid URL, email, or path",
+  linkEditorRemove: "Remove",
   linkEditorSave: "Save",
+  linkEditorTextLabel: "Text",
+  linkEditorTextPlaceholder: "Link text",
   orderedListControlLabel: "Ordered list",
   redoControlLabel: "Redo",
   sourceCodeControlLabel: "Source code",

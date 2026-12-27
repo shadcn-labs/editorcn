@@ -1,0 +1,165 @@
+---
+title: Collaboration
+seoTitle: "Tiptap Collaboration with Liveblocks for React and shadcn/ui"
+description: "Add real-time co-editing to a Tiptap editor with Liveblocks. Named cursors, highlighted selections and an avatar stack of who is in the document, styled with your shadcn theme."
+---
+
+The Collaboration extension adds live co-editing to the [toolbar editor](/docs/editor) and the [block editor](/docs/block-editor), using [Liveblocks](https://liveblocks.io) for sync. People in the same room edit one document together. Each person gets a cursor with their name, their selection is highlighted in their color, and `CollaboratorAvatars` shows who is in the document.
+
+It uses Liveblocks' official Tiptap integration, so there is no server to run. A public key works out of the box, and you can switch to your own auth endpoint later for signed-in users.
+
+<CollaborationPreview />
+
+The preview adds a `?room=` id to the page URL. Click **Open in new tab**, or copy the link and send it to someone, then type in both.
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaboration.json"
+```
+
+This installs `extensions/collaboration`, `extensions/core/`, `extensions/ui/`, the cursor styles at `extensions/collaboration/style.css`, and the `@liveblocks/react`, `@liveblocks/react-tiptap` and `yjs` packages.
+
+Then create a project on [liveblocks.io](https://liveblocks.io), copy its public key, and add it to `.env.local`:
+
+```bash
+NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY=pk_dev_...
+```
+
+To install the files manually instead, install these packages and copy the `collaboration`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm @tiptap/suggestion @liveblocks/react @liveblocks/react-tiptap yjs lucide-react clsx tailwind-merge
+```
+
+## Usage
+
+Wrap the editor in `CollaborationRoom`, then add `useCollaboration()` to its extensions. Turn off StarterKit's undo and redo, because collaborative history replaces it. The **Undo** and **Redo** controls keep working and only undo your own changes.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import {
+  CollaborationRoom,
+  CollaboratorAvatars,
+  createGuestUser,
+  useCollaboration,
+} from "@/components/extensions/collaboration";
+import type { CollaborationUser } from "@/components/extensions/collaboration";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/collaboration/style.css";
+
+function Editor({ user }: { user: CollaborationUser }) {
+  const collaboration = useCollaboration({ user });
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit.configure({ undoRedo: false }), collaboration],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <CollaboratorAvatars />
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+
+export function MyEditor({ documentId }: { documentId: string }) {
+  const [user] = useState(createGuestUser);
+
+  return (
+    <CollaborationRoom
+      publicApiKey={process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY!}
+      roomId={documentId}
+      user={user}
+    >
+      <Editor user={user} />
+    </CollaborationRoom>
+  );
+}
+```
+
+Don't pass `content` to `useEditor`. The document lives in the room, so set starting content with `initialContent` instead. It's only used when the room is empty.
+
+### With `@editorcn/block-editor`
+
+<CollaborationPreview editor="block" />
+
+```tsx
+import { BlockEditor } from "@/components/block-editor";
+
+function Editor({ user }: { user: CollaborationUser }) {
+  const collaboration = useCollaboration({ user });
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit.configure({ undoRedo: false }), collaboration],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+## Users
+
+`user` sets the name and color on your cursor and avatar. The color can be any CSS color, and selections use a lighter tint of it. `createGuestUser()` picks a guest name and a color from `COLLABORATION_COLORS`.
+
+A person's name shows above their cursor while they type or move it, or below it on the first line, then fades after a few seconds and leaves a small dot. Hover the cursor to see the name again. The cursor styles live in `extensions/collaboration/style.css` and use a `--caret-color` variable, so you can restyle them there.
+
+```tsx
+const user = {
+  name: session.user.name,
+  color: "#2563eb",
+  avatar: session.user.image,
+};
+```
+
+For signed-in users, replace `publicApiKey` with an [auth endpoint](https://liveblocks.io/docs/authentication) on your server. When Liveblocks returns a user's `info.name` and `info.color`, the cursor uses those instead of `user`.
+
+```tsx
+<CollaborationRoom authEndpoint="/api/liveblocks-auth" roomId={documentId} user={user}>
+```
+
+`CollaborationRoom` passes any other prop to Liveblocks' `LiveblocksProvider`, such as `throttle` or `resolveUsers`.
+
+## Settings
+
+### `CollaborationRoom`
+
+| Prop           | Type                 | Description                                                |
+| -------------- | -------------------- | ---------------------------------------------------------- |
+| `roomId`       | `string`             | The room to join. Use one room per document.               |
+| `user`         | `CollaborationUser`  | Your name, color and optional avatar URL.                  |
+| `publicApiKey` | `string`             | A Liveblocks public key. Use this or `authEndpoint`.       |
+| `authEndpoint` | `string \| function` | Your auth route, for signed-in users.                      |
+| `fallback`     | `ReactNode`          | Shown while connecting. Defaults to a pulsing placeholder. |
+
+### `useCollaboration`
+
+| Option           | Type                | Description                                                                 |
+| ---------------- | ------------------- | --------------------------------------------------------------------------- |
+| `user`           | `CollaborationUser` | Your name and color for your cursor and in `CollaboratorAvatars`.           |
+| `initialContent` | `Content`           | Content for a new, empty room.                                              |
+| `field`          | `string`            | Stores the document under a different key, for several editors in one room. |
+
+### `CollaboratorAvatars`
+
+| Prop        | Type      | Default | Description                                     |
+| ----------- | --------- | ------- | ----------------------------------------------- |
+| `max`       | `number`  | `4`     | Avatars shown before the rest collapse to `+N`. |
+| `showSelf`  | `boolean` | `true`  | Show your own avatar first, marked "(you)".     |
+| `className` | `string`  |         | Classes for the list.                           |
+
+Hover or focus an avatar to see the person's name.
+
+## Notes
+
+- **Mentions**: Liveblocks has its own mention feature. This extension doesn't turn it on, so the [Mention extension](/docs/extensions/mention) works as usual.
+- **Pricing**: Liveblocks' free plan allows up to 10 people connected to the same room at once, and shows a "Powered by Liveblocks" badge while a room is open. `CollaborationRoom` removes it when the last room on the page closes, so it doesn't stay on other pages. See [Liveblocks pricing](https://liveblocks.io/pricing) for plan limits.

@@ -30,7 +30,7 @@
       "type": "registry:block"
     },
     {
-      "content": "import { Link } from \"@tiptap/extension-link\";\nimport { StarterKit } from \"@tiptap/starter-kit\";\n\nexport const STARTER_KIT = StarterKit.configure({\n  blockquote: false,\n  code: false,\n  codeBlock: false,\n  heading: false,\n  horizontalRule: false,\n  link: false,\n  strike: false,\n  trailingNode: false,\n  underline: false,\n});\n\n// Server-safe: pass these to the Static Renderer or generateHTML().\nexport const FIELD_EXTENSIONS = [\n  STARTER_KIT,\n  Link.configure({ openOnClick: false }),\n];\n\nexport const isSameContent = (a: unknown, b: unknown) =>\n  JSON.stringify(a) === JSON.stringify(b);\n\nexport const EMPTY_DOC = { content: [{ type: \"paragraph\" }], type: \"doc\" };\n",
+      "content": "import { Link } from \"@tiptap/extension-link\";\nimport { StarterKit } from \"@tiptap/starter-kit\";\n\nexport const STARTER_KIT = StarterKit.configure({\n  blockquote: false,\n  code: false,\n  codeBlock: false,\n  heading: false,\n  horizontalRule: false,\n  link: false,\n  strike: false,\n  trailingNode: false,\n  underline: false,\n});\n\n// Server-safe: pass these to the Static Renderer or generateHTML().\nexport const FIELD_EXTENSIONS = [\n  STARTER_KIT,\n  // Null `rel` and `target` let \"Open in new tab\" set them per link.\n  Link.configure({\n    HTMLAttributes: { rel: null, target: null },\n    openOnClick: false,\n  }),\n];\n\nexport const isSameContent = (a: unknown, b: unknown) =>\n  JSON.stringify(a) === JSON.stringify(b);\n\nexport const EMPTY_DOC = { content: [{ type: \"paragraph\" }], type: \"doc\" };\n",
       "path": "templates/rich-text-field/utils.ts",
       "target": "@components/templates/rich-text-field/utils.ts",
       "type": "registry:block"

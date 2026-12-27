@@ -2,6 +2,7 @@ import { EditorContent } from "@tiptap/react";
 
 import { useRichTextEditorContext } from "./core/context";
 import type { RichTextEditorContentProps } from "./core/types";
+import { LinkMenu } from "./link/link-menu";
 import { cn } from "./ui/utils";
 
 export const Content = ({
@@ -23,6 +24,7 @@ export const Content = ({
         spellCheck={false}
       />
       {children}
+      <LinkMenu />
     </div>
   );
 };

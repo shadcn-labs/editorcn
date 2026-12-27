@@ -21,6 +21,17 @@ const text = (value: string, marks?: JSONContent["marks"]): JSONContent => ({
   type: "text",
   ...(marks ? { marks } : {}),
 });
+
+describe("published outline links", () => {
+  it("preserves generated IDs only on headings", () => {
+    const id = "toc-7dfdb86f-3587-4a71-a224-c49cb499f106";
+    expect(
+      sanitizeHtml(
+        `<h2 id="${id}">Next</h2><p id="${id}">Text</p><h3 id="other">End</h3>`
+      )
+    ).toBe(`<h2 id="${id}">Next</h2><p>Text</p><h3>End</h3>`);
+  });
+});
 const paragraph = (value: string): JSONContent => ({
   content: [text(value)],
   type: "paragraph",

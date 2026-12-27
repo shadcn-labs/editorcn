@@ -287,7 +287,7 @@ export const CodeBlockCommand = ({
             </DropdownMenu>
           )}
         </div>
-        <div className="no-scrollbar overflow-x-auto rounded-lg border border-border/60 bg-card text-card-foreground">
+        <div className="no-scrollbar overflow-x-auto rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
           {Object.entries(commandTabs).map(([key, value]) => (
             <TabsContent key={key} className="mt-0 px-4 py-3.5" value={key}>
               <pre>

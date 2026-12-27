@@ -20,6 +20,10 @@ export interface RichTextEditorIcons {
   hrControlIcon: React.ReactNode;
   linkControlIcon: React.ReactNode;
   unlinkControlIcon: React.ReactNode;
+  linkOpenIcon: React.ReactNode;
+  linkCopyIcon: React.ReactNode;
+  linkCopiedIcon: React.ReactNode;
+  linkEditIcon: React.ReactNode;
   undoControlIcon: React.ReactNode;
   redoControlIcon: React.ReactNode;
   alignLeftControlIcon: React.ReactNode;

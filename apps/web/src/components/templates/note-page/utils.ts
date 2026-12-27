@@ -1,4 +1,4 @@
-import { defaultSlashCommandItems } from "@editorcn/block-editor";
+import { defaultSlashCommandItems, Link } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { Toggle, toggleSlashCommandItem } from "@editorcn/extensions/toggle";
 import { TaskItem } from "@tiptap/extension-task-item";
@@ -14,8 +14,9 @@ export const SLASH_ITEMS: SlashCommandSuggestionItem[] = [
 export const NOTE_EXTENSIONS = [
   StarterKit.configure({
     heading: { levels: [1, 2, 3] },
-    link: { openOnClick: false },
+    link: false,
   }),
+  Link,
   TaskList,
   TaskItem.configure({ nested: true }),
   Toggle,

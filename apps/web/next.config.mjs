@@ -65,6 +65,37 @@ const nextConfig = {
         },
       ],
       beforeFiles: [
+        {
+          destination:
+            "/pinned/:version/presets/:preset/styles/base-nova/:name",
+          has: preset,
+          source: "/r/styles/base-:style/:version(v\\d+)/:name",
+        },
+        {
+          destination:
+            "/pinned/:version/presets/:preset/styles/radix-nova/:name",
+          has: preset,
+          source:
+            "/r/styles/:style((?!base-|aria-)[^/]+)/:version(v\\d+)/:name",
+        },
+        {
+          destination: "/pinned/:version/styles/base-nova/:name",
+          source: "/r/styles/base-:style/:version(v\\d+)/:name",
+        },
+        {
+          destination: "/pinned/:version/styles/radix-nova/:name",
+          source:
+            "/r/styles/:style((?!base-|aria-)[^/]+)/:version(v\\d+)/:name",
+        },
+        {
+          destination: "/pinned/:version/presets/:preset/:name",
+          has: preset,
+          source: "/r/:version(v\\d+)/:name",
+        },
+        {
+          destination: "/pinned/:version/:name",
+          source: "/r/:version(v\\d+)/:name",
+        },
         ...["/r/styles/:style/theme.json", "/r/theme.json"].flatMap(
           (source) => [
             {

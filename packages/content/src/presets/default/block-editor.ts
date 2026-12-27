@@ -57,10 +57,27 @@ export const blockEditor = {
   "ec-block-editor-content": "w-full",
   "ec-block-editor-drag-handle":
     "h-6 gap-[0.12rem] rounded-sm bg-transparent text-muted-foreground opacity-0 [transition:background-color_150ms_ease-out,color_150ms_ease-out,opacity_150ms_ease-out,transform_100ms_ease-out,top_150ms_ease-out,left_150ms_ease-out] in-[.block-editor-content:hover]:opacity-100 hover:opacity-100 active:[transform:scale(0.9)] [&_.block-editor-drag-handle-icon]:size-[1.125rem] [&_.block-editor-drag-handle-icon_svg]:size-3.5",
-  "ec-block-editor-link-actions": "gap-1",
-  "ec-block-editor-link-form": "gap-2 p-1",
+  "ec-block-editor-link-actions": "justify-end gap-1",
+  "ec-block-editor-link-checkbox": "size-3.5 accent-primary",
+  "ec-block-editor-link-error":
+    "text-xs text-[color:var(--destructive,#ef4444)]",
+  "ec-block-editor-link-field": "gap-1",
+  "ec-block-editor-link-form": "w-72 max-w-[calc(100vw-1rem)] gap-2.5 p-2",
   "ec-block-editor-link-input":
     "h-8 w-full rounded-sm border border-border bg-transparent px-2 text-[0.8125rem] [font-family:inherit] text-popover-foreground [transition:border-color_150ms_ease-out,box-shadow_150ms_ease-out] placeholder:text-muted-foreground focus:border-ring focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--ring)_20%,transparent)]",
+  "ec-block-editor-link-label": "text-xs font-medium text-muted-foreground",
+  "ec-block-editor-link-menu":
+    "animate-block-editor-bubble-pop-in rounded-lg border border-border bg-popover text-popover-foreground shadow-[0_4px_16px_rgba(0,0,0,0.12)]",
+  "ec-block-editor-link-menu-form": "shadow-[0_8px_24px_rgba(0,0,0,0.15)]",
+  "ec-block-editor-link-new-tab": "gap-2 text-xs text-muted-foreground",
+  "ec-block-editor-link-preview":
+    "h-9 max-w-[min(28rem,calc(100vw-1rem))] gap-px px-1",
+  "ec-block-editor-link-preview-url":
+    "min-w-0 px-1.5 text-[0.8125rem] text-muted-foreground",
+  "ec-block-editor-link-remove":
+    "mr-auto text-[color:var(--destructive,#ef4444)] hover:bg-[color-mix(in_srgb,var(--destructive,#ef4444)_10%,transparent)] hover:text-[color:var(--destructive,#ef4444)]",
+  "ec-block-editor-link-save":
+    "h-7 rounded-sm border-none bg-primary px-3 text-[0.8125rem] font-medium text-primary-foreground [transition:opacity_150ms_ease-out,transform_100ms_ease-out] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid active:[transform:scale(0.96)]",
   "ec-block-editor-slash-menu":
     "w-64 max-w-[calc(100vw-1rem)] animate-block-editor-slide-in rounded-xl border border-border/60 bg-popover text-popover-foreground shadow-[0_8px_30px_-12px_rgb(0_0_0/0.15)] motion-reduce:animate-none",
   "ec-block-editor-slash-menu-empty":

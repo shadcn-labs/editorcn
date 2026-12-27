@@ -124,7 +124,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
                     More from the blog
                   </h2>
                   <div className="rounded-xl border border-border/60 bg-muted/50 p-1">
-                    <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground">
+                    <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
                       {morePosts.map((other) => (
                         <li key={other.url}>
                           <Link

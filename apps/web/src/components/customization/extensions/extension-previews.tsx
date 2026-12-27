@@ -8,10 +8,15 @@ import {
 } from "@editorcn/block-editor";
 import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { RichTextEditor } from "@editorcn/editor";
+import { Ai, aiSlashCommandItem } from "@editorcn/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
+import { AiToolbar } from "@editorcn/extensions/ai-toolbar";
 import { Callout, calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { ToolbarProvider } from "@editorcn/extensions/core";
+import { Embed, embedSlashCommandItem } from "@editorcn/extensions/embed";
+import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
 import { Emoji, emojiSlashCommandItem } from "@editorcn/extensions/emoji";
 import { EmojiToolbar } from "@editorcn/extensions/emoji-toolbar";
 import {
@@ -35,9 +40,13 @@ import { useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import type { ReactNode } from "react";
 
+import { aiDemoTransport } from "@/lib/ai-demo-transport";
 import { searchPeople } from "@/lib/mention-people";
 
+import { OutlinePreview } from "./outline-preview";
+
 import "@editorcn/block-editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/editor/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -50,6 +59,7 @@ import "@editorcn/extensions/toggle/style.css";
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
 
 interface PreviewConfig {
+  aiMenu?: boolean;
   blockContent?: string;
   content: string;
   extensions: AnyExtension[];
@@ -57,6 +67,20 @@ interface PreviewConfig {
   slashItems?: SlashCommandSuggestionItem[];
 }
 const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
+  ai: {
+    aiMenu: true,
+    blockContent:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also type <code>/ai</code> on an empty line or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    content:
+      "<p>Select the sentence below, then click <strong>Ask AI</strong> in the bubble menu. You can also use the sparkles button in the toolbar or press <kbd>Mod</kbd>+<kbd>J</kbd>.</p><p>Our editor let you write, edit and format documents quick, and it stay out of you way.</p><p></p>",
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({ transport: aiDemoTransport }),
+    ],
+    slashItems: [aiSlashCommandItem],
+    toolbar: <AiToolbar />,
+  },
   callout: {
     content:
       '<div data-type="callout" data-variant="info"><p>Click the icon to switch the callout type or remove it. Callouts hold any block content, like lists:</p><ul><li><p>Press Enter on an empty last line to leave the callout.</p></li></ul></div><div data-type="callout" data-variant="tip"><p>Type <code>&gt; [!WARNING]</code> followed by a space in an empty line to create a warning callout.</p></div><div data-type="callout" data-variant="warning" data-emoji="🔥"><p>Callouts can show a custom emoji instead of the icon.</p></div><p></p>',
@@ -69,6 +93,13 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
       '<p>Hover the code block to change its language, copy the code, add a caption, or open the actions menu. Set the language to Mermaid to see a live diagram.</p><pre><code class="language-typescript">type User = { id: string; name: string };\n\nexport const greet = (user: User) =&gt; {\n  return "Hello, " + user.name;\n};</code></pre><pre><code class="language-mermaid">graph LR\n  A[Write code] --&gt; B{Looks good?}\n  B --&gt;|Yes| C[Ship it]\n  B --&gt;|No| A</code></pre>',
     extensions: [StarterKit.configure({ codeBlock: false }), CodeBlock],
     toolbar: null,
+  },
+  embed: {
+    content:
+      '<p>Click the placeholder below and paste a YouTube link or a link to an audio, image or video file. Select the embed to resize it from either edge, align it, or replace the link. In the block editor, type <code>/embed</code> to insert one.</p><div data-type="embed" data-node="youtube"></div><p></p>',
+    extensions: [StarterKit, Embed],
+    slashItems: [embedSlashCommandItem],
+    toolbar: <EmbedToolbar />,
   },
   emoji: {
     blockContent:
@@ -155,7 +186,13 @@ const ToolbarEditorPreview = ({ config }: { config: PreviewConfig }) => {
         <RichTextEditor.Content>
           <TableHoverOverlay editor={editor} />
         </RichTextEditor.Content>
+        {config.aiMenu && (
+          <RichTextEditor.BubbleMenu editor={editor}>
+            <AiBubbleButton editor={editor} />
+          </RichTextEditor.BubbleMenu>
+        )}
       </RichTextEditor>
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };
@@ -179,8 +216,17 @@ const BlockEditorPreview = ({ config }: { config: PreviewConfig }) => {
 
   return (
     <div className="relative rounded-md border border-border">
-      <BlockEditor className="px-4 py-2" editor={editor} />
+      <BlockEditor
+        bubbleMenuItems={
+          config.aiMenu ? (
+            <AiBubbleButton className="h-7" editor={editor} />
+          ) : undefined
+        }
+        className="px-4 py-2"
+        editor={editor}
+      />
       <TableHoverOverlay editor={editor} />
+      {config.aiMenu && <AiMenu editor={editor} />}
     </div>
   );
 };
@@ -192,11 +238,18 @@ export const ExtensionPreview = ({
   slug: string;
   editor?: "toolbar" | "block";
 }) => {
+  if (slug === "table-of-contents") {
+    return <OutlinePreview />;
+  }
   const config = PREVIEW_CONFIGS[slug];
 
-  if (editor === "block") {
-    return <BlockEditorPreview config={config} />;
-  }
-
-  return <ToolbarEditorPreview config={config} />;
+  return (
+    <div className="my-6">
+      {editor === "block" ? (
+        <BlockEditorPreview config={config} />
+      ) : (
+        <ToolbarEditorPreview config={config} />
+      )}
+    </div>
+  );
 };

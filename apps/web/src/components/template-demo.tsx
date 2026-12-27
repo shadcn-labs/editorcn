@@ -4,10 +4,11 @@ import type { JSONContent } from "@tiptap/core";
 import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { BlockEditorPreview } from "@/components/block-editor-preview";
+import { CollaborativeNotesDemo } from "@/components/collaborative-notes-demo";
 import { EditorPreview } from "@/components/editor-preview";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
@@ -239,6 +240,9 @@ const RichTextFieldDemo = ({ className }: { className?: string }) => {
 };
 
 const DEMOS = {
+  "collaborative-notes": (className?: string) => (
+    <CollaborativeNotesDemo className={className ?? "mx-auto max-w-3xl"} />
+  ),
   "comment-box": (className?: string) => (
     <CommentBox
       className={className}
@@ -308,33 +312,44 @@ export const TemplateDemo = ({
     ? DEMOS[name as TemplateName](className)
     : notFound();
 
+const usePreviewHref = (name: string) => {
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    setSearch(globalThis.location.search);
+  }, []);
+  return `/preview/${name}${search}`;
+};
+
 export const TemplateTabs = ({
   code,
   name,
 }: {
   code: React.ReactNode;
   name: TemplateName;
-}) => (
-  <Tabs defaultValue="preview" className="mt-6">
-    <div className="flex items-center justify-between gap-2">
-      <TabsList>
-        <TabsTrigger value="preview">Preview</TabsTrigger>
-        <TabsTrigger value="code">Code</TabsTrigger>
-      </TabsList>
-      <Button asChild size="sm" variant="ghost">
-        <Link href={`/preview/${name}`} target="_blank">
-          <ExternalLinkIcon />
-          Open in new tab
-        </Link>
-      </Button>
-    </div>
-    <TabsContent value="preview" className="pt-4">
-      <div className="rounded-xl border border-border/60 bg-card p-4 sm:p-8">
-        {DEMOS[name]()}
+}) => {
+  const previewHref = usePreviewHref(name);
+  return (
+    <Tabs defaultValue="preview" className="mt-6">
+      <div className="flex items-center justify-between gap-2">
+        <TabsList>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+          <TabsTrigger value="code">Code</TabsTrigger>
+        </TabsList>
+        <Button asChild size="sm" variant="ghost">
+          <Link href={previewHref} target="_blank">
+            <ExternalLinkIcon />
+            Open in new tab
+          </Link>
+        </Button>
       </div>
-    </TabsContent>
-    <TabsContent value="code" className="pt-4">
-      {code}
-    </TabsContent>
-  </Tabs>
-);
+      <TabsContent value="preview" className="pt-4">
+        <div className="rounded-xl border border-border/60 bg-card p-4 sm:p-8">
+          {DEMOS[name]()}
+        </div>
+      </TabsContent>
+      <TabsContent value="code" className="pt-4">
+        {code}
+      </TabsContent>
+    </Tabs>
+  );
+};

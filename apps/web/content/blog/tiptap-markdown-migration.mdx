@@ -1,0 +1,254 @@
+---
+title: "How to Migrate from tiptap-markdown to @tiptap/markdown (Tiptap v3)"
+description: "Move a Tiptap editor from the unmaintained tiptap-markdown package to the official @tiptap/markdown: new load and export calls, option mapping, custom nodes, and paste."
+date: "2026-12-09"
+author: Abdullah Mukadam
+---
+
+For years, `tiptap-markdown` was how you got markdown in and out of a Tiptap editor. Its README now says it won't get new releases or fixes, because Tiptap v3 ships its own extension: [`@tiptap/markdown`](https://tiptap.dev/docs/editor/markdown).
+
+The two packages do the same job with different APIs. `setContent` no longer detects markdown, `editor.storage.markdown.getMarkdown()` is gone, and custom nodes describe their markdown in a new format. Most migrations touch only a few lines, but if you miss one, markdown shows up as raw `#` and `**` characters.
+
+This guide walks through each change. The examples use plain Tiptap, and the last step shows the [editorcn Markdown extension](/docs/extensions/markdown), which wraps `@tiptap/markdown` and adds the paste and copy features the old package had.
+
+<ExtensionPreview slug="markdown" editor="toolbar" />
+
+In this guide you'll:
+
+1. Swap the package
+2. Load markdown with `contentType`
+3. Export markdown with `editor.getMarkdown()`
+4. Map the old options to the new ones
+5. Move custom node rules to the new format
+6. Bring back paste-as-markdown
+
+## Prerequisites
+
+- Tiptap v3. `@tiptap/markdown` doesn't support v2, so upgrade `@tiptap/core`, `@tiptap/react` and `@tiptap/starter-kit` first.
+- An editor that currently uses `tiptap-markdown`. Starting fresh instead? Follow the [shadcn markdown editor guide](/blog/shadcn-markdown-editor).
+
+## The changes at a glance
+
+| `tiptap-markdown`                            | `@tiptap/markdown`                                               |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| `import { Markdown } from "tiptap-markdown"` | `import { Markdown } from "@tiptap/markdown"`                    |
+| `content: markdown`                          | `content: markdown, contentType: "markdown"`                     |
+| `setContent(markdown)`                       | `setContent(markdown, { contentType: "markdown" })`              |
+| `editor.storage.markdown.getMarkdown()`      | `editor.getMarkdown()`                                           |
+| `addStorage()` with `serialize` and `parse`  | `renderMarkdown`, `parseMarkdown`, `markdownTokenizer`           |
+| `transformPastedText: true`                  | Not included. See [step 6](#step-6-bring-back-paste-as-markdown) |
+| Parses with markdown-it                      | Parses with [marked](https://marked.js.org)                      |
+
+## Step 1: Swap the package
+
+```bash
+npm uninstall tiptap-markdown
+npm install @tiptap/markdown
+```
+
+Then change the import. The extension is still called `Markdown`, so the `extensions` array stays the same:
+
+```tsx title="components/editor.tsx"
+import { Markdown } from "@tiptap/markdown";
+```
+
+## Step 2: Load markdown with `contentType`
+
+`tiptap-markdown` changed `setContent` so it treated every string as markdown. `@tiptap/markdown` leaves strings as HTML by default, so you tell it when content is markdown:
+
+```tsx title="components/editor.tsx"
+"use client";
+
+import { Markdown } from "@tiptap/markdown";
+import { EditorContent, useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+export function ReleaseNotesEditor({ markdown }: { markdown: string }) {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, Markdown],
+    content: markdown,
+    contentType: "markdown",
+  });
+
+  return <EditorContent editor={editor} />;
+}
+```
+
+Every later call that passes markdown needs the option too:
+
+```tsx
+editor.commands.setContent(markdown, { contentType: "markdown" });
+editor.commands.insertContent("**Fixed:** login loop", {
+  contentType: "markdown",
+});
+```
+
+If headings show up as `# Title` after the migration, a call is missing `contentType`. Search the codebase for `setContent(` and `insertContent(` to find it.
+
+## Step 3: Export markdown with `editor.getMarkdown()`
+
+The getter moved from storage onto the editor:
+
+```tsx
+// Before
+const markdown = editor.storage.markdown.getMarkdown();
+
+// After
+const markdown = editor.getMarkdown();
+```
+
+To convert without a mounted editor, for example on the server, use `MarkdownManager` with the same extensions:
+
+```ts title="lib/markdown.ts"
+import type { JSONContent } from "@tiptap/core";
+import { MarkdownManager } from "@tiptap/markdown";
+import { StarterKit } from "@tiptap/starter-kit";
+
+const markdown = new MarkdownManager({ extensions: [StarterKit] });
+
+export const toJSON = (source: string) => markdown.parse(source);
+export const toMarkdown = (json: JSONContent) => markdown.serialize(json);
+```
+
+Want to see the JSON a document produces? Paste it into the [Markdown to Tiptap JSON converter](/tools/markdown-to-tiptap-json).
+
+## Step 4: Map the old options
+
+`@tiptap/markdown` has fewer options. Here's where each old one went:
+
+| `tiptap-markdown` option       | In `@tiptap/markdown`                                                      |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| `html`                         | No option. HTML inside markdown is parsed with your extensions' HTML rules |
+| `breaks`                       | `markedOptions: { breaks: true }`                                          |
+| `linkify`                      | `markedOptions: { gfm: true }`, on by default, turns bare URLs into links  |
+| `bulletListMarker`             | No option. Bullet lists are written with `-`                               |
+| `tightLists`, `tightListClass` | No equivalent option                                                       |
+| `transformPastedText`          | Not included. See step 6                                                   |
+| `transformCopiedText`          | Not included. See step 6                                                   |
+
+It also adds `indentation`, for the style and size of nested list indents:
+
+```tsx
+Markdown.configure({
+  indentation: { style: "space", size: 2 },
+  markedOptions: { gfm: true, breaks: true },
+});
+```
+
+## Step 5: Move custom node rules
+
+This is the biggest change. `tiptap-markdown` read a `markdown` object from each extension's storage, with a prosemirror-markdown `serialize` function and a markdown-it `parse.setup` hook:
+
+```ts title="Before"
+addStorage() {
+  return {
+    markdown: {
+      serialize(state, node) {
+        state.write(`[video src="${node.attrs.src}"]`);
+        state.closeBlock(node);
+      },
+      parse: {
+        setup(markdownit) {
+          markdownit.use(videoPlugin);
+        },
+      },
+    },
+  };
+},
+```
+
+`@tiptap/markdown` reads fields on the extension itself. For an atom node with attributes, such as an embed, `createAtomBlockMarkdownSpec` from `@tiptap/core` writes all three for you:
+
+```ts title="extensions/video.ts"
+import { createAtomBlockMarkdownSpec, Node } from "@tiptap/core";
+
+export const Video = Node.create({
+  name: "video",
+  group: "block",
+  atom: true,
+  ...createAtomBlockMarkdownSpec({
+    nodeName: "video",
+    requiredAttributes: ["src"],
+    allowedAttributes: ["src"],
+  }),
+  addAttributes() {
+    return { src: { default: null } };
+  },
+});
+```
+
+The node is written as `:::video {src="https://…"} :::` and parsed back from the same syntax. `createInlineMarkdownSpec` and `createBlockMarkdownSpec` do the same for inline nodes and for blocks with content inside. editorcn's [Mention](/docs/extensions/mention), YouTube and Twitter nodes are built this way.
+
+For your own syntax, write the fields by hand. `markdownTokenizer` finds the syntax in the source, `parseMarkdown` turns the token into a node, and `renderMarkdown` writes it back:
+
+```ts
+markdownTokenName: "video",
+markdownTokenizer: {
+  name: "video",
+  level: "block",
+  start: (src) => src.indexOf("[video "),
+  tokenize: (src) => {
+    const match = /^\[video src="([^"]+)"\]\n?/.exec(src);
+    return match
+      ? { type: "video", raw: match[0], src: match[1] }
+      : undefined;
+  },
+},
+parseMarkdown: (token, helpers) =>
+  helpers.createNode("video", { src: token.src }),
+renderMarkdown: (node) => `[video src="${node.attrs?.src}"]`,
+```
+
+That keeps your existing `[video src="…"]` syntax, so documents saved with the old package still load.
+
+## Step 6: Bring back paste-as-markdown
+
+`@tiptap/markdown` has no `transformPastedText`, so pasted markdown lands as plain text. The [editorcn Markdown extension](/docs/extensions/markdown) wraps the official one and adds it back as `pasteMarkdown`:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/markdown.json"
+```
+
+```tsx title="components/editor.tsx"
+import { Markdown } from "@/components/extensions/markdown";
+
+const editor = useEditor({
+  immediatelyRender: false,
+  extensions: [StarterKit, Markdown.configure({ pasteMarkdown: true })],
+  content: markdown,
+  contentType: "markdown",
+});
+```
+
+It converts plain text that looks like markdown, such as a README or an AI chat reply. Rich HTML from a web page keeps the normal paste, and pasting inside a code block stays plain text.
+
+For copying, there's no per-selection replacement for `transformCopiedText`. The extension's `copyMarkdown(editor)` helper copies the whole document as markdown, and `downloadMarkdown` and `importMarkdownFile` cover `.md` files. Its toolbar button puts all three in a menu.
+
+## FAQ
+
+### Is tiptap-markdown still maintained?
+
+No. The README says no new releases or fixes are planned and suggests forking it if you need changes. Version 0.9 works with Tiptap v3, but new projects should use `@tiptap/markdown`.
+
+### Is @tiptap/markdown free?
+
+Yes. It's open source and MIT licensed, like the rest of the Tiptap core. The paid Tiptap Conversion service is a separate product, and you don't need it for markdown.
+
+### Will my saved markdown still load?
+
+Standard markdown and GFM tables and task lists load as before. Custom syntax loads only if your nodes parse it, so keep the old syntax in `markdownTokenizer` as in step 5.
+
+### Why does my editor show raw markdown after migrating?
+
+A `content`, `setContent` or `insertContent` call is missing `contentType: "markdown"`, so the string was read as HTML.
+
+### Does it work with shadcn/ui?
+
+Yes. editorcn's [Markdown extension](/docs/extensions/markdown) installs with the shadcn CLI and adds a toolbar button for import, export and copy.
+
+## Next steps
+
+- [Markdown extension docs](/docs/extensions/markdown): every option and helper
+- [How to Build a shadcn Markdown Editor in React](/blog/shadcn-markdown-editor): the full setup, from install to read-only rendering
+- [Markdown to Tiptap JSON converter](/tools/markdown-to-tiptap-json) and [HTML to Markdown converter](/tools/html-to-markdown)

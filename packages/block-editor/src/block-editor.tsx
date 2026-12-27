@@ -8,6 +8,7 @@ import { BubbleMenu } from "./bubble-menu";
 import { BlockEditorProvider, useBlockEditorContext } from "./core/context";
 import type { BlockEditorProps } from "./core/types";
 import { IconPlaceholder } from "./icons/icon-placeholder";
+import { LinkMenu } from "./link/link-menu";
 import { cn } from "./ui/utils";
 
 const computePositionConfig = {
@@ -79,12 +80,12 @@ const BlockEditorContent = () => {
   const { editor, preset } = useBlockEditorContext();
 
   return (
-    <div className="block-editor relative ec-block-editor">
+    <div className="block-editor relative flex flex-1 flex-col ec-block-editor">
       {editor && editor.isEditable && <BlockEditorDragHandle />}
       {editor && editor.isEditable && <BubbleMenu editor={editor} />}
       <EditorContent
         editor={editor}
-        className="block-editor-content editorcn-content ec-block-editor-content"
+        className="block-editor-content editorcn-content flex-1 ec-block-editor-content"
         data-preset={preset}
         spellCheck={false}
       />
@@ -94,6 +95,7 @@ const BlockEditorContent = () => {
 };
 
 const BlockEditorRoot = ({
+  bubbleMenuItems,
   editor,
   children,
   className,
@@ -102,13 +104,20 @@ const BlockEditorRoot = ({
   preset,
 }: BlockEditorProps) => (
   <BlockEditorProvider
+    bubbleMenuItems={bubbleMenuItems}
     editor={editor}
     labels={labels}
     icons={icons}
     preset={preset}
   >
-    <div className={cn("block-editor relative ec-block-editor", className)}>
+    <div
+      className={cn(
+        "block-editor relative flex flex-col ec-block-editor",
+        className
+      )}
+    >
       {children ?? <BlockEditorContent />}
+      <LinkMenu editor={editor} />
     </div>
   </BlockEditorProvider>
 );
@@ -117,4 +126,5 @@ export const BlockEditor = Object.assign(BlockEditorRoot, {
   BottomBar,
   BubbleMenu,
   Content: BlockEditorContent,
+  LinkMenu,
 });

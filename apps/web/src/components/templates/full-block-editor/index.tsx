@@ -2,11 +2,16 @@
 
 import {
   BlockEditor,
+  Link,
   SlashCommand,
   getSlashCommandSuggestion,
 } from "@editorcn/block-editor";
+import { Ai } from "@editorcn/extensions/ai";
+import type { AiTransport } from "@editorcn/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { Embed } from "@editorcn/extensions/embed";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -18,10 +23,11 @@ import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
+import { DocumentOutline } from "@editorcn/extensions/table-of-contents";
+import { TableOfContents } from "@editorcn/extensions/table-of-contents/table-of-contents";
 import { Toggle } from "@editorcn/extensions/toggle";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
-import { Link } from "@tiptap/extension-link";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { TaskItem } from "@tiptap/extension-task-item";
 import { TaskList } from "@tiptap/extension-task-list";
@@ -31,13 +37,14 @@ import { Underline } from "@tiptap/extension-underline";
 import { useEditor } from "@tiptap/react";
 import type { Content, JSONContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { createSlashItems } from "./slash-items";
 
 import "@editorcn/block-editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/extensions/callout/style.css";
 import "@editorcn/extensions/code-block/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -46,22 +53,36 @@ import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/toggle/style.css";
 
 export interface FullBlockEditorProps {
+  aiTransport?: AiTransport;
   className?: string;
   content?: Content;
+  contentClassName?: string;
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
+  showOutline?: boolean;
 }
 
+const findScrollParent = (root: HTMLElement | null) => {
+  const content = root?.querySelector<HTMLElement>(".block-editor-content");
+  const scrolls =
+    content && /auto|scroll/.test(getComputedStyle(content).overflowY);
+  return scrolls ? content : window;
+};
+
 const FullBlockEditorInner = ({
+  aiTransport,
   className,
   content,
+  contentClassName,
   markdownFilename = "document.md",
   onChange,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
+  showOutline = true,
 }: FullBlockEditorProps) => {
+  const rootRef = useRef<HTMLDivElement>(null);
   const editor = useEditor({
     content,
     extensions: [
@@ -79,14 +100,16 @@ const FullBlockEditorInner = ({
       TaskList,
       TaskItem.configure({ nested: true }),
       CodeBlock,
+      Embed,
       Callout,
       Toggle,
       Mermaid,
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion(
-          createSlashItems(markdownFilename)
+          createSlashItems(markdownFilename, Boolean(aiTransport))
         ),
       }),
+      ...(aiTransport ? [Ai.configure({ transport: aiTransport })] : []),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Table.configure({ resizable: true }),
       ResizableImage,
@@ -98,12 +121,14 @@ const FullBlockEditorInner = ({
         heading: "People",
         items: searchUsers,
       }),
-      Link.configure({
-        autolink: true,
-        defaultProtocol: "https",
-        openOnClick: true,
-        protocols: ["http", "https"],
-      }),
+      Link.configure({ autolink: true }),
+      ...(showOutline
+        ? [
+            DocumentOutline.configure({
+              scrollParent: () => findScrollParent(rootRef.current),
+            }),
+          ]
+        : []),
     ],
     immediatelyRender: false,
     onUpdate: ({ editor: current }) => onChange?.(current.getJSON()),
@@ -111,9 +136,36 @@ const FullBlockEditorInner = ({
   });
 
   return (
-    <div className={cn("relative", className)}>
-      <BlockEditor editor={editor} className="px-2" />
-      <TableHoverOverlay editor={editor} />
+    <div
+      className={cn("relative @container min-h-fit", className)}
+      ref={rootRef}
+    >
+      {showOutline && (
+        <aside className="pointer-events-none absolute inset-y-0 left-4 z-10 hidden @xl:block">
+          <div className="sticky top-0 flex h-full max-h-svh items-center">
+            <TableOfContents
+              align="center"
+              className="pointer-events-auto"
+              editor={editor}
+            />
+          </div>
+        </aside>
+      )}
+      <div className={cn(showOutline && "@xl:px-16", contentClassName)}>
+        <div className="relative">
+          <BlockEditor
+            bubbleMenuItems={
+              aiTransport ? (
+                <AiBubbleButton className="h-7" editor={editor} />
+              ) : undefined
+            }
+            className="px-2"
+            editor={editor}
+          />
+          <TableHoverOverlay editor={editor} />
+          {aiTransport && <AiMenu editor={editor} />}
+        </div>
+      </div>
     </div>
   );
 };

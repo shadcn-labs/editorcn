@@ -1,0 +1,294 @@
+---
+title: AI
+seoTitle: "Tiptap AI Extension: Streaming AI Writing for shadcn/ui"
+description: "Add AI writing to a Tiptap editor with any model provider. Streams replies into a preview, accepts them as one undo step, and ships a menu, slash command and presets for shadcn/ui."
+---
+
+The AI extension adds writing help to the editor with the model provider of your choice. A reply streams into a preview first, so the document and the undo history stay untouched until you accept it.
+
+- Select text and click **Ask AI** in the bubble menu, or press <kbd>Mod</kbd>+<kbd>J</kbd>. The toolbar editor also has a toolbar button, and the block editor has a `/ai` slash command.
+- On touch devices, the block editor's bottom bar shows **Ask AI** (any `bubbleMenuItems` appear there too), and the AI menu opens as a full-width sheet docked above the keyboard.
+- Pick a preset such as **Improve writing** or **Continue writing**. For your own instruction, choose **Write a prompt…** or just start typing.
+- The reply shows in the theme's accent color (`--primary`) until you accept it. Override `--ext-ai-draft-fg` on `.ext-ai-preview` to change it.
+- With a selection, the reply replaces it. Without one, it is inserted below the current block, and an empty block is replaced.
+- While a reply streams, **Stop** ends it and keeps what has arrived. Once it finishes, **Accept** writes it in one transaction, so one undo removes it, and **Discard** and **Try again** drop it or ask again. **Write a prompt…** asks for changes to the reply, such as "make it shorter".
+- The extension never sees API keys. Requests go through a `transport` function that you write or build with `createFetchTransport`.
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/ai.json"
+```
+
+This installs `extensions/ai`, `extensions/core/`, and the styles at `extensions/ai/style.css`.
+
+If you installed another extension before, the CLI asks to overwrite `extensions/core/labels.ts`. Accept it: the AI menu reads its labels from that file.
+
+## Usage
+
+Add `Ai` with a transport, then render `AiMenu` next to the editor. `AiToolbar` adds a toolbar button, and `AiBubbleButton` adds **Ask AI** to the bubble menu.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
+
+import { RichTextEditor } from "@/components/editor";
+import { Ai, createFetchTransport } from "@/components/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@/components/extensions/ai/menu";
+import { AiToolbar } from "@/components/extensions/ai/toolbar";
+import { Markdown } from "@/components/extensions/markdown";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/ai/style.css";
+
+function MyEditorInner() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({
+        transport: createFetchTransport({ api: "/api/ai" }),
+      }),
+    ],
+  });
+
+  return (
+    <>
+      <RichTextEditor editor={editor}>
+        <RichTextEditor.Toolbar>
+          <RichTextEditor.ControlsGroup>
+            <AiToolbar editor={editor} />
+          </RichTextEditor.ControlsGroup>
+        </RichTextEditor.Toolbar>
+        <RichTextEditor.Content />
+        <RichTextEditor.BubbleMenu editor={editor}>
+          <AiBubbleButton editor={editor} />
+        </RichTextEditor.BubbleMenu>
+      </RichTextEditor>
+      <AiMenu editor={editor} />
+    </>
+  );
+}
+
+export function MyEditor() {
+  return (
+    <Suspense fallback={null}>
+      <MyEditorInner />
+    </Suspense>
+  );
+}
+```
+
+The `<Suspense>` boundary keeps the build working in Next.js apps with `cacheComponents`, as in [Getting Started](/docs/getting-started).
+
+Install the [Markdown extension](/docs/extensions/markdown) too, so the model sees headings, lists and links as markdown, and its replies come back with the same formatting. Without it, context and replies are plain text.
+
+<ExtensionPreview slug="ai" />
+
+The previews play back sample replies, so they work without a model.
+
+### With `@editorcn/block-editor`
+
+Add the **Ask AI** slash item, and pass `AiBubbleButton` to `bubbleMenuItems`.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  defaultSlashCommandItems,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import {
+  Ai,
+  aiSlashCommandItem,
+  createFetchTransport,
+} from "@/components/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@/components/extensions/ai/menu";
+import { Markdown } from "@/components/extensions/markdown";
+
+import "@/components/block-editor/style.css";
+import "@/components/extensions/ai/style.css";
+
+function MyBlockEditorInner() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({
+        transport: createFetchTransport({ api: "/api/ai" }),
+      }),
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([
+          aiSlashCommandItem,
+          ...defaultSlashCommandItems,
+        ]),
+      }),
+    ],
+  });
+
+  return (
+    <>
+      <BlockEditor
+        editor={editor}
+        bubbleMenuItems={<AiBubbleButton editor={editor} />}
+      />
+      <AiMenu editor={editor} />
+    </>
+  );
+}
+
+export function MyBlockEditor() {
+  return (
+    <Suspense fallback={null}>
+      <MyBlockEditorInner />
+    </Suspense>
+  );
+}
+```
+
+<ExtensionPreview slug="ai" editor="block" />
+
+## API route
+
+`createFetchTransport` POSTs the request as JSON and streams the response body as text. Pair it with a route that uses the [Vercel AI SDK](https://ai-sdk.dev), which supports OpenAI, Anthropic, Google and others:
+
+```bash
+npm install ai @ai-sdk/anthropic
+```
+
+```ts title="app/api/ai/route.ts"
+import { anthropic } from "@ai-sdk/anthropic";
+import { streamText } from "ai";
+
+import type { AiRequest } from "@/components/extensions/ai";
+import {
+  AI_SYSTEM_PROMPT,
+  buildAiPrompt,
+} from "@/components/extensions/ai/prompt";
+
+export async function POST(req: Request) {
+  const request: AiRequest = await req.json();
+
+  const result = streamText({
+    model: anthropic("claude-sonnet-5-5"),
+    prompt: buildAiPrompt(request),
+    system: AI_SYSTEM_PROMPT,
+  });
+
+  return result.toTextStreamResponse();
+}
+```
+
+`buildAiPrompt` and `AI_SYSTEM_PROMPT` have no framework dependencies, so they run in any server route. Keep your API key on the server. Add authentication and rate limiting before you ship the route, since it spends your tokens.
+
+### Your own transport
+
+A transport receives the request and an `AbortSignal`, and returns a string, an async iterable of strings, or a `ReadableStream`:
+
+```ts
+Ai.configure({
+  transport: async (request, { signal }) => {
+    const response = await fetch("/my/endpoint", {
+      body: JSON.stringify(request),
+      method: "POST",
+      signal,
+    });
+    if (!response.ok) {
+      throw new Error(`AI request failed (${response.status})`);
+    }
+    return response.body ?? "";
+  },
+});
+```
+
+Each request carries the `prompt`, the `mode` (`replace` or `insert`), the `selection`, the text `before` and `after` it (each capped by `contextLimit`), the preset id as `task`, the `system` prompt and any `data` you passed. A follow-up to a finished reply also carries that reply as `draft`, and `buildAiPrompt` asks the model to revise it.
+
+## Commands
+
+```tsx
+editor.commands.aiOpen();
+editor.commands.aiSubmit({ prompt: "Translate to French" });
+editor.commands.aiAccept();
+```
+
+| Command     | Description                                                                            |
+| ----------- | -------------------------------------------------------------------------------------- |
+| `aiOpen`    | Opens the AI menu over the selection or the current block.                             |
+| `aiClose`   | Closes the menu when no reply is showing.                                              |
+| `aiSubmit`  | Sends `{ prompt, mode?, task?, system?, data? }` and streams the reply into a preview. |
+| `aiAccept`  | Writes the reply into the document as one undo step.                                   |
+| `aiDiscard` | Removes the preview and cancels a running request.                                     |
+| `aiStop`    | Cancels a running request and keeps what streamed so far.                              |
+| `aiRetry`   | Runs the last request again over the same range.                                       |
+
+Read the current state with `getAiState(editor)`. It returns `{ status, open, text, error, mode, from, to, request }`, where `status` is `idle`, `streaming`, `done` or `error`.
+
+## Keyboard Shortcuts
+
+| Shortcut                        | Description                                               |
+| ------------------------------- | --------------------------------------------------------- |
+| <kbd>Mod</kbd>+<kbd>J</kbd>     | Opens the AI menu.                                        |
+| <kbd>Enter</kbd>                | Sends the instruction or runs the highlighted item.       |
+| <kbd>Mod</kbd>+<kbd>Enter</kbd> | Accepts the reply.                                        |
+| <kbd>Escape</kbd>               | Discards the reply, leaves the prompt or closes the menu. |
+
+`shortcuts: false` turns off <kbd>Mod</kbd>+<kbd>J</kbd>, <kbd>Mod</kbd>+<kbd>Enter</kbd> and <kbd>Escape</kbd> on a reply, in the editor and in the menu. <kbd>Escape</kbd> still closes the menu before you send anything.
+
+## Settings
+
+### `transport`
+
+Sends a request and returns the streamed reply. Required: without it, `aiOpen` and `aiSubmit` do nothing.
+
+### `system`
+
+Sent as `request.system`. Defaults to `AI_SYSTEM_PROMPT`. Your route decides whether to use it.
+
+### `contextLimit`
+
+The most characters of document context sent on each side of the selection. Defaults to `8000`.
+
+### `onFinish` and `onError`
+
+Called when a reply finishes streaming or a request fails, for analytics or a toast.
+
+## Presets
+
+`AiMenu` shows `DEFAULT_AI_PRESETS`: Improve writing, Fix spelling & grammar, Make shorter, Make longer and Simplify language when text is selected, plus Continue writing, Summarize and Find action items. Pass your own list, and icons keyed by preset id:
+
+```tsx
+import { Languages } from "lucide-react";
+
+import { DEFAULT_AI_PRESETS } from "@/components/extensions/ai";
+
+<AiMenu
+  editor={editor}
+  presets={[
+    ...DEFAULT_AI_PRESETS,
+    {
+      group: "Edit",
+      id: "translate",
+      label: "Translate to English",
+      mode: "replace",
+      prompt: "Translate the text to English.",
+    },
+  ]}
+  icons={{ translate: <Languages /> }}
+/>;
+```
+
+## Limits
+
+- While a reply streams, an unclosed markdown marker such as `**` shows as raw text until the closing one arrives.
+- Custom node views, such as callouts, show as plain HTML in the preview until you accept the reply.

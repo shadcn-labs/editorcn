@@ -1,0 +1,396 @@
+---
+title: "Tiptap Image Upload in React: Upload to S3, R2 or Your API"
+description: Add Tiptap image upload to a React rich text editor. Drag and drop or pick a file, check its type and size, upload to S3 or R2, and save URLs instead of base64.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+Images are where most rich text editors stop being simple. Tiptap's image node only stores a `src`. Picking a file, dragging it in, checking its size, uploading it and putting the final URL in the document are all yours to build.
+
+This guide adds **image upload to a React rich text editor** with the [editorcn Image Placeholder](/docs/extensions/image-placeholder) extension. It gives you a Notion-style upload block with drag and drop, a URL tab and resizable images. Then you'll connect it to your own storage, so the document holds a short URL instead of a few megabytes of base64.
+
+<ExtensionPreview slug="image-placeholder" editor="toolbar" />
+
+In this guide you'll:
+
+1. Install the Image Placeholder extension
+2. Restrict file types and sizes
+3. Write an upload route for S3 or Cloudflare R2
+4. Send uploads to that route instead of storing base64
+5. Render saved images on a public page
+
+## How the image placeholder works
+
+Click the image button in the toolbar (or pick **Image** from the slash menu in the block editor) and a placeholder block appears. Click it to open a popover with two tabs:
+
+- **Upload**: drag and drop a file, or click to pick one.
+- **Embed link**: paste an image URL.
+
+Either way, the placeholder is replaced by a resizable image at the same position. New images start at 60% width. Drag the side handles to resize, or select the image for alignment, duplicate, full width and delete.
+
+Out of the box, an uploaded file is read in the browser and inserted as a **data URL**: the whole image, base64-encoded, inside the document. That's fine for a demo. In a real app it makes every saved document as big as its images, slows down loading and saving, and puts image bytes in your database. The fix is to upload the file first and insert its URL.
+
+## Prerequisites
+
+- A shadcn/ui app with the [toolbar editor](/docs/editor) or the [block editor](/docs/block-editor). The [rich text editor guide](/blog/shadcn-rich-text-editor) covers the setup.
+- A storage bucket. The examples use the AWS S3 SDK, which also works with Cloudflare R2 and other S3-compatible storage.
+
+## Step 1: Install the Image Placeholder extension
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/image-placeholder.json"
+```
+
+This adds `components/extensions/image-placeholder` with the placeholder node, the `ResizableImage` node, a toolbar button and their styles, and installs `@tiptap/extension-image`.
+
+Register both nodes and add the toolbar button:
+
+```tsx title="components/post-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import {
+  ImagePlaceholder,
+  ResizableImage,
+} from "@/components/extensions/image-placeholder";
+import { ImagePlaceholderToolbar } from "@/components/extensions/image-placeholder/toolbar";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/image-placeholder/style.css";
+
+export function PostEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit, ResizableImage, ImagePlaceholder],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <RichTextEditor.Italic />
+        </RichTextEditor.ControlsGroup>
+        <RichTextEditor.ControlsGroup>
+          <ImagePlaceholderToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+In the block editor, pass `imagePlaceholderSlashCommandItem` to `getSlashCommandSuggestion([...])` instead of adding a toolbar button. You can also insert a placeholder from your own UI with `editor.commands.insertImagePlaceholder()`.
+
+## Step 2: Restrict file types and sizes
+
+Keep the allowed types and the size limit in one file, so the editor, the upload helper and the server all agree:
+
+```ts title="lib/image-upload.ts"
+export const IMAGE_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+];
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+```
+
+SVG is left out on purpose. An SVG file can carry scripts, so only accept it if you sanitize it first.
+
+Then pass the limits to the extension:
+
+```tsx
+import { toast } from "sonner";
+
+import { IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/image-upload";
+
+ImagePlaceholder.configure({
+  allowedMimeTypes: Object.fromEntries(IMAGE_TYPES.map((type) => [type, []])),
+  maxSize: MAX_IMAGE_SIZE,
+  maxFiles: 1,
+  onDropRejected: (files) => {
+    toast.error(`${files[0]?.name} must be an image under 5 MB.`);
+  },
+});
+```
+
+- **`allowedMimeTypes`**: the keys are the accepted types. They also become the file picker's `accept` attribute, so the dialog only shows images.
+- **`maxSize`**: the largest file in bytes.
+- **`maxFiles`**: `1` turns off multi-select in the file picker.
+- **`onDropRejected`**: gets the files that were turned away. The example uses the shadcn [Sonner](https://ui.shadcn.com/docs/components/sonner) toast.
+
+<Callout title="Check again before you upload">
+  The extension checks type and size on drag and drop. The file picker filters
+  by `accept`, which users can get around by choosing "All files". Check the
+  file again in your upload helper, and always on the server.
+</Callout>
+
+## Step 3: Write the upload route
+
+This is your app code, not part of editorcn. The route takes one file as form data, checks it, stores it under a random name and returns its public URL:
+
+```bash
+npm install @aws-sdk/client-s3
+```
+
+```ts title="app/api/uploads/route.ts"
+import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+
+import { IMAGE_TYPES, MAX_IMAGE_SIZE } from "@/lib/image-upload";
+
+// For Cloudflare R2, set S3_REGION to "auto" and S3_ENDPOINT to
+// https://<account-id>.r2.cloudflarestorage.com
+const s3 = new S3Client({
+  region: process.env.S3_REGION,
+  endpoint: process.env.S3_ENDPOINT,
+});
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser(); // your auth
+  if (!user) {
+    return Response.json({ error: "Sign in to upload." }, { status: 401 });
+  }
+
+  const form = await request.formData();
+  const file = form.get("file");
+
+  if (!(file instanceof File)) {
+    return Response.json({ error: "No file uploaded." }, { status: 400 });
+  }
+  if (!IMAGE_TYPES.includes(file.type)) {
+    return Response.json({ error: "Unsupported image type." }, { status: 415 });
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    return Response.json({ error: "Image is over 5 MB." }, { status: 413 });
+  }
+
+  const extension = file.type.split("/")[1];
+  const key = `editor-images/${crypto.randomUUID()}.${extension}`;
+
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: process.env.S3_BUCKET,
+      Key: key,
+      Body: Buffer.from(await file.arrayBuffer()),
+      ContentType: file.type,
+    })
+  );
+
+  return Response.json({ url: `${process.env.PUBLIC_IMAGE_URL}/${key}` });
+}
+```
+
+A few choices here matter:
+
+- **Check the user first.** An open upload route is free hosting for anyone who finds it.
+- **Name files yourself.** A random key means users can't overwrite each other's files or pick a path.
+- **Set `ContentType`** from the checked type, so the browser displays the file as an image.
+
+`file.type` comes from the browser, so it's a first check, not proof. If people upload from untrusted sources, read the first bytes of the file to confirm the format, or run images through an image service that re-encodes them.
+
+Hosts limit request body size. For large files, upload from the browser with a presigned URL and run the same checks when you create it. Managed services such as UploadThing or Vercel Blob work too. The editor only needs the URL.
+
+## Step 4: Upload the file before inserting it
+
+On the client, a small helper checks the file and posts it to the route:
+
+```ts title="lib/image-upload.ts"
+export async function uploadImage(file: File): Promise<string> {
+  if (!IMAGE_TYPES.includes(file.type)) {
+    throw new Error("Unsupported image type.");
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw new Error("Image is larger than 5 MB.");
+  }
+
+  const body = new FormData();
+  body.append("file", file);
+
+  const response = await fetch("/api/uploads", { method: "POST", body });
+  if (!response.ok) {
+    const { error } = await response.json().catch(() => ({ error: null }));
+    throw new Error(error ?? `Upload failed (${response.status}).`);
+  }
+
+  const { url } = (await response.json()) as { url: string };
+  return url;
+}
+```
+
+Now the editor needs to call it. The extension has no upload option of its own, but its source is in your project, so you can add one. There are two ways to do it.
+
+### Option 1: Add an `upload` option to the extension
+
+Open `components/extensions/image-placeholder/index.ts` and add the option to the interface:
+
+```ts title="components/extensions/image-placeholder/index.ts"
+export interface ImagePlaceholderOptions {
+  // ...the existing options
+  upload?: (file: File) => Promise<string>;
+}
+```
+
+Then, in `image-placeholder-node.tsx`, replace `handleAcceptedFiles` so it uploads when `upload` is set and falls back to a data URL when it isn't:
+
+```tsx title="components/extensions/image-placeholder/image-placeholder-node.tsx"
+const handleAcceptedFiles = async (files: File[]) => {
+  const upload = extension.options.upload as
+    | ((file: File) => Promise<string>)
+    | undefined;
+
+  for (const file of files) {
+    if (!upload) {
+      const reader = new FileReader();
+      reader.addEventListener("load", () =>
+        replaceWithImage(reader.result as string)
+      );
+      reader.readAsDataURL(file);
+      continue;
+    }
+    try {
+      replaceWithImage(await upload(file));
+    } catch {
+      extension.options.onDropRejected?.([file], editor);
+    }
+  }
+  extension.options.onDrop?.(files, editor);
+};
+```
+
+Pass your helper when you configure the extension:
+
+```tsx
+ImagePlaceholder.configure({
+  allowedMimeTypes: Object.fromEntries(IMAGE_TYPES.map((type) => [type, []])),
+  maxSize: MAX_IMAGE_SIZE,
+  maxFiles: 1,
+  upload: uploadImage,
+  onDropRejected: (files) => toast.error(`Couldn't upload ${files[0]?.name}.`),
+});
+```
+
+The placeholder now stays in place until the upload finishes, then turns into the image with your URL. Base64 never enters the document. Keep `maxFiles: 1` with this approach, since each file replaces the same placeholder. Because the node view is your file, you can also add a spinner while `upload` runs.
+
+Re-adding the extension with `--overwrite` replaces these files, so commit your changes and re-apply them after an update.
+
+### Option 2: Swap the data URL after upload
+
+If you'd rather not touch the extension's files, let it insert the data URL as usual, upload the file in `onDrop`, and then replace the `src`:
+
+```tsx title="lib/swap-image-src.ts"
+import type { Editor } from "@tiptap/core";
+
+const readAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(reader.result as string));
+    reader.addEventListener("error", () => reject(reader.error));
+    reader.readAsDataURL(file);
+  });
+
+export const uploadAndSwap = async (
+  editor: Editor,
+  file: File,
+  upload: (file: File) => Promise<string>
+) => {
+  const [dataUrl, url] = await Promise.all([readAsDataUrl(file), upload(file)]);
+  if (editor.isDestroyed) {
+    return;
+  }
+
+  const { tr } = editor.state;
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === "image" && node.attrs.src === dataUrl) {
+      tr.setNodeMarkup(pos, undefined, { ...node.attrs, src: url });
+    }
+  });
+  if (tr.docChanged) {
+    editor.view.dispatch(tr.setMeta("addToHistory", false));
+  }
+};
+```
+
+```tsx
+ImagePlaceholder.configure({
+  // ...limits from Step 2
+  onDrop: (files, editor) => {
+    for (const file of files) {
+      uploadAndSwap(editor, file, uploadImage).catch(() =>
+        toast.error(`Couldn't upload ${file.name}.`)
+      );
+    }
+  },
+});
+```
+
+The image appears straight away from the local data URL, and the `src` switches to your URL when the upload finishes. `addToHistory: false` keeps the swap out of undo, so one undo still removes the image instead of bringing back the base64 version. If an upload fails, the data URL stays, so remove it or block saving until every `src` starts with `https://`.
+
+## Step 5: Render saved images
+
+Save the document as usual with `editor.getJSON()` or `editor.getHTML()`. Each image is now a small node with a URL, width and alignment.
+
+To show it on a public page without loading the editor, use the [Static Renderer](/docs/static-renderer):
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+```tsx title="app/posts/[id]/page.tsx"
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+
+export default async function PostPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const post = await getPost(id);
+
+  return <StaticRenderer content={post.html} preset="document" />;
+}
+```
+
+HTML content is sanitized by default. The sanitizer keeps the `<img>` tags the editor writes and strips `javascript:` URLs and any `data:` URL that isn't a raster image, so a crafted `src` can't run code on your page. Use `preset="block"` instead if the content came from the block editor.
+
+## What about video and audio?
+
+The [Embed extension](/docs/extensions/embed) is the companion to images for other media. It adds a placeholder for audio, image, video or YouTube links: paste a URL and the media renders in place, resizable and alignable like an image. It works by URL, so upload the file with a route like the one above and paste the URL it returns.
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/embed.json"
+```
+
+## FAQ
+
+### Why not store images as base64?
+
+A data URL is the whole file inside the document, about a third bigger than the original. Every save, load and search touches those bytes. Storing a URL keeps documents small and lets a CDN serve the images.
+
+### Does it support drag and drop and paste?
+
+Drag and drop and the file picker work inside the placeholder's **Upload** tab. Pasting an image URL works in the **Embed link** tab. Dropping or pasting a file straight into the text isn't handled by this extension.
+
+### Can I upload to UploadThing, Vercel Blob or Supabase Storage?
+
+Yes. The editor only needs a function that takes a `File` and returns a URL. Swap the `fetch` in `uploadImage` for your service's client, and keep the type and size checks.
+
+### Can users resize images?
+
+Yes. With `ResizableImage` registered, drag the left or right handle. Width and alignment are saved on the image node.
+
+### Is it free?
+
+Yes. editorcn is open source and MIT licensed. You pay only for your own storage.
+
+## Next steps
+
+- [Image Placeholder docs](/docs/extensions/image-placeholder): every option and command
+- [Embed extension](/docs/extensions/embed): audio, video and YouTube by URL
+- [How to build a Notion-style editor in React](/blog/notion-style-editor-react): the block editor with an Image slash command
+- [How to add a WYSIWYG editor to a shadcn/ui app](/blog/shadcn-wysiwyg-editor)

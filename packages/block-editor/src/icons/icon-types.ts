@@ -30,6 +30,8 @@ export interface BlockEditorIcons {
   unlinkIcon: React.ReactNode;
   checkIcon: React.ReactNode;
   copyIcon: React.ReactNode;
+  externalLinkIcon: React.ReactNode;
+  editIcon: React.ReactNode;
   deleteIcon: React.ReactNode;
   dropdownArrowIcon: React.ReactNode;
   codeBlockLanguageIcon: React.ReactNode;

@@ -1,0 +1,262 @@
+---
+title: "Tiptap Code Block with Syntax Highlighting (Shiki)"
+description: Add a Tiptap code block with Shiki syntax highlighting to a React editor, with a language picker, copy button, markdown fences, Mermaid and server rendering.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+A Tiptap code block comes from `@tiptap/extension-code-block`, which `StarterKit` already includes. It gives you a `<pre><code>` block with a `language` attribute and the ` ``` ` shortcut, but no syntax highlighting, no language menu and no copy button. For colors, most guides reach for `CodeBlockLowlight` and highlight.js themes.
+
+This guide takes a different route. It adds the editorcn [Code Block extension](/docs/extensions/code-block), a Notion-style **Tiptap code block with Shiki highlighting**. Shiki uses the same grammars and themes as VS Code. You get a searchable language menu, copy, line wrapping, captions, Prettier formatting and live Mermaid diagrams. Then you'll render the same colors on a server-rendered page.
+
+<ExtensionPreview slug="code-block" editor="block" />
+
+In this guide you'll:
+
+1. Install the Code Block extension
+2. Add it to the toolbar editor or the block editor
+3. Set languages, captions and wrapping from code
+4. Read and write markdown code fences
+5. Turn code blocks into Mermaid diagrams
+6. Render highlighted code on the server
+
+## Your options for a Tiptap code block
+
+| Option                                  | Highlighting          | UI                                         |
+| --------------------------------------- | --------------------- | ------------------------------------------ |
+| `StarterKit` code block                 | None                  | None                                       |
+| `@tiptap/extension-code-block-lowlight` | highlight.js classes  | None, you style `.hljs-*` and build menus  |
+| editorcn Code Block                     | Shiki, light and dark | Language menu, copy, wrap, caption, format |
+
+`CodeBlockLowlight` is a good choice if you only need colors and are happy to write the UI. editorcn's version extends Tiptap's `CodeBlock` with the UI built in. Code stays editable text, so undo, selection and collaboration keep working inside the block, and the source is in your project to change.
+
+## Prerequisites
+
+- A shadcn/ui app with the [toolbar editor](/docs/editor) or the [block editor](/docs/block-editor). The [rich text editor guide](/blog/shadcn-rich-text-editor) covers the setup.
+- Tiptap 3.
+
+## Step 1: Install the Code Block extension
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/code-block.json"
+```
+
+This adds `components/extensions/code-block` and its styles, and installs `@tiptap/extension-code-block`, `shiki`, `mermaid` and `prettier`.
+
+Those last three are big, so none of them is in your initial bundle. Shiki loads with a dynamic import the first time a code block appears, and each language's grammar loads the first time a block uses it. Mermaid and Prettier load only when someone draws a diagram or formats code.
+
+## Step 2: Add it to the editor
+
+`StarterKit` registers its own code block under the same name, so turn that one off:
+
+```tsx title="components/docs-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { CodeBlock } from "@/components/extensions/code-block";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/code-block/style.css";
+
+export function DocsEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit.configure({ codeBlock: false }), CodeBlock],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <RichTextEditor.Code />
+          <RichTextEditor.CodeBlock />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+`RichTextEditor.Code` is inline code and `RichTextEditor.CodeBlock` toggles a block. In the [block editor](/docs/block-editor), the default slash menu already has **Code**, so `/code` inserts the new block as soon as the extension is registered.
+
+In either editor, type ` ``` ` and a space on an empty line to start a block, or ` ```ts ` and a space to start one with a language.
+
+Hover a block to see its controls:
+
+- **The language label** in the top-left opens a searchable menu of about 60 languages, plus Plain Text and Mermaid.
+- **Copy** in the top-right copies the code.
+- **Caption** adds a line of text under the block, such as a file name.
+- **The actions menu** copies, toggles line wrapping, changes the language and formats the code with Prettier. Formatting works for JavaScript, TypeScript, JSX, TSX, JSON, HTML, Vue, CSS, SCSS, Less, Markdown, YAML and GraphQL, and leaves the code alone if Prettier can't parse it.
+
+The menus work from the keyboard: arrows to move, <kbd>Enter</kbd> to pick and <kbd>Esc</kbd> to close. Inside the code, press <kbd>Enter</kbd> three times at the end to leave the block.
+
+## Step 3: Set languages, captions and wrapping from code
+
+The extension takes every option of Tiptap's `CodeBlock`:
+
+```tsx
+CodeBlock.configure({
+  defaultLanguage: "typescript",
+  enableTabIndentation: true,
+  tabSize: 2,
+});
+```
+
+- **`defaultLanguage`**: the language for blocks created without one, such as from the toolbar button. Defaults to `"javascript"`.
+- **`enableTabIndentation`**: <kbd>Tab</kbd> indents and <kbd>Shift</kbd>+<kbd>Tab</kbd> outdents inside the block. Off by default.
+
+The block editor's **Code** slash command always inserts plain text, whatever `defaultLanguage` says. The [Code Block docs](/docs/extensions/code-block#defaultlanguage) show how to replace that command.
+
+Each block has three attributes: `language`, `wrap` and `caption`. Set them like any node attributes:
+
+```tsx
+editor
+  .chain()
+  .focus()
+  .setCodeBlock({ language: "python" })
+  .updateAttributes("codeBlock", { caption: "main.py", wrap: true })
+  .run();
+```
+
+The language is a Shiki language id or alias, so `ts`, `typescript` and `tsx` all work. A language that isn't in the menu still highlights if Shiki knows it, and anything Shiki doesn't know shows as plain text.
+
+In HTML, the language becomes a class on `<code>`, and wrapping and the caption become data attributes, so they survive `getHTML()` and loading the HTML back:
+
+{/* prettier-ignore */}
+```html
+<pre
+  data-wrap=""
+  data-caption="main.py"
+><code class="language-python">print("hi")</code></pre>
+```
+
+## Step 4: Read and write markdown code fences
+
+With the [Markdown extension](/docs/extensions/markdown), fenced code blocks load as code blocks with their language, and `editor.getMarkdown()` writes them back as fences:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/markdown.json"
+```
+
+````md
+```ts
+export const add = (a: number, b: number) => a + b;
+```
+````
+
+Set `pasteMarkdown: true` on the Markdown extension to turn pasted markdown, fences included, into formatted content. Pasting inside a code block always inserts plain text, so code you paste into a block is never reformatted.
+
+Markdown has nowhere to put a caption or a wrap setting, so those are dropped in markdown output. Store JSON or HTML if you need them.
+
+## Step 5: Draw Mermaid diagrams
+
+Set a block's language to **Mermaid** and a live diagram renders under the code, updating 300ms after you stop typing. A syntax error shows in place of the diagram. Mermaid runs with `securityLevel: "strict"`, so labels can't inject HTML into the page.
+
+````md
+```mermaid
+graph LR
+  A[Draft] --> B{Review}
+  B -->|Approved| C[Publish]
+```
+````
+
+If you'd rather show only the diagram and keep its source behind an edit button, the separate [Mermaid extension](/docs/extensions/mermaid) adds a diagram block with a split code and preview editor. With both installed, markdown `mermaid` fences become diagram blocks and every other fence stays a code block.
+
+## Step 6: Render highlighted code on the server
+
+The editor colors code with decorations while you type. Those colors aren't saved in the document, so a page that renders saved content needs its own highlighter. The [Static Renderer](/docs/static-renderer) takes one:
+
+```bash
+npx shadcn@latest add @editorcn/static-renderer
+```
+
+```tsx title="app/docs/[slug]/page.tsx"
+import { createHighlighter } from "shiki";
+
+import { StaticRenderer } from "@/components/static-renderer";
+import "@/components/static-renderer/style.css";
+
+const highlighter = await createHighlighter({
+  langs: ["typescript", "tsx", "bash", "python"],
+  themes: ["github-light", "github-dark"],
+});
+
+export default async function DocPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const doc = await getDoc(slug);
+
+  return <StaticRenderer content={doc.html} highlighter={highlighter} />;
+}
+```
+
+- **Create the highlighter once**, at module level, and list the languages your content uses. Code in a language you didn't load renders as plain text.
+- **Use the `github-light` and `github-dark` themes.** Each token gets both colors as CSS variables, and the stylesheet picks one from the `.dark` class, so the page follows shadcn/ui's dark mode like the editor does.
+- **HTML is sanitized first** and highlighted after, so the default sanitizer stays on without stripping the colors.
+
+`StaticRenderer` doesn't load Shiki itself, so it stays synchronous and works in server components. The page ships the colored HTML and no highlighter code.
+
+### Rendering JSON instead
+
+In JSON mode, the renderer swaps its own code block rendering for the highlighted one. Pass a code block that knows the `caption` and `wrap` attributes, since StarterKit's doesn't. The extension's main file imports its React node view, which belongs in the browser, so give the server a copy of just the schema:
+
+```ts title="lib/code-block-schema.ts"
+import CodeBlockBase from "@tiptap/extension-code-block";
+
+export const CodeBlockSchema = CodeBlockBase.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      caption: { default: null },
+      wrap: { default: false },
+    };
+  },
+});
+```
+
+```tsx
+<StaticRenderer
+  content={doc.json}
+  extensions={[StarterKit.configure({ codeBlock: false }), CodeBlockSchema]}
+  highlighter={highlighter}
+/>
+```
+
+The highlighted output keeps both as data attributes on `<pre>`. The renderer's stylesheet wraps lines for `data-wrap`. It doesn't display `data-caption`, so add a rule for it if your captions should show on the page.
+
+## FAQ
+
+### Does Tiptap have syntax highlighting?
+
+Not in the default code block. Tiptap offers `CodeBlockLowlight` for highlight.js-based colors. editorcn's Code Block uses Shiki and adds a language menu, copy and formatting.
+
+### How do I set the language of a Tiptap code block?
+
+Pick it from the language label in the block, type ` ```lang ` and a space, or call `editor.commands.setCodeBlock({ language: "python" })`.
+
+### Which languages are supported?
+
+The menu lists about 60 common languages. Any language id or alias Shiki supports highlights too, for example in a fence pasted from markdown.
+
+### Will Shiki slow down my editor?
+
+Shiki and each language load on demand, the first time a block needs them, so they stay out of the initial bundle. Pages that render saved content load only the languages you list.
+
+### Can I use it with the block editor?
+
+Yes. Register `CodeBlock` and turn off StarterKit's code block. The **Code** slash command and the ` ``` ` shortcut then insert the new block.
+
+## Next steps
+
+- [Code Block docs](/docs/extensions/code-block): every option, attribute and key
+- [Mermaid extension](/docs/extensions/mermaid): diagram blocks with a live editor
+- [Static Renderer](/docs/static-renderer#syntax-highlighting): syntax highlighting on public pages
+- [Tiptap JSON to HTML (and back)](/blog/tiptap-json-to-html): pick a storage format

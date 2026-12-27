@@ -13,6 +13,7 @@ import { Testimonials } from "@/components/testimonials";
 import { ROUTES } from "@/constants/routes";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
 
+import collaborativeNotesItem from "../../../../public/r/collaborative-notes.json";
 import commentBoxItem from "../../../../public/r/comment-box.json";
 import emailComposerItem from "../../../../public/r/email-composer.json";
 import fullBlockEditorItem from "../../../../public/r/full-block-editor.json";
@@ -30,6 +31,7 @@ const SHOWCASE: BlockViewerItem[] = [
     title: "Full Toolbar Editor",
   },
   {
+    bleed: true,
     category: "Editors",
     code: <RegistryCode files={fullBlockEditorItem.files} />,
     docs: `${ROUTES.DOCS_BLOCK_EDITOR}#full-setup`,
@@ -60,6 +62,14 @@ const SHOWCASE: BlockViewerItem[] = [
   },
   {
     category: "Templates",
+    code: <RegistryCode files={collaborativeNotesItem.files} />,
+    docs: `${ROUTES.DOCS_TEMPLATES}/collaborative-notes`,
+    frame: true,
+    name: "collaborative-notes",
+    title: "Collaborative Notes",
+  },
+  {
+    category: "Templates",
     code: <RegistryCode files={notePageItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/note-page`,
     name: "note-page",
@@ -83,20 +93,21 @@ export const HomePage = () => (
           <PageHero
             description={
               <>
-                Ready to use, customizable rich text editor components for
-                React. <br className="hidden sm:block" />
-                Built on Tiptap. Distributed via shadcn.
+                Build beautiful rich text editors in minutes.{" "}
+                <br className="hidden sm:block" />
+                Ready to use, customizable components, installed with the shadcn
+                CLI.
               </>
             }
             descriptionClassName="max-w-2xl text-base text-foreground/80 sm:text-lg"
             showAnnouncement
             title={
               <>
-                Build{" "}
+                The{" "}
                 <mark className="rounded-md bg-yellow-200 px-2 text-foreground dark:bg-yellow-500/40">
-                  beautiful
+                  shadcn
                 </mark>{" "}
-                rich text editors in minutes
+                rich text editor for React, built on Tiptap
                 <span
                   aria-hidden
                   className="ml-1 inline-block h-[0.9em] w-[3px] translate-y-[0.1em] animate-[caret-blink_1s_step-end_infinite] rounded-full motion-reduce:animate-none bg-foreground"
@@ -115,7 +126,7 @@ export const HomePage = () => (
       <section className="container-wrapper">
         <div className="container">
           <BlockViewer
-            defaultItem="simple-document-editor"
+            defaultItem="email-composer"
             items={SHOWCASE}
             mobileDefaultItem="full-block-editor"
           />

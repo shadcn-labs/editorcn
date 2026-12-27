@@ -1,5 +1,21 @@
+import { LINK } from "@/constants/links";
 import { ROUTES } from "@/constants/routes";
 import { SITE } from "@/constants/site";
+
+/**
+ * The brand is editorcn but the site lives on rtecn.space. The alternate names
+ * tie the two together for search engines.
+ */
+const ALTERNATE_NAMES = ["rtecn", "rtecn.space"];
+
+const ORGANIZATION = {
+  "@type": "Organization",
+  alternateName: ALTERNATE_NAMES,
+  logo: `${SITE.URL}/android-chrome-512x512.png`,
+  name: SITE.NAME,
+  sameAs: [LINK.GITHUB, LINK.X_SHADCN_LABS],
+  url: SITE.URL,
+} as const;
 
 const JsonLdScript = ({ data }: { data: Record<string, unknown> }) => (
   <script
@@ -32,6 +48,7 @@ export const WebSiteJsonLd = () => (
     data={{
       "@context": "https://schema.org",
       "@type": "WebSite",
+      alternateName: ALTERNATE_NAMES,
       description: SITE.DESCRIPTION.LONG,
       name: SITE.NAME,
       potentialAction: {
@@ -42,9 +59,14 @@ export const WebSiteJsonLd = () => (
           urlTemplate: `${SITE.URL}/docs?q={search_term_string}`,
         },
       },
+      publisher: ORGANIZATION,
       url: SITE.URL,
     }}
   />
+);
+
+export const OrganizationJsonLd = () => (
+  <JsonLdScript data={{ "@context": "https://schema.org", ...ORGANIZATION }} />
 );
 
 export const BlogPostingJsonLd = ({
@@ -70,7 +92,7 @@ export const BlogPostingJsonLd = ({
       headline: title,
       image: SITE.OG_IMAGE,
       mainEntityOfPage: `${SITE.URL}${path}`,
-      publisher: { "@type": "Organization", name: SITE.NAME, url: SITE.URL },
+      publisher: ORGANIZATION,
     }}
   />
 );
@@ -114,7 +136,7 @@ export const TechArticleJsonLd = ({
       inLanguage: "en",
       isPartOf: { "@type": "WebSite", name: SITE.NAME, url: SITE.URL },
       mainEntityOfPage: `${SITE.URL}${path}`,
-      publisher: { "@type": "Organization", name: SITE.NAME, url: SITE.URL },
+      publisher: ORGANIZATION,
     }}
   />
 );
@@ -143,7 +165,7 @@ export const WebApplicationJsonLd = ({
         priceCurrency: "USD",
       },
       operatingSystem: "Any",
-      publisher: { "@type": "Organization", name: SITE.NAME, url: SITE.URL },
+      publisher: ORGANIZATION,
       url: `${SITE.URL}${path}`,
     }}
   />
@@ -155,6 +177,7 @@ export const SoftwareApplicationJsonLd = () => (
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       applicationCategory: "DeveloperApplication",
+      codeRepository: LINK.GITHUB,
       description: SITE.DESCRIPTION.LONG,
       name: SITE.NAME,
       offers: {
@@ -163,6 +186,8 @@ export const SoftwareApplicationJsonLd = () => (
         priceCurrency: "USD",
       },
       operatingSystem: "Web",
+      publisher: ORGANIZATION,
+      sameAs: [LINK.GITHUB],
       url: SITE.URL,
     }}
   />

@@ -42,6 +42,32 @@
   overflow-wrap: anywhere;
 }
 
+.node-codeBlock {
+  position: relative;
+}
+
+.ProseMirror .react-renderer.node-codeBlock.is-empty::before {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  float: none;
+  max-width: calc(100% - 2rem);
+  height: auto;
+  overflow: hidden;
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+  font-size: 0.85em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .ext-code-block code span[style] {
   color: var(--shiki-light);
 }

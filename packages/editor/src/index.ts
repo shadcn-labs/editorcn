@@ -10,5 +10,6 @@ export type { RichTextEditorIcons } from "./icons/icon-types";
 export { DEFAULT_ICONS } from "./icons/icons";
 export { DEFAULT_LANGUAGE_ICONS } from "./icons/language-icons";
 export { Link } from "./extensions";
+export { normalizeLinkHref, requestLinkForm } from "./core/link";
 export { TwitterEmbed } from "./controls/twitter-control";
 export { YouTubeEmbed } from "./controls/youtube-control";
