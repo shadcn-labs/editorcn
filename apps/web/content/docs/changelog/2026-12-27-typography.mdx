@@ -1,0 +1,22 @@
+---
+title: "December 27, 2026 - Smart typography"
+description: "A new Typography extension turns straight quotes, double hyphens, arrows and symbols into curly quotes, em dashes, → and © as you type."
+date: "2026-12-27"
+---
+
+Quotes, dashes and arrows now look the way they do in a word processor with the new [Typography extension](/docs/extensions/typography).
+
+```bash
+npx shadcn@latest add @editorcn/typography
+```
+
+## Highlights
+
+- **Curly quotes and apostrophes**: `"` and `'` open and close the right way, and `don't` becomes don’t.
+- **Dashes and ellipses**: `--` becomes — and `...` becomes ….
+- **Arrows and symbols**: `->`, `<-`, `=>`, `(c)`, `(r)`, `(tm)`, `!=`, `<=` and `>=` become →, ←, ⇒, ©, ®, ™, ≠, ≤ and ≥, and `1/2`, `1/4` and `3/4` become ½, ¼ and ¾.
+- **Easy to undo**: press `Backspace` straight after a change to get the plain characters back.
+- **Code stays as typed**: nothing changes inside code blocks or inline code.
+- **One switch per rule**: turn any rule off with `Typography.configure()`.
+
+The Full Toolbar Editor and the Full Block Editor now include it.

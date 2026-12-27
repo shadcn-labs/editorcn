@@ -1,0 +1,6 @@
+{
+  "name": "typography",
+  "type": "registry:component",
+  "title": "Typography",
+  "description": "Smart typography as you type: curly quotes and apostrophes, em dashes, ellipses, arrows, ©, ®, ™, fractions, and ≠, ≤, ≥. Every rule can be turned off, Backspace right after a replacement undoes it, and nothing changes inside code."
+}

@@ -2103,6 +2103,56 @@
       "name": "toggle",
       "title": "Toggle",
       "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "lucide-react@>=0.400.0 <2.0.0"
+      ],
+      "description": "Smart typography as you type: curly quotes and apostrophes, em dashes, ellipses, arrows, ©, ®, ™, fractions, and ≠, ≤, ≥. Every rule can be turned off, Backspace right after a replacement undoes it, and nothing changes inside code.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/typography/index.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "typography",
+      "title": "Typography",
+      "type": "registry:component"
     }
   ],
   "name": "editorcn"

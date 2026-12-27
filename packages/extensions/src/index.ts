@@ -86,6 +86,8 @@ export type {
   DetailsRenderToggleButtonOptions,
   ToggleSlashCommandItem,
 } from "./toggle";
+export { TYPOGRAPHY_RULES, Typography } from "./typography";
+export type { TypographyOptions, TypographyRule } from "./typography";
 export type { SlashCommandItem } from "./core/types";
 export {
   AI_SYSTEM_PROMPT,

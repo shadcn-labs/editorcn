@@ -45,7 +45,8 @@
     "./table/style.css": "./src/table/style.css",
     "./table/theme.css": "./src/table/theme.css",
     "./toggle": "./src/toggle/index.ts",
-    "./toggle/style.css": "./src/toggle/style.css"
+    "./toggle/style.css": "./src/toggle/style.css",
+    "./typography": "./src/typography/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -15,6 +15,7 @@
     "paste-cleanup",
     "table",
     "table-of-contents",
-    "toggle"
+    "toggle",
+    "typography"
   ]
 }
