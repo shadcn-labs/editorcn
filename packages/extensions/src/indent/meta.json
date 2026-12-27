@@ -1,0 +1,6 @@
+{
+  "name": "indent",
+  "type": "registry:component",
+  "title": "Indent",
+  "description": "Indent and outdent paragraphs and headings with Tab and Shift+Tab or the IndentControl and OutdentControl buttons. Lists, code blocks and tables keep their own Tab behavior, indents use margin-inline-start so they follow RTL, and Esc then Tab moves focus out of the editor."
+}

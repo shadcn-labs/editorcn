@@ -1390,6 +1390,74 @@
     {
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
+        "@tiptap/pm@>=3.0.0 <4",
+        "@tiptap/react@>=3.0.0 <4",
+        "clsx@^2.1.1",
+        "lucide-react@>=0.400.0 <2.0.0",
+        "tailwind-merge@^3.0.0"
+      ],
+      "description": "Indent and outdent paragraphs and headings with Tab and Shift+Tab or the IndentControl and OutdentControl buttons. Lists, code blocks and tables keep their own Tab behavior, indents use margin-inline-start so they follow RTL, and Esc then Tab moves focus out of the editor.",
+      "files": [
+        {
+          "path": "extensions/core/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/commands.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/context.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/detection.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/editor-state.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/node-view.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/core/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/indent/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/indent/toolbar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/utils.ts",
+          "type": "registry:component"
+        }
+      ],
+      "name": "indent",
+      "title": "Indent",
+      "type": "registry:component"
+    },
+    {
+      "dependencies": [
+        "@tiptap/core@>=3.30.5 <4",
         "@tiptap/markdown@>=3.30.5 <4",
         "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",

@@ -1,0 +1,115 @@
+---
+title: Indent
+seoTitle: "Tiptap Indent and Outdent for Paragraphs and Headings"
+description: "Indent and outdent paragraphs and headings in a Tiptap editor with Tab, Shift+Tab or toolbar buttons, without breaking Tab in lists, code blocks or tables."
+---
+
+Paragraphs and headings can't be indented in a plain Tiptap editor, and only lists nest with Tab. The Indent extension adds an indent level to paragraphs and headings:
+
+- Press `Tab` to indent the selected blocks and `Shift+Tab` to outdent them.
+- Inside lists, `Tab` and `Shift+Tab` still nest and lift list items. Code blocks and tables keep their own `Tab` behavior too.
+- The optional `IndentControl` and `OutdentControl` buttons do the same from the toolbar.
+- Indents are saved as `data-indent` and drawn with `margin-inline-start`, so they follow right-to-left text.
+
+<ExtensionPreview slug="indent" editor="toolbar" />
+
+## Keyboard
+
+| Keys              | Action                                              |
+| ----------------- | --------------------------------------------------- |
+| `Tab`             | Indent the selected paragraphs and headings         |
+| `Shift+Tab`       | Outdent them. At level 0, moves focus back as usual |
+| `Esc`, then `Tab` | Move focus out of the editor without indenting      |
+
+`Tab` stays inside the editor while the cursor is in a paragraph or heading, so press `Esc` first to move on to the next control on the page.
+
+## Installation
+
+```bash
+npx shadcn@latest add @editorcn/indent
+```
+
+This installs `extensions/indent` with its toolbar buttons, `extensions/core/`, and `extensions/ui/`.
+
+## Usage
+
+Add `Indent` to the extensions, and place `OutdentControl` and `IndentControl` in the toolbar if you want buttons:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { Indent } from "@/components/extensions/indent";
+import {
+  IndentControl,
+  OutdentControl,
+} from "@/components/extensions/indent/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    extensions: [StarterKit, Indent],
+    immediatelyRender: false,
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <OutdentControl editor={editor} />
+          <IndentControl editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+The block editor has no toolbar, so add `Indent` to its extensions and use `Tab` and `Shift+Tab`:
+
+<ExtensionPreview slug="indent" editor="block" />
+
+## Settings
+
+```tsx
+Indent.configure({
+  types: ["paragraph", "heading"],
+  maxLevel: 8,
+  step: 2,
+  keyboard: true,
+});
+```
+
+| Option     | Default                    | Description                                                                                          |
+| ---------- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `types`    | `["paragraph", "heading"]` | Node types that can be indented.                                                                     |
+| `maxLevel` | `8`                        | Highest indent level. Higher levels in loaded HTML are lowered to it.                                |
+| `step`     | `2`                        | Width of one level, in `em`.                                                                         |
+| `keyboard` | `true`                     | Indent with `Tab` and outdent with `Shift+Tab`. Set to `false` to use only the commands and buttons. |
+
+## Commands
+
+```tsx
+editor.commands.indent();
+editor.commands.outdent();
+editor.commands.setIndent(0);
+```
+
+Each command changes every paragraph and heading in the selection, skips blocks inside lists, code blocks and tables, and returns `false` when nothing changed.
+
+## HTML output
+
+An indented block keeps its level in `data-indent` and its margin in `style`:
+
+```html
+<p data-indent="2" style="margin-inline-start: 4em;">Two levels in</p>
+```
+
+The [Static Renderer](/docs/static-renderer) keeps both, in JSON mode with `Indent` in `extensions` and in HTML mode. Markdown has no indent syntax, so indents are dropped when you export markdown.
