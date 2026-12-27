@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "cssVars": {
+    "dark": {
+      "accent": "oklch(0.279 0.077 45.635)",
+      "accent-foreground": "oklch(0.924 0.12 95.746)",
+      "primary": "oklch(0.769 0.188 70.08)",
+      "primary-foreground": "oklch(0.279 0.077 45.635)",
+      "ring": "oklch(0.666 0.179 58.318)",
+      "secondary": "oklch(0.279 0.077 45.635)",
+      "secondary-foreground": "oklch(0.924 0.12 95.746)",
+      "selection": "oklch(0.769 0.188 70.08)",
+      "selection-foreground": "oklch(0.279 0.077 45.635)"
+    },
+    "light": {
+      "accent": "oklch(0.962 0.059 95.617)",
+      "accent-foreground": "oklch(0.555 0.163 48.998)",
+      "primary": "oklch(0.666 0.179 58.318)",
+      "primary-foreground": "oklch(0.279 0.077 45.635)",
+      "ring": "oklch(0.769 0.188 70.08)",
+      "secondary": "oklch(0.962 0.059 95.617)",
+      "secondary-foreground": "oklch(0.555 0.163 48.998)",
+      "selection": "oklch(0.666 0.179 58.318)",
+      "selection-foreground": "oklch(0.279 0.077 45.635)"
+    }
+  },
+  "description": "The colors of the Default preset with a amber accent.",
+  "name": "theme",
+  "title": "Default theme in amber",
+  "type": "registry:theme"
+}

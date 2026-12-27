@@ -1,7 +1,14 @@
 "use client";
 
 import { Link, RichTextEditor } from "@editorcn/editor";
+import {
+  Mermaid,
+  MermaidDiagrams,
+  MermaidPreview,
+} from "@editorcn/extensions/mermaid";
+import { MermaidToolbar } from "@editorcn/extensions/mermaid-toolbar";
 import { StaticRenderer } from "@editorcn/static-renderer";
+import type { CodeHighlighter } from "@editorcn/static-renderer";
 import { Image } from "@tiptap/extension-image";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { TextAlign } from "@tiptap/extension-text-align";
@@ -11,16 +18,17 @@ import { useEditor } from "@tiptap/react";
 import type { JSONContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Image as ImageIcon, Eye } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { showImagePrompt } from "@/components/image-prompt";
 
 import "@editorcn/editor/style.css";
 import "@editorcn/static-renderer/style.css";
 
+// Starts at h2: the docs page already has its own h1.
 const CONTENT = `
-<h1>Writing on the web</h1>
-<h2>Why prose matters</h2>
+<h2>Writing on the web</h2>
+<h3>Why prose matters</h3>
 <p>
   Your saved document can be rendered anywhere — a blog post, an email, a chat
   message, a print view. The <strong>StaticRenderer</strong> styles the exact
@@ -36,7 +44,7 @@ const CONTENT = `
   <li>Headings and paragraphs</li>
   <li>Lists, nesting, and inline <code>code</code></li>
   <li>
-    Links like the <a href="https://editorcn.vercel.app">project site</a>
+    Links like the <a href="https://www.rtecn.space">project site</a>
   </li>
 </ul>
 <ol>
@@ -61,6 +69,16 @@ const CONTENT = `
   <strong>emphasis</strong>, <em>italics</em>, <u>underlines</u>, or
   <s>struck-through</s> text exactly as the author left it.
 </p>
+<p>
+  Mermaid diagrams keep their source in the HTML. The HTML pane draws them by
+  wrapping the renderer in <code>MermaidDiagrams</code>, and the JSON pane maps
+  the node to <code>MermaidPreview</code>.
+</p>
+<div data-type="mermaid"><pre><code class="language-mermaid">graph LR
+  A[Editor] --&gt; B[Saved HTML or JSON]
+  B --&gt; C[StaticRenderer]</code></pre></div>
+<pre><code class="language-typescript">export const isOnboardingV2 = (team: Team) =&gt;
+  flags.enabled("onboarding-v2", { teamId: team.id });</code></pre>
 `.trim();
 
 const extensions = [
@@ -70,6 +88,7 @@ const extensions = [
     underline: false,
   }),
   Image,
+  Mermaid,
   Underline,
   Link,
   Placeholder.configure({ placeholder: "Start typing..." }),
@@ -92,6 +111,26 @@ const DemoImage = ({ node }: { node: Node }) => (
 export const StaticRendererDemo = () => {
   const [doc, setDoc] = useState(CONTENT);
   const [json, setJson] = useState<JSONContent | null>(null);
+  const [highlighter, setHighlighter] = useState<CodeHighlighter>();
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const { createHighlighter } = await import("shiki");
+      const instance = await createHighlighter({
+        langs: ["typescript"],
+        themes: ["github-light", "github-dark"],
+      });
+      if (active) {
+        setHighlighter(instance);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const editor = useEditor({
     content: CONTENT,
     extensions,
@@ -119,7 +158,7 @@ export const StaticRendererDemo = () => {
 
   return (
     <div className="space-y-4 mt-4">
-      <div className="overflow-hidden rounded-md border border-border">
+      <div>
         <RichTextEditor editor={editor}>
           <RichTextEditor.Toolbar>
             <RichTextEditor.ControlsGroup>
@@ -146,6 +185,7 @@ export const StaticRendererDemo = () => {
               >
                 <ImageIcon className="size-4" />
               </RichTextEditor.Control>
+              <MermaidToolbar editor={editor} />
             </RichTextEditor.ControlsGroup>
             <RichTextEditor.ControlsGroup>
               <RichTextEditor.AlignLeft />
@@ -169,7 +209,13 @@ export const StaticRendererDemo = () => {
             Static output — HTML
           </div>
           <div className="p-5">
-            <StaticRenderer content={doc} />
+            <MermaidDiagrams>
+              <StaticRenderer
+                content={doc}
+                highlighter={highlighter}
+                sanitize
+              />
+            </MermaidDiagrams>
           </div>
         </div>
         <div className="overflow-hidden rounded-md border border-border">
@@ -182,9 +228,15 @@ export const StaticRendererDemo = () => {
               <StaticRenderer
                 content={json}
                 extensions={extensions}
+                highlighter={highlighter}
                 options={{
                   nodeMapping: {
                     image: ({ node }) => <DemoImage node={node} />,
+                    mermaid: ({ node }) => (
+                      <div data-type="mermaid">
+                        <MermaidPreview value={node.attrs.value} />
+                      </div>
+                    ),
                   },
                 }}
               />

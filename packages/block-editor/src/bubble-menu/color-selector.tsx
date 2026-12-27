@@ -1,13 +1,13 @@
 import type { Editor } from "@tiptap/react";
 import { useState, useCallback } from "react";
 
-import { chainFocus } from "../lib/commands";
+import { chainFocus } from "../core/commands";
 import {
-  BubbleButton,
-  BubbleDropdown,
-  BubbleDropdownDivider,
+  Button,
+  Dropdown,
+  DropdownSeparator,
   ColorSwatch,
-  DropdownOverlay,
+  Overlay,
 } from "../ui";
 import { useEditorState, shallowEqual } from "./utils";
 
@@ -31,8 +31,10 @@ const ColorGroup = ({
   children: React.ReactNode;
   className: string;
 }) => (
-  <div className="block-editor-color-section">
-    <span className="block-editor-color-label">{title}</span>
+  <div className="block-editor-color-section flex flex-col ec-block-editor-color-section">
+    <span className="block-editor-color-label ec-block-editor-color-label">
+      {title}
+    </span>
     <div className={className}>{children}</div>
   </div>
 );
@@ -153,13 +155,13 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
 
   return (
     <div style={{ position: "relative" }}>
-      <BubbleButton
+      <Button
         active={Boolean(textColor || highlightColor)}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen(!open)}
         title="Text color"
       >
-        <span className="block-editor-color-icon">
+        <span className="block-editor-color-icon flex ec-block-editor-color-icon items-center justify-center">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -174,19 +176,19 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             <path d="M8 12h8" />
           </svg>
         </span>
-      </BubbleButton>
+      </Button>
 
       {open && (
         <>
-          <DropdownOverlay
+          <Overlay
             onClick={() => setOpen(false)}
             onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
           />
-          <BubbleDropdown className="block-editor-bubble-dropdown--color">
+          <Dropdown className="block-editor-bubble-dropdown--color ec-block-editor-bubble-dropdown-color">
             {recent.length > 0 && (
               <ColorGroup
                 title="Recently Used"
-                className="block-editor-color-recent"
+                className="block-editor-color-recent flex flex-wrap justify-center ec-block-editor-color-recent"
               >
                 {recent.map((item) => (
                   <ColorSwatch
@@ -209,10 +211,10 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
 
             {hasColor && (
               <>
-                {recent.length > 0 && <BubbleDropdownDivider />}
+                {recent.length > 0 && <DropdownSeparator />}
                 <ColorGroup
                   title="Text Color"
-                  className="block-editor-color-grid"
+                  className="block-editor-color-grid grid ec-block-editor-color-grid justify-center"
                 >
                   {TEXT_COLORS.map((item) => (
                     <ColorSwatch
@@ -232,10 +234,10 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
 
             {hasHighlight && (
               <>
-                {(recent.length > 0 || hasColor) && <BubbleDropdownDivider />}
+                {(recent.length > 0 || hasColor) && <DropdownSeparator />}
                 <ColorGroup
                   title="Highlight Color"
-                  className="block-editor-color-grid"
+                  className="block-editor-color-grid grid ec-block-editor-color-grid justify-center"
                 >
                   {HIGHLIGHT_COLORS.map((item) => (
                     <ColorSwatch
@@ -252,7 +254,7 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
                 </ColorGroup>
               </>
             )}
-          </BubbleDropdown>
+          </Dropdown>
         </>
       )}
     </div>

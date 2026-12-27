@@ -1,14 +1,15 @@
 import { DragHandle } from "@tiptap/extension-drag-handle-react";
 import type { Node } from "@tiptap/pm/model";
 import { EditorContent } from "@tiptap/react";
-import { Plus } from "lucide-react";
 import { useCallback, useRef } from "react";
 
 import { BottomBar } from "./bottom-bar";
 import { BubbleMenu } from "./bubble-menu";
-import { BlockEditorProvider, useBlockEditorContext } from "./context";
-import { cn } from "./lib/utils";
-import type { BlockEditorProps } from "./types";
+import { BlockEditorProvider, useBlockEditorContext } from "./core/context";
+import type { BlockEditorProps } from "./core/types";
+import { IconPlaceholder } from "./icons/icon-placeholder";
+import { LinkMenu } from "./link/link-menu";
+import { cn } from "./ui/utils";
 
 const computePositionConfig = {
   placement: "left-start",
@@ -50,6 +51,7 @@ const BlockEditorDragHandle = () => {
 
   return (
     <DragHandle
+      className="drag-handle flex ec-block-editor-drag-handle cursor-grab items-center active:cursor-grabbing [@media(hover:none)_and_(pointer:coarse)]:hidden [&_.block-editor-drag-handle-icon]:inline-flex [&_.block-editor-drag-handle-icon]:items-center [&_.block-editor-drag-handle-icon]:justify-center"
       computePositionConfig={computePositionConfig}
       editor={editor}
       onNodeChange={handleNodeChange}
@@ -57,11 +59,17 @@ const BlockEditorDragHandle = () => {
       <button
         type="button"
         aria-label="Add block"
-        className="block-editor-add-block"
+        className="block-editor-add-block inline-flex ec-block-editor-add-block cursor-pointer items-center justify-center"
         onClick={handleAdd}
         onDragStart={(event) => event.preventDefault()}
       >
-        <Plus />
+        <IconPlaceholder
+          lucide="Plus"
+          tabler="IconPlus"
+          hugeicons="PlusSignIcon"
+          phosphor="PlusIcon"
+          remixicon="RiAddLine"
+        />
       </button>
       {icons.dragHandleIcon}
     </DragHandle>
@@ -69,28 +77,47 @@ const BlockEditorDragHandle = () => {
 };
 
 const BlockEditorContent = () => {
-  const { editor } = useBlockEditorContext();
+  const { editor, preset } = useBlockEditorContext();
 
   return (
-    <div className="block-editor">
+    <div className="block-editor relative flex flex-1 flex-col ec-block-editor">
       {editor && editor.isEditable && <BlockEditorDragHandle />}
       {editor && editor.isEditable && <BubbleMenu editor={editor} />}
-      <EditorContent editor={editor} className="block-editor-content" />
+      <EditorContent
+        editor={editor}
+        className="block-editor-content editorcn-content flex-1 ec-block-editor-content"
+        data-preset={preset}
+        spellCheck={false}
+      />
       {editor && editor.isEditable && <BottomBar editor={editor} />}
     </div>
   );
 };
 
 const BlockEditorRoot = ({
+  bubbleMenuItems,
   editor,
   children,
   className,
   labels,
   icons,
+  preset,
 }: BlockEditorProps) => (
-  <BlockEditorProvider editor={editor} labels={labels} icons={icons}>
-    <div className={cn("block-editor", className)}>
+  <BlockEditorProvider
+    bubbleMenuItems={bubbleMenuItems}
+    editor={editor}
+    labels={labels}
+    icons={icons}
+    preset={preset}
+  >
+    <div
+      className={cn(
+        "block-editor relative flex flex-col ec-block-editor",
+        className
+      )}
+    >
       {children ?? <BlockEditorContent />}
+      <LinkMenu editor={editor} />
     </div>
   </BlockEditorProvider>
 );
@@ -99,4 +126,5 @@ export const BlockEditor = Object.assign(BlockEditorRoot, {
   BottomBar,
   BubbleMenu,
   Content: BlockEditorContent,
+  LinkMenu,
 });

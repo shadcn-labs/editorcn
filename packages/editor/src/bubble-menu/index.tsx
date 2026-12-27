@@ -1,26 +1,43 @@
 import { isTextSelection } from "@tiptap/core";
+import type { Selection, Transaction } from "@tiptap/pm/state";
+import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
-import { RteSeparator } from "../ui";
+import { Separator } from "../ui";
 import { ColorSelector } from "./color-selector";
-import { LanguageSelector } from "./language-selector";
-import { TextButtons } from "./text-buttons";
-import { useEditorState, shallowEqual } from "./utils";
+import { TextButtons, getTextItems } from "./text-buttons";
 
 export interface BubbleMenuProps {
   editor: Editor | null;
+  children?: ReactNode;
 }
 
-export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
-  const editorState = useEditorState(
-    editor,
-    (ed) => ({
-      isCodeBlock: ed.isActive("codeBlock"),
-    }),
-    shallowEqual
-  );
+const HIDE_BUBBLE_MENU_META = "hideBubbleMenu";
+
+export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
+  const [pluginKey] = useState(() => new PluginKey("richTextEditorBubbleMenu"));
+  const [hiddenFor, setHiddenFor] = useState<Selection | null>(null);
+
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+    const hide = ({ transaction }: { transaction: Transaction }) => {
+      setHiddenFor((current) => {
+        if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
+          return transaction.selection;
+        }
+        return current?.eq(transaction.selection) ? current : null;
+      });
+    };
+    editor.on("transaction", hide);
+    return () => {
+      editor.off("transaction", hide);
+    };
+  }, [editor]);
 
   const shouldShow = useCallback(
     ({
@@ -34,7 +51,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
       if (!ed.isEditable) {
         return false;
       }
-      if (selection.empty && !ed.isActive("codeBlock")) {
+      if (selection.empty || ed.isActive("codeBlock")) {
         return false;
       }
       if (!selection.empty && !isTextSelection(selection)) {
@@ -49,25 +66,32 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
     return null;
   }
 
-  const isCodeBlockActive = editorState?.isCodeBlock ?? false;
+  const hasText = getTextItems(editor).length > 0;
+  const hasColor = editor.extensionManager.extensions.some(
+    (ext) => ext.name === "color" || ext.name === "highlight"
+  );
+
+  if (!(children || hasText || hasColor)) {
+    return null;
+  }
 
   return (
     <TiptapBubbleMenu
+      className="z-50"
       editor={editor}
       options={{ offset: 8, placement: "top" }}
+      pluginKey={pluginKey}
       shouldShow={shouldShow}
     >
-      <div className="rte-bubble-menu">
-        {isCodeBlockActive ? (
-          <LanguageSelector editor={editor} />
-        ) : (
-          <>
-            <TextButtons editor={editor} />
-            <RteSeparator />
-            <ColorSelector editor={editor} />
-          </>
-        )}
-      </div>
+      {hiddenFor === null && (
+        <div className="rte-bubble-menu flex ec-rte-bubble-menu items-center">
+          {children}
+          {children && (hasText || hasColor) && <Separator />}
+          {hasText && <TextButtons editor={editor} />}
+          {hasText && hasColor && <Separator />}
+          {hasColor && <ColorSelector editor={editor} />}
+        </div>
+      )}
     </TiptapBubbleMenu>
   );
 };

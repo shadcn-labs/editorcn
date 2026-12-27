@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
 import { Composer } from "./composer";
 import { CommentThread } from "./thread";
 import type { CommentBoxProps, CommentItem, ThreadActions } from "./types";
-import { createId, mapThread, toggleReaction } from "./utils";
+import { collectAuthors, createId, mapThread, toggleReaction } from "./utils";
 
 import "@editorcn/editor/style.css";
+import "@editorcn/extensions/mention/style.css";
 import "@editorcn/static-renderer/style.css";
 
 export const CommentBox = ({
@@ -21,6 +22,7 @@ export const CommentBox = ({
   onReact,
   placeholder = "Add a comment…",
   title = "Comments",
+  users,
 }: CommentBoxProps) => {
   const [comments, setComments] = useState<CommentItem[]>(initialComments);
   const total = comments.reduce(
@@ -28,15 +30,37 @@ export const CommentBox = ({
     0
   );
 
+  const mentionable = (users ?? collectAuthors(comments)).filter(
+    (user) => user.id !== currentUser.id
+  );
+
+  const saves = useRef(new Map<string, Promise<string>>());
+
+  const savedIdFor = (id: string) => saves.current.get(id) ?? id;
+
+  const afterSave = async (id: string, run: (savedId: string) => void) => {
+    let savedId: string;
+    try {
+      savedId = await savedIdFor(id);
+    } catch {
+      return;
+    }
+    run(savedId);
+  };
+
+  const removeLocal = (id: string) =>
+    setComments((prev) => mapThread(prev, (c) => (c.id === id ? null : c)));
+
   const actions: ThreadActions = {
     currentUser,
-    post: (content, parentId) => {
-      onPost?.(content, parentId);
+    mentionable,
+    post: async (content, parentId) => {
+      const id = createId();
       const comment: CommentItem = {
         author: currentUser,
         content,
         createdAt: new Date().toISOString(),
-        id: createId(),
+        id,
       };
       setComments((prev) =>
         parentId
@@ -47,9 +71,21 @@ export const CommentBox = ({
             )
           : [...prev, comment]
       );
+      const save = (async () => {
+        const savedParentId = parentId ? await savedIdFor(parentId) : undefined;
+        const result = await onPost?.(content, savedParentId);
+        return typeof result === "string" ? result : id;
+      })();
+      saves.current.set(id, save);
+      try {
+        await save;
+      } catch (error) {
+        removeLocal(id);
+        throw error;
+      }
     },
     react: (id, emoji) => {
-      onReact?.(id, emoji);
+      afterSave(id, (savedId) => onReact?.(savedId, emoji));
       setComments((prev) =>
         mapThread(prev, (c) =>
           c.id === id
@@ -59,8 +95,8 @@ export const CommentBox = ({
       );
     },
     remove: (id) => {
-      onDelete?.(id);
-      setComments((prev) => mapThread(prev, (c) => (c.id === id ? null : c)));
+      afterSave(id, (savedId) => onDelete?.(savedId));
+      removeLocal(id);
     },
   };
 
@@ -95,6 +131,7 @@ export const CommentBox = ({
       <Composer
         author={currentUser}
         className="shrink-0 border-t px-4 py-4"
+        mentionable={mentionable}
         onPost={(content) => actions.post(content)}
         placeholder={placeholder}
       />

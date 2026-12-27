@@ -72,6 +72,8 @@ export const createPageMetadata = ({
   };
 };
 
+const HOME_TITLE = `shadcn Rich Text Editor for React, Built on Tiptap | ${SITE.NAME}`;
+
 export const baseMetadata: Metadata = {
   alternates: {
     canonical: ROUTES.HOME,
@@ -105,7 +107,6 @@ export const baseMetadata: Metadata = {
     ],
     shortcut: "/favicon-16x16.png",
   },
-  keywords: [...SITE.KEYWORDS],
   metadataBase: new URL(SITE.URL),
   openGraph: {
     description: SITE.DESCRIPTION.LONG,
@@ -119,13 +120,13 @@ export const baseMetadata: Metadata = {
     ],
     locale: "en_US",
     siteName: SITE.NAME,
-    title: SITE.NAME,
+    title: HOME_TITLE,
     type: "website",
     url: SITE.URL,
   },
   publisher: SITE.AUTHOR.NAME,
   title: {
-    default: `${SITE.NAME} - ${SITE.DESCRIPTION.SHORT}`,
+    default: HOME_TITLE,
     template: `%s | ${SITE.NAME}`,
   },
   twitter: {
@@ -134,6 +135,6 @@ export const baseMetadata: Metadata = {
     description: SITE.DESCRIPTION.LONG,
     images: [SITE.OG_IMAGE],
     site: SITE.AUTHOR.TWITTER,
-    title: SITE.NAME,
+    title: HOME_TITLE,
   },
 };

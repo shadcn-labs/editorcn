@@ -1,5 +1,4 @@
 import type { Editor } from "@tiptap/react";
-import { Plus } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 import { TextAlignSelector } from "./bubble-menu/align-selector";
@@ -7,14 +6,32 @@ import { ColorSelector } from "./bubble-menu/color-selector";
 import { LinkSelector } from "./bubble-menu/link-selector";
 import { NodeSelector } from "./bubble-menu/node-selector";
 import { TextButtons } from "./bubble-menu/text-buttons";
-import { BubbleButton, BubbleSeparator } from "./ui";
+import { useOptionalBlockEditorContext } from "./core/context";
+import { IconPlaceholder } from "./icons/icon-placeholder";
+import { Button, Separator } from "./ui";
 
 export interface BottomBarProps {
   editor: Editor;
 }
 
+const SCROLLABLE = /auto|scroll|overlay|hidden/;
+
+const findScrollParent = (element: HTMLElement) => {
+  for (
+    let parent = element.parentElement;
+    parent && parent !== document.body && parent !== document.documentElement;
+    parent = parent.parentElement
+  ) {
+    if (SCROLLABLE.test(getComputedStyle(parent).overflowY)) {
+      return parent;
+    }
+  }
+  return null;
+};
+
 export const BottomBar = ({ editor }: BottomBarProps) => {
   const barRef = useRef<HTMLDivElement>(null);
+  const items = useOptionalBlockEditorContext()?.bubbleMenuItems;
 
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -22,19 +39,32 @@ export const BottomBar = ({ editor }: BottomBarProps) => {
     if (!viewport || !bar) {
       return;
     }
+    const scroller = findScrollParent(bar);
+    let frame = 0;
     const update = () => {
-      const inset = window.innerHeight - viewport.height - viewport.offsetTop;
-      bar.style.setProperty(
-        "--block-editor-keyboard-inset",
-        `${Math.max(0, inset)}px`
-      );
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bottom = scroller
+          ? scroller.getBoundingClientRect().top +
+            scroller.clientTop +
+            scroller.clientHeight
+          : window.innerHeight;
+        const inset = bottom - viewport.offsetTop - viewport.height;
+        bar.style.setProperty(
+          "--block-editor-keyboard-inset",
+          `${Math.max(0, inset)}px`
+        );
+      });
     };
     update();
     viewport.addEventListener("resize", update);
     viewport.addEventListener("scroll", update);
+    window.addEventListener("scroll", update, { capture: true, passive: true });
     return () => {
+      cancelAnimationFrame(frame);
       viewport.removeEventListener("resize", update);
       viewport.removeEventListener("scroll", update);
+      window.removeEventListener("scroll", update, { capture: true });
     };
   }, []);
 
@@ -55,24 +85,40 @@ export const BottomBar = ({ editor }: BottomBarProps) => {
   );
 
   return (
-    <div ref={barRef} className="block-editor-bottom-bar">
-      <div className="block-editor-bottom-bar-scroll">
-        <BubbleButton
+    <div
+      ref={barRef}
+      data-editor-dock
+      className="block-editor-bottom-bar sticky bottom-(--block-editor-keyboard-inset,0px) z-20 hidden ec-block-editor-bottom-bar before:pointer-events-none before:absolute before:top-0 before:bottom-0 before:left-0 before:z-1 before:content-[''] after:pointer-events-none after:absolute after:top-0 after:right-0 after:bottom-0 after:z-1 after:content-[''] [@media(hover:none)_and_(pointer:coarse)]:block [&_.block-editor-bubble-dropdown]:top-auto [&_.block-editor-bubble-dropdown]:bottom-full [&_.block-editor-bubble-dropdown]:left-2 [&_.block-editor-bubble-dropdown]:origin-bottom-left [&_.block-editor-bubble-dropdown]:overflow-y-auto"
+    >
+      <div className="block-editor-bottom-bar-scroll flex ec-block-editor-bottom-bar-scroll items-center overflow-x-auto [&::-webkit-scrollbar]:hidden [&>div]:static!">
+        {items && (
+          <>
+            {items}
+            <Separator />
+          </>
+        )}
+        <Button
           aria-label="Add block"
           onMouseDown={(e) => e.preventDefault()}
           onClick={handleAdd}
         >
-          <Plus />
-        </BubbleButton>
+          <IconPlaceholder
+            lucide="Plus"
+            tabler="IconPlus"
+            hugeicons="PlusSignIcon"
+            phosphor="PlusIcon"
+            remixicon="RiAddLine"
+          />
+        </Button>
         <NodeSelector editor={editor} />
-        <BubbleSeparator />
+        <Separator />
         <TextButtons editor={editor} />
-        <BubbleSeparator />
+        <Separator />
         <ColorSelector editor={editor} />
         <LinkSelector editor={editor} />
         {hasTextAlign && (
           <>
-            <BubbleSeparator />
+            <Separator />
             <TextAlignSelector editor={editor} />
           </>
         )}

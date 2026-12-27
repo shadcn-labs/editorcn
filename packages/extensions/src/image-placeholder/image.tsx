@@ -19,12 +19,18 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useToolbar } from "../core/context";
 import { Button } from "../ui/button";
 import { DropdownMenuContent } from "../ui/dropdown-content";
 import { DropdownMenuItem } from "../ui/dropdown-item";
 import { DropdownMenu } from "../ui/dropdown-menu";
 import { DropdownMenuSeparator } from "../ui/dropdown-separator";
 import { Separator } from "../ui/separator";
+
+const RESIZE_CLASS =
+  "ext-image-resize absolute inset-y-0 z-20 flex ec-ext-image-resize cursor-col-resize touch-none items-center";
+
+const RESIZE_BAR_CLASS = "ext-image-resize-bar ec-ext-image-resize-bar";
 
 const ResizableImageNode = ({
   node,
@@ -34,6 +40,7 @@ const ResizableImageNode = ({
   updateAttributes,
   getPos,
 }: NodeViewProps) => {
+  const { labels } = useToolbar();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const [resizing, setResizing] = useState(false);
@@ -143,11 +150,13 @@ const ResizableImageNode = ({
     window.addEventListener("mouseup", endResize);
     window.addEventListener("touchmove", handleTouchMove);
     window.addEventListener("touchend", handleTouchEnd);
+    window.addEventListener("touchcancel", handleTouchEnd);
     return () => {
       window.removeEventListener("mousemove", resize);
       window.removeEventListener("mouseup", endResize);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("touchcancel", handleTouchEnd);
     };
   }, [
     resizing,
@@ -170,7 +179,7 @@ const ResizableImageNode = ({
   };
 
   const viewClass = [
-    "ext-image-view",
+    "ext-image-view group/image",
     node.attrs.align === "left" ? "ext-image-view--left" : "",
     node.attrs.align === "center" ? "ext-image-view--center" : "",
     node.attrs.align === "right" ? "ext-image-view--right" : "",
@@ -203,18 +212,18 @@ const ResizableImageNode = ({
         {editor?.isEditable && (
           <>
             <div
-              className="ext-image-resize ext-image-resize--left"
+              className={`${RESIZE_CLASS} ext-image-resize--left left-0 justify-start`}
               onMouseDown={handleMouseDown("left")}
               onTouchStart={handleTouchStart("left")}
             >
-              <div className="ext-image-resize-bar" />
+              <div className={RESIZE_BAR_CLASS} />
             </div>
             <div
-              className="ext-image-resize ext-image-resize--right"
+              className={`${RESIZE_CLASS} ext-image-resize--right right-0 justify-end`}
               onMouseDown={handleMouseDown("right")}
               onTouchStart={handleTouchStart("right")}
             >
-              <div className="ext-image-resize-bar" />
+              <div className={RESIZE_BAR_CLASS} />
             </div>
           </>
         )}
@@ -226,7 +235,7 @@ const ResizableImageNode = ({
         !resizing &&
         createPortal(
           <div
-            className="ext-image-actions ext-image-actions--floating"
+            className="ext-image-actions ext-image-actions--floating fixed z-60 ec-ext-image-actions flex items-center"
             style={{
               right: window.innerWidth - actionBarRect.right,
               top: actionBarRect.top,
@@ -234,24 +243,27 @@ const ResizableImageNode = ({
           >
             <Button
               active={node.attrs.align === "left"}
-              aria-label="Align left"
+              tooltip={labels.alignLeft}
               className="ext-image-action-btn"
+              size="icon-sm"
               onClick={() => updateAttributes({ align: "left" })}
             >
               <AlignLeft />
             </Button>
             <Button
               active={node.attrs.align === "center"}
-              aria-label="Align center"
+              tooltip={labels.alignCenter}
               className="ext-image-action-btn"
+              size="icon-sm"
               onClick={() => updateAttributes({ align: "center" })}
             >
               <AlignCenter />
             </Button>
             <Button
               active={node.attrs.align === "right"}
-              aria-label="Align right"
+              tooltip={labels.alignRight}
               className="ext-image-action-btn"
+              size="icon-sm"
               onClick={() => updateAttributes({ align: "right" })}
             >
               <AlignRight />
@@ -262,8 +274,9 @@ const ResizableImageNode = ({
               onOpenChange={setOpenedMore}
               trigger={
                 <Button
-                  aria-label="Image options"
+                  tooltip={labels.imageOptions}
                   className="ext-image-action-btn"
+                  size="icon-sm"
                 >
                   <MoreHorizontal />
                 </Button>
@@ -272,13 +285,13 @@ const ResizableImageNode = ({
               <DropdownMenuContent className="ext-image-more-content">
                 <DropdownMenuItem onClick={duplicate}>
                   <Copy />
-                  Duplicate
+                  {labels.duplicate}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => updateAttributes({ width: "fit-content" })}
                 >
                   <Maximize2 />
-                  Full width
+                  {labels.fullWidth}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -289,7 +302,7 @@ const ResizableImageNode = ({
                   }}
                 >
                   <Trash2 />
-                  Delete image
+                  {labels.deleteImage}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

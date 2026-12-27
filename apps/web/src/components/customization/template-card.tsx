@@ -1,6 +1,6 @@
 "use client";
 
-import { RichTextEditor } from "@editorcn/editor";
+import { Link, RichTextEditor } from "@editorcn/editor";
 import {
   CodeBlock,
   CodeBlockBody,
@@ -12,7 +12,6 @@ import type { BundledLanguage } from "@editorcn/ui/components/kibo-ui/code-block
 import { Extension } from "@tiptap/core";
 import { FontFamily } from "@tiptap/extension-font-family";
 import { Highlight } from "@tiptap/extension-highlight";
-import TipTapLink from "@tiptap/extension-link";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { Table } from "@tiptap/extension-table";
 import { TableCell } from "@tiptap/extension-table-cell";
@@ -58,11 +57,13 @@ const FontSize = Extension.create({
 });
 
 const extensions = [
-  StarterKit.configure({ heading: { levels: [1, 2, 3, 4, 5, 6] } }),
-  Underline,
-  TipTapLink.configure({
-    openOnClick: true,
+  StarterKit.configure({
+    heading: { levels: [1, 2, 3, 4, 5, 6] },
+    link: false,
+    underline: false,
   }),
+  Underline,
+  Link,
   Highlight.configure({ multicolor: true }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   Placeholder.configure({ placeholder: "Type something..." }),
@@ -96,7 +97,7 @@ export const TemplateCard = ({
         <TabsTrigger value="code">Code</TabsTrigger>
       </TabsList>
       <TabsContent value="preview" className="pt-4">
-        <div className="overflow-hidden rounded-md border border-border">
+        <div>
           <RichTextEditor editor={editor}>
             <style>{`
               .rte-content table {

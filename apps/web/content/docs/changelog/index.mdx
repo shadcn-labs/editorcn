@@ -3,6 +3,58 @@ title: Changelog
 description: Latest updates and announcements for editorcn.
 ---
 
+## December 27, 2026 - Table of contents
+
+The new [Table of Contents extension](/docs/extensions/table-of-contents) shows a document's headings as a small minimap that opens into a full outline, with links that keep working after a heading is renamed. The Full Block Editor includes it. See the [full entry](/docs/changelog/2026-12-27-table-of-contents).
+
+## December 23, 2026 - Link hover card
+
+Links in both editors get a [hover card](/docs/editor/link) with Open, Copy, Edit and Remove, one shared link form on Mod+K, and addresses completed for you. Code blocks and callouts no longer freeze the page on phones. See the [full entry](/docs/changelog/2026-12-23-link-hover-card).
+
+## December 13, 2026 - Media embeds
+
+The new [Embed extension](/docs/extensions/embed) adds a placeholder block for audio, images, video and YouTube that renders the media in place once you paste a URL. `@editorcn/static-renderer` 0.7.0 shows embeds outside the editor. See the [full entry](/docs/changelog/2026-12-13-embed).
+
+## December 11, 2026 - Collaboration
+
+The new [Collaboration extension](/docs/extensions/collaboration) adds real-time co-editing on Liveblocks to both editors, with named cursors, highlighted selections and a `CollaboratorAvatars` stack styled with your theme. The [Collaborative Notes](/docs/templates/collaborative-notes) template puts it in a Notion-style page with a synced title and a share button. See the [full entry](/docs/changelog/2026-12-11-collaboration).
+
+## December 4, 2026 - AI
+
+The new [AI extension](/docs/extensions/ai) streams model replies into a preview that you accept as one undo step. It ships a floating menu with presets, an **Ask AI** button for both editors' bubble menus, an `AiToolbar` control, and a `/ai` slash command. It works with any provider through a transport, such as a Vercel AI SDK route. See the [full entry](/docs/changelog/2026-12-04-ai).
+
+## November 28, 2026 - Editor file layout
+
+The rich text editor and the block editor now use the same folder layout as the extensions (`core/`, `ui/`, `icons/` and a folder per feature), with plain component names like `Button` and `Dropdown`. Nothing looks different. Registry users get new file paths when they re-add the editors; npm users have nothing to change. See the [full entry](/docs/changelog/2026-11-28-ui-structure).
+
+## November 27, 2026 - Mermaid diagrams
+
+The new [Mermaid extension](/docs/extensions/mermaid) adds diagram blocks with copy, edit and delete actions, a split code and live preview editor, a toolbar button and a **Diagram** slash command. `@editorcn/static-renderer` 0.6.0 styles diagrams as a card, and `MermaidDiagrams` draws them. See the [full entry](/docs/changelog/2026-11-27-mermaid).
+
+## November 26, 2026 - Safer defaults and clean installs
+
+`StaticRenderer` now sanitizes HTML strings by default. The comment box template builds with Next.js `cacheComponents`, the main usage examples build on Next.js 16, and registry installs no longer fail `npx eslint .` with `eslint-config-next`. Mention's `items` callback also receives the editor. See the [full entry](/docs/changelog/2026-11-26-install-fixes).
+
+## November 26, 2026 - Radix UI support and icon libraries
+
+Every registry item now comes in a Base UI and a Radix UI build. Point the registry at `https://www.rtecn.space/r/styles/{style}/{name}.json` and the shadcn CLI installs the one that matches your project's style. The editors' icons now follow your `iconLibrary` too, so the separate icon set items are gone. React Aria styles aren't supported yet. See the [full entry](/docs/changelog/2026-11-26-radix-base).
+
+## November 24, 2026 - Tailwind styling
+
+The toolbars, menus and popovers are now styled with Tailwind classes, so `className` and plain CSS override them cleanly. Document content comes from shared [presets](/docs/styling#content-presets), and animations live in your Tailwind theme. npm users need two lines of Tailwind setup. See the [full entry](/docs/changelog/2026-11-24-tailwind).
+
+## November 7, 2026 - Callout
+
+Highlight notes, tips, and warnings with the new [Callout extension](/docs/extensions/callout). Five variants, an icon menu to switch them, `> [!NOTE]` shortcuts, and GitHub alert markdown. See the [full entry](/docs/changelog/2026-11-07-callout).
+
+## November 3, 2026 - Paste Cleanup
+
+Text pasted from Google Docs, Notion, Word, and web pages now comes out clean with the new [Paste Cleanup extension](/docs/extensions/paste-cleanup). Formatting, links, and lists are kept, while fonts, colors, and empty lines are dropped. See the [full entry](/docs/changelog/2026-11-03-paste-cleanup).
+
+## October 29, 2026 - Markdown
+
+Both editors can now load, store, and paste markdown through the new [Markdown extension](/docs/extensions/markdown). Tables, task lists, mentions, and embeds round-trip without losing data. See the [full entry](/docs/changelog/2026-10-29-markdown).
+
 ## September 30, 2026 - Icon library presets
 
 Both editors now ship **Phosphor**, **Tabler**, **HugeIcons** and **Remix Icon** icon sets as per-library registry items, so toolbar icons match whatever `iconLibrary` your `components.json` uses — and `lucide-react` is no longer pulled in on every `shadcn add`. See the [full entry](/docs/changelog/2026-09-30-icon-library-presets).

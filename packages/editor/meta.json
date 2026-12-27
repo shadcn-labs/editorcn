@@ -1,0 +1,30 @@
+{
+  "name": "editor",
+  "type": "registry:component",
+  "title": "Rich Text Editor",
+  "description": "A toolbar-style rich text editor built on Tiptap with shadcn/ui tokens.",
+  "dependencies": [
+    "@tiptap/core@>=3.30.5 <4",
+    "@tiptap/extension-character-count",
+    "@tiptap/extension-color",
+    "@tiptap/extension-highlight",
+    "@tiptap/extension-link",
+    "@tiptap/extension-placeholder",
+    "@tiptap/extension-subscript",
+    "@tiptap/extension-superscript",
+    "@tiptap/extension-text-align",
+    "@tiptap/extension-text-style",
+    "@tiptap/extension-underline",
+    "@tiptap/pm",
+    "@tiptap/react@>=3.0.1 <4",
+    "@tiptap/starter-kit"
+  ],
+  "exclude": [
+    "icons/icon-placeholder.tsx",
+    "icons/icon-library.ts",
+    "primitives/radix"
+  ],
+  "fileTypes": {
+    "ui/utils.ts": "registry:lib"
+  }
+}

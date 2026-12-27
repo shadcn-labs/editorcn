@@ -1,5 +1,6 @@
 ---
 title: Serialization format
+seoTitle: "Tiptap JSON and HTML Serialization Format"
 description: How editor content is serialized and how to handle it.
 ---
 
@@ -153,6 +154,39 @@ The JSON format is useful when you need to:
 | YouTube | `youtube`      | `src`, `width`, `height`, `align`     |
 | Twitter | `twitter`      | `tweetId`, `width`, `height`, `align` |
 
+## Markdown
+
+Add the [Markdown extension](/docs/extensions/markdown) to read and write markdown:
+
+```tsx
+const editor = useEditor({
+  extensions: [StarterKit, Markdown],
+  content: "# Hello\n\n- item",
+  contentType: "markdown",
+  onUpdate: ({ editor }) => save(editor.getMarkdown()),
+});
+
+useEffect(() => {
+  if (editor && savedMarkdown !== undefined) {
+    editor.commands.setContent(savedMarkdown, { contentType: "markdown" });
+  }
+}, [editor, savedMarkdown]);
+```
+
+Default nodes and marks, GFM tables, task lists, and images use standard markdown. Mentions and embeds use shortcode syntax so their attributes survive:
+
+```md
+[mention id="3" label="Grace Hopper"]
+
+:::youtube {src="https://www.youtube.com/watch?v=dQw4w9WgXcQ" width="560" height="315" align="center"} :::
+
+:::twitter {tweetId="123456789"} :::
+```
+
+[Callouts](/docs/extensions/callout) use GitHub alert syntax, such as `> [!NOTE]`. Register `Callout` alongside `Markdown` in every editor that reads alerts. Tiptap shares markdown tokenizers across editors in the same page, so an editor without `Callout` may drop the alert header and blockquote wrapper instead of keeping a plain blockquote. Custom callout emoji are not kept in markdown, so use HTML or JSON if you need them.
+
+Text color, font size and family, alignment, underline, subscript, and superscript have no markdown equivalent and are dropped. Use HTML or JSON to keep them. Set `pasteMarkdown: true` on the extension to turn pasted markdown into formatted content.
+
 ## Plain text
 
 Use `editor.getText()` to retrieve the content as plain text without any formatting:
@@ -185,12 +219,21 @@ The editor runs in the browser only — `editor.getHTML()` / `editor.getJSON()` 
 1. **On the server**: Store the HTML or JSON blob (returned from the client's `onUpdate`) in your database
 2. **On the client**: Pass it back to `useEditor({ content })` when loading the editor
 
-To render editor content on the server (e.g. in a blog post view), use the HTML output with `dangerouslySetInnerHTML`. Make sure to sanitize the HTML if users can submit content:
+To render editor content on the server (e.g. in a blog post view), use the [Static Renderer](/docs/static-renderer). It works in React Server Components and renders either format:
+
+- **JSON** (recommended for user-generated content) renders through React, never as raw HTML.
+- **HTML** is inserted with `dangerouslySetInnerHTML`, so pass `sanitize` whenever users can submit content. It strips scripts, event handlers, and `javascript:` URLs, and keeps only the markup the editors produce:
 
 ```tsx
+import { StaticRenderer } from "@editorcn/static-renderer";
+
 function RenderContent({ html }: { html: string }) {
-  return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <StaticRenderer content={html} sanitize />;
 }
 ```
 
 For embeds rendered outside the editor, you'll need to replace the custom `<div data-type="youtube">` / `<div data-type="twitter">` elements with actual iframes or Twitter widgets. Use the `data-src` / `data-tweet-id` attributes to construct the embed URL.
+
+## Try it online
+
+See how content serializes with the free [Markdown to Tiptap JSON](/tools/markdown-to-tiptap-json) and [HTML to Tiptap JSON](/tools/html-to-tiptap-json) converters.

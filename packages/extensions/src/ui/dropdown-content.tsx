@@ -1,20 +1,26 @@
 import * as React from "react";
 
 import { useDropdownPill } from "./dropdown-pill";
+import { cn } from "./utils";
 
-export type DropdownMenuContentProps = React.HTMLAttributes<HTMLDivElement>;
+export interface DropdownMenuContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  activeItem?: HTMLElement | null;
+}
 
 const DropdownMenuContent = React.forwardRef<
   HTMLDivElement,
   DropdownMenuContentProps
->(({ className = "", onMouseLeave, ...props }, ref) => {
-  const { handlers, pill } = useDropdownPill(onMouseLeave);
+>(({ activeItem, className, onMouseLeave, ...props }, ref) => {
+  const { handlers, pill } = useDropdownPill(onMouseLeave, activeItem);
 
   return (
     <div
       ref={ref}
       role="menu"
-      className={`ext-dropdown-content ${className}`.trim()}
+      className={cn(
+        "ext-dropdown-content relative ec-ext-dropdown-content outline-hidden",
+        className
+      )}
       {...handlers}
       {...props}
     >

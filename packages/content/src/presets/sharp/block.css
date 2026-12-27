@@ -1,0 +1,34 @@
+.editorcn-content[data-preset="block"] h1,
+.editorcn-content[data-preset="block"] h2,
+.editorcn-content[data-preset="block"] h3 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.editorcn-content[data-preset="block"] h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.25em;
+}
+
+.editorcn-content[data-preset="block"] ul {
+  list-style-type: square;
+}
+
+.editorcn-content[data-preset="block"] ol li::marker {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.editorcn-content[data-preset="block"] blockquote {
+  border-left: 3px solid var(--foreground);
+  color: var(--foreground);
+}
+
+.editorcn-content[data-preset="block"] blockquote:hover {
+  border-left-color: var(--foreground);
+  background-color: var(--muted);
+}
+
+.editorcn-content[data-preset="block"] code {
+  border-radius: 0;
+}

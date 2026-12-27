@@ -1,0 +1,332 @@
+---
+title: "Tiptap AI: Add an AI Writing Assistant to a React Editor"
+description: Add Tiptap AI to a React editor with shadcn/ui. Stream replies from any model through your own API route, preview them, continue writing and accept in one undo.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+Every writing app now gets the same request: "Can it fix my grammar?", "Can it finish this paragraph?", "Can it turn these notes into action items?". Calling a model is the easy part. The hard part is the editor: where the reply appears, how people accept or reject it, and what happens to undo when text streams in token by token.
+
+This guide adds an **AI writing assistant to a React editor** with the [editorcn AI extension](/docs/extensions/ai). It streams replies into a preview, so the document stays untouched until someone accepts. It works with any model provider, and your API key never leaves your server.
+
+<ExtensionPreview slug="ai" />
+
+The preview plays back sample replies, so it works without a model. Select some text and click **Ask AI**, or press <kbd>Mod</kbd>+<kbd>J</kbd>.
+
+In this guide you'll:
+
+1. Install the AI extension
+2. Add Ask AI to the toolbar and bubble menu
+3. Write the API route with the Vercel AI SDK
+4. Add a "continue writing" shortcut
+5. Add your own presets
+6. Lock the route down before you ship
+
+## What the AI extension does
+
+- **Ask AI** opens a menu over the selection or the current block. It lists presets such as **Improve writing**, **Fix spelling & grammar**, **Make shorter**, **Continue writing**, **Summarize** and **Find action items**, plus **Write a prompt…** for anything else.
+- **Replies stream into a preview** in your theme's accent color. With a selection, the reply replaces it. Without one, it's inserted below the current block.
+- **Stop, Accept, Discard, Try again**: while a reply streams, **Stop** keeps what has arrived. When it finishes, **Accept** writes it as one transaction, so one undo removes it. You can also type a follow-up such as "make it shorter" to revise the reply.
+- **You own the transport.** The extension hands each request to a function you provide. It never sees an API key.
+
+## Prerequisites
+
+- A shadcn/ui app with the toolbar editor or the block editor. The [rich text editor guide](/blog/shadcn-rich-text-editor) and the [Notion-style editor guide](/blog/notion-style-editor-react) cover the setup.
+- An API key for a model provider such as Anthropic, OpenAI or Google. You pay for the tokens, so treat the route you build in Step 3 like any other paid API.
+
+## Step 1: Install the AI extension
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/ai.json"
+```
+
+This adds `components/extensions/ai` and its styles. If you installed another editorcn extension before, the CLI asks to overwrite `extensions/core/labels.ts`. Accept it, because the AI menu reads its labels from that file.
+
+Install the [Markdown extension](/docs/extensions/markdown) as well:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/markdown.json"
+```
+
+With it, the model sees headings, lists and links as markdown, and its markdown replies come back as formatted content. Without it, both directions are plain text.
+
+## Step 2: Add Ask AI to the editor
+
+Register `Ai` with a transport, render `AiMenu` next to the editor, and add the buttons you want:
+
+```tsx title="components/ai-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { Suspense } from "react";
+
+import { RichTextEditor } from "@/components/editor";
+import { Ai, createFetchTransport } from "@/components/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@/components/extensions/ai/menu";
+import { AiToolbar } from "@/components/extensions/ai/toolbar";
+import { Markdown } from "@/components/extensions/markdown";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/ai/style.css";
+
+function AiEditorInner() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      Markdown,
+      Ai.configure({
+        transport: createFetchTransport({ api: "/api/ai" }),
+      }),
+    ],
+  });
+
+  return (
+    <>
+      <RichTextEditor editor={editor}>
+        <RichTextEditor.Toolbar>
+          <RichTextEditor.ControlsGroup>
+            <RichTextEditor.Bold />
+            <RichTextEditor.Italic />
+          </RichTextEditor.ControlsGroup>
+          <RichTextEditor.ControlsGroup>
+            <AiToolbar editor={editor} />
+          </RichTextEditor.ControlsGroup>
+        </RichTextEditor.Toolbar>
+        <RichTextEditor.Content />
+        <RichTextEditor.BubbleMenu editor={editor}>
+          <AiBubbleButton editor={editor} />
+        </RichTextEditor.BubbleMenu>
+      </RichTextEditor>
+      <AiMenu editor={editor} />
+    </>
+  );
+}
+
+export function AiEditor() {
+  return (
+    <Suspense fallback={null}>
+      <AiEditorInner />
+    </Suspense>
+  );
+}
+```
+
+`AiToolbar` adds a toolbar button, `AiBubbleButton` adds **Ask AI** to the bubble menu, and <kbd>Mod</kbd>+<kbd>J</kbd> opens the menu from the keyboard. The `<Suspense>` boundary keeps Next.js builds with `cacheComponents` working.
+
+### With the block editor
+
+The block editor gets a `/ai` slash command. Pass `aiSlashCommandItem` to the slash menu and the bubble button to `bubbleMenuItems`:
+
+{/* prettier-ignore */}
+```tsx
+import {
+  BlockEditor,
+  SlashCommand,
+  defaultSlashCommandItems,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import { aiSlashCommandItem } from "@/components/extensions/ai";
+
+// in extensions:
+SlashCommand.configure({
+  suggestion: getSlashCommandSuggestion([
+    aiSlashCommandItem,
+    ...defaultSlashCommandItems,
+  ]),
+}),
+
+// in the JSX:
+<BlockEditor editor={editor} bubbleMenuItems={<AiBubbleButton editor={editor} />} />
+<AiMenu editor={editor} />
+```
+
+<ExtensionPreview slug="ai" editor="block" />
+
+On phones, **Ask AI** moves to the block editor's bottom bar and the menu opens as a sheet above the keyboard.
+
+## Step 3: Write the API route
+
+`createFetchTransport` POSTs each request to your route as JSON and streams the response body back as text. The [Vercel AI SDK](https://ai-sdk.dev) pairs with it, and supports OpenAI, Anthropic, Google and other providers:
+
+```bash
+npm install ai @ai-sdk/anthropic
+```
+
+```ts title="app/api/ai/route.ts"
+import { anthropic } from "@ai-sdk/anthropic";
+import { streamText } from "ai";
+
+import type { AiRequest } from "@/components/extensions/ai";
+import {
+  AI_SYSTEM_PROMPT,
+  buildAiPrompt,
+} from "@/components/extensions/ai/prompt";
+
+export async function POST(req: Request) {
+  const request: AiRequest = await req.json();
+
+  const result = streamText({
+    model: anthropic("claude-sonnet-5-5"),
+    prompt: buildAiPrompt(request),
+    system: AI_SYSTEM_PROMPT,
+  });
+
+  return result.toTextStreamResponse();
+}
+```
+
+Put your key in `.env.local` as `ANTHROPIC_API_KEY`, which the Anthropic provider reads by default. To use another provider, install its package (such as `@ai-sdk/openai` or `@ai-sdk/google`) and change the `model` line. The rest of the route stays the same.
+
+### What the editor sends
+
+Each request is an `AiRequest` with:
+
+- `prompt`: the instruction, from a preset or typed by the user
+- `mode`: `"replace"` to swap the selection, or `"insert"` to add content below it
+- `selection`, `before` and `after`: the selected text and the document around it, as markdown when the Markdown extension is installed
+- `task`: the preset id, such as `"improve"` or `"continue"`
+- `draft`: the previous reply, when the user asked for a revision
+
+`buildAiPrompt` turns that into one prompt with the document, a `<selection>` or `<cursor/>` marker and the instruction. `AI_SYSTEM_PROMPT` tells the model to reply with markdown only, with no preamble. Both are plain functions with no framework code, so they run in any server route. They're also files in your project, so you can edit the wording.
+
+`before` and `after` are capped at 8,000 characters each. Lower it with `contextLimit` to save tokens, or raise it if your model has room:
+
+```tsx
+Ai.configure({
+  transport: createFetchTransport({ api: "/api/ai" }),
+  contextLimit: 4000,
+});
+```
+
+## Step 4: Add AI autocomplete with "continue writing"
+
+When people ask for **Tiptap AI autocomplete**, they usually mean "write the next bit for me". The **Continue writing** preset does that: the model reads the text before and after the cursor and drafts what comes next, inserted below the current block for the user to accept or discard.
+
+The extension doesn't show inline ghost text as you type. Instead, you can put continue writing on a key so it's one press away. A small Tiptap extension calls `aiSubmit` with the same prompt as the preset:
+
+```tsx title="components/continue-writing.ts"
+import { Extension } from "@tiptap/core";
+
+export const ContinueWriting = Extension.create({
+  name: "continueWriting",
+  addKeyboardShortcuts() {
+    return {
+      "Mod-Shift-j": ({ editor }) =>
+        editor.commands.aiSubmit({
+          prompt: "Continue writing from where the text leaves off.",
+          mode: "insert",
+          task: "continue",
+        }),
+    };
+  },
+});
+```
+
+Add `ContinueWriting` after `Ai` in the extensions. The reply streams into the same preview, so <kbd>Mod</kbd>+<kbd>Enter</kbd> accepts it and <kbd>Escape</kbd> discards it.
+
+You can drive the same flow from your own UI. These commands are all chainable:
+
+```tsx
+editor.chain().focus().aiSubmit({ prompt: "Translate to French" }).run();
+editor.commands.aiAccept();
+editor.commands.aiDiscard();
+```
+
+`getAiState(editor)` returns the current `status` (`idle`, `streaming`, `done` or `error`), the streamed `text` and any `error`, if you want a custom indicator.
+
+## Step 5: Add your own presets
+
+The presets are an array you can extend. Each one has an `id`, a `label`, a `group` for the menu, a `prompt` and an optional `mode`:
+
+```tsx
+import { Languages } from "lucide-react";
+
+import { DEFAULT_AI_PRESETS } from "@/components/extensions/ai";
+
+<AiMenu
+  editor={editor}
+  presets={[
+    ...DEFAULT_AI_PRESETS,
+    {
+      group: "Edit",
+      id: "translate",
+      label: "Translate to English",
+      mode: "replace",
+      prompt: "Translate the text to English.",
+    },
+  ]}
+  icons={{ translate: <Languages /> }}
+/>;
+```
+
+The preset's `id` reaches your route as `request.task`, so you can log which presets people actually use, or send some to a cheaper model.
+
+## Step 6: Lock the route down before you ship
+
+The route spends your tokens, so treat it like a payment endpoint. Check who is calling before you stream anything:
+
+```ts title="app/api/ai/route.ts"
+export async function POST(req: Request) {
+  const user = await getCurrentUser(); // your auth
+  if (!user) {
+    return Response.json({ error: "Sign in to use AI." }, { status: 401 });
+  }
+  if (!(await withinAiQuota(user.id))) {
+    return Response.json({ error: "Daily AI limit reached." }, { status: 429 });
+  }
+
+  // ...streamText as above
+}
+```
+
+When the route returns an error status, `createFetchTransport` reads the `error` message from the JSON body and the preview shows it, with **Try again** and **Discard** in the menu.
+
+A few more things worth doing:
+
+- **Never put the key in the browser.** `createFetchTransport` only calls your route. Don't pass a provider key through `headers` or `body`.
+- **Send context you need, not more.** Use the transport's `body` option for ids your route needs, such as `body: { documentId }`. It's merged into the JSON the route receives.
+- **Use `onFinish` and `onError`** on `Ai.configure` for analytics or a toast.
+
+## Turn it on in the Full Block Editor
+
+The [Full Block Editor](/docs/block-editor#full-setup) template already has the AI menu, slash command and bubble button wired up. Pass a transport to turn them on:
+
+```tsx
+import { createFetchTransport } from "@/components/extensions/ai";
+import { FullBlockEditor } from "@/components/templates/full-block-editor";
+
+const aiTransport = createFetchTransport({ api: "/api/ai" });
+
+<FullBlockEditor content={doc.content} aiTransport={aiTransport} />;
+```
+
+## FAQ
+
+### Does this need Tiptap's paid AI extension?
+
+No. It's built on the open source Tiptap packages and your own model provider. You pay your provider for tokens and nothing else.
+
+### Which models does it work with?
+
+Any model you can call from a server. The Vercel AI SDK route above covers OpenAI, Anthropic, Google and others. You can also write your own transport: a function that takes the request and an `AbortSignal` and returns a string, an async iterable of strings or a `ReadableStream`.
+
+### Can the AI write tables, lists and headings?
+
+Yes, with the Markdown extension installed. The model replies in markdown, and the reply is parsed into the editor's nodes when you accept it. Tables need the [Table extension](/docs/extensions/table) registered too. While a reply is still streaming, an unclosed marker such as `**` shows as raw text until the closing one arrives.
+
+### Does accepting a reply break undo?
+
+No. The preview isn't part of the document, and accepting writes the reply in one transaction. One undo removes the whole reply.
+
+### Is it free?
+
+The extension is open source and MIT licensed, like the rest of editorcn. Model usage is billed by your provider.
+
+## Next steps
+
+- [AI extension docs](/docs/extensions/ai): every option, command and shortcut
+- [Markdown extension](/docs/extensions/markdown): richer context and replies
+- [How to build a Notion-style editor in React](/blog/notion-style-editor-react): the block editor with a `/ai` command
+- [Tiptap collaboration with Yjs](/blog/tiptap-collaboration-yjs): add live co-editing to the same editor

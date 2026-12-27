@@ -4,7 +4,7 @@ Thanks for your interest in contributing! This guide covers everything you need 
 
 ## Prerequisites
 
-- **Node.js 20+**
+- **Node.js 22.18+** (the registry build in `scripts/registry/` is TypeScript that Node runs directly)
 - **pnpm** — version pinned in [`package.json`](./package.json)
 
 ## Getting started
@@ -31,6 +31,12 @@ pnpm build
 
 This builds the shadcn registry first, then the Next.js app.
 
+### Pinned registry versions
+
+`/r/styles/<style>/v1/<item>.json` (`@editorcn/v1/<item>` in the shadcn CLI) serves the registry as it was at the `v1` git tag, so projects that depend on it don't change when `main` does. The build downloads each version listed in `pinnedVersions` in `scripts/registry/config.ts`.
+
+To add a version, tag the commit, push the tag, and add it to `pinnedVersions`. Never move or delete a tag, or drop a version from the list, because installs depend on it.
+
 ## Testing
 
 ```bash
@@ -47,6 +53,26 @@ pnpm fix           # auto-fix lint and format issues
 All of these run in CI, so running them locally before pushing saves a round trip.
 
 A pre-commit hook via [lefthook](https://github.com/evilmartians/lefthook) automatically runs `pnpm fix` on staged files.
+
+## Project structure
+
+`packages/editor`, `packages/block-editor` and `packages/extensions` share one layout:
+
+- `core/`: logic without UI, such as context, commands, labels and types.
+- `ui/`: the package's own building blocks (`Button`, `Dropdown`, `DropdownItem`, `Separator`, ...). They carry the package's look and animations, so each package keeps its own `ui/`.
+- A folder per feature (`bubble-menu/`, `controls/`, `toolbar/`, `slash-command/`, `table/`, ...) that imports from `core/` and `ui/`.
+- `packages/editor` and `packages/block-editor` also keep their icons in `icons/`.
+
+Naming:
+
+- Components have plain names. The folder says which package owns them, so there's no `Rte` or `Bubble` prefix.
+- A file is named after its main export in kebab-case: `DropdownItem` lives in `dropdown-item.tsx`.
+- Use shadcn's words for parts: `Separator`, `Item`, `Content`, `Trigger`.
+- Keep the CSS class hooks (`rte-*`, `block-editor-*`, `ext-*`) when you rename a component. Users target them in their own CSS.
+
+Base UI and Radix UI primitives live only in `packages/editor/src/primitives/base/` and `primitives/radix/`, with the same file names and exports in both. The registry publishes the matching set at `primitives/<name>` for each style. Everywhere else, importing `@base-ui/*` or `radix-ui` fails lint.
+
+Styling comes from presets. Classes that set the look (spacing, size, color, border, radius, type, motion) go in a slot class such as `ec-rte-toolbar`, and the default preset in `packages/content/src/presets/default/` maps each slot to its Tailwind classes. Layout and behavior classes (display, position, overflow, z-index, cursor) and the class hooks stay inline. The registry build, the npm build, the docs app and the tests replace each slot with the preset's classes, so the code users get is plain Tailwind. A slot the preset doesn't define fails the build. A Base UI primitive and its Radix twin use the same slots: write slot classes with `data-open:` and `data-closed:`, and the Radix files get `data-[state=open]:` and `data-[state=closed]:`.
 
 ## Before opening a pull request
 

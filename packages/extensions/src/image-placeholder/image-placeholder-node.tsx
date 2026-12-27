@@ -2,7 +2,7 @@
 
 import type { NodeViewProps } from "@tiptap/react";
 import { NodeViewWrapper } from "@tiptap/react";
-import { Image, Link, Upload } from "lucide-react";
+import { ImageIcon, Link, Upload } from "lucide-react";
 import type { DragEvent, FormEvent } from "react";
 import { useCallback, useId, useState } from "react";
 
@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import { Popover } from "../ui/popover";
 import { PopoverContent } from "../ui/popover-content";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
+import { cn } from "../ui/utils";
 
 const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
   e.preventDefault();
@@ -138,23 +139,22 @@ export const ImagePlaceholderNode = ({
     }
   ).join(",");
 
-  const triggerClass = [
-    "ext-image-placeholder-trigger",
-    selected ? "ext-image-placeholder-trigger--selected" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const triggerClass = cn(
+    "ext-image-placeholder-trigger flex ec-ext-image-placeholder-trigger cursor-pointer items-center focus-visible:outline-none [&>svg]:shrink-0",
+    selected &&
+      "ext-image-placeholder-trigger--selected ec-ext-image-placeholder-trigger-selected outline-none"
+  );
 
-  const uploadZoneClass = [
-    "ext-image-upload-zone",
-    isDragActive ? "ext-image-upload-zone--dragging" : "",
-    isDragReject ? "ext-image-upload-zone--reject" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const uploadZoneClass = cn(
+    "ext-image-upload-zone ec-ext-image-upload-zone",
+    isDragActive &&
+      "ext-image-upload-zone--dragging ec-ext-image-upload-zone-dragging",
+    isDragReject &&
+      "ext-image-upload-zone--reject ec-ext-image-upload-zone-reject"
+  );
 
   return (
-    <NodeViewWrapper className="ext-image-placeholder">
+    <NodeViewWrapper className="ext-image-placeholder ec-ext-image-placeholder">
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -164,21 +164,21 @@ export const ImagePlaceholderNode = ({
             className={triggerClass}
             type="button"
           >
-            <Image />
+            <ImageIcon />
             {labels.imagePlaceholder}
           </button>
         }
       >
-        <PopoverContent className="ext-image-placeholder-popover">
+        <PopoverContent className="ext-image-placeholder-popover ec-ext-image-placeholder-popover">
           <Tabs defaultValue="upload">
             <TabsList>
               <TabsTrigger value="upload">
                 <Upload />
-                Upload
+                {labels.upload}
               </TabsTrigger>
               <TabsTrigger value="url">
                 <Link />
-                Embed link
+                {labels.embedLink}
               </TabsTrigger>
             </TabsList>
             <TabsContent value="upload">
@@ -196,17 +196,23 @@ export const ImagePlaceholderNode = ({
                     (extension.options.maxFiles as number | undefined) !== 1
                   }
                   onChange={handleFileInputChange}
-                  className="ext-sr-only"
+                  className="ext-sr-only sr-only"
                   id={fileInputId}
                 />
-                <label htmlFor={fileInputId} className="ext-image-upload-label">
+                <label
+                  htmlFor={fileInputId}
+                  className="ext-image-upload-label flex ec-ext-image-upload-label cursor-pointer flex-col items-center justify-center select-none [&>svg]:shrink-0"
+                >
                   <Upload />
-                  Drag & drop or click to upload
+                  {labels.uploadImageHint}
                 </label>
               </div>
             </TabsContent>
             <TabsContent value="url">
-              <form onSubmit={handleInsertEmbed} className="ext-image-embed">
+              <form
+                onSubmit={handleInsertEmbed}
+                className="ext-image-embed grid ec-ext-image-embed"
+              >
                 <Input
                   value={url}
                   onChange={(e) => {
@@ -215,16 +221,21 @@ export const ImagePlaceholderNode = ({
                       setUrlError(false);
                     }
                   }}
-                  placeholder="Paste the image link..."
+                  placeholder={labels.imageUrlPlaceholder}
                 />
                 {urlError ? (
-                  <p className="ext-image-error">Please enter a valid URL</p>
+                  <p className="ext-image-error ec-ext-image-error">
+                    {labels.invalidImageUrl}
+                  </p>
                 ) : null}
-                <Button type="submit" className="ext-image-embed-submit">
-                  Embed Image
+                <Button
+                  type="submit"
+                  className="ext-image-embed-submit ec-ext-image-embed-submit"
+                >
+                  {labels.embedImage}
                 </Button>
-                <p className="ext-image-hint">
-                  Works with any image from the web
+                <p className="ext-image-hint ec-ext-image-hint">
+                  {labels.embedImageHint}
                 </p>
               </form>
             </TabsContent>

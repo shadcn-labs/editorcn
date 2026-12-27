@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/core";
 
 export interface CommentAuthor {
   avatar?: string;
+  description?: string;
   id: string;
   name: string;
 }
@@ -29,15 +30,17 @@ export interface CommentBoxProps {
   currentUser?: CommentAuthor;
   initialComments?: CommentItem[];
   onDelete?: (id: string) => void;
-  onPost?: (content: JSONContent, parentId?: string) => void;
+  onPost?: (content: JSONContent, parentId?: string) => unknown;
   onReact?: (id: string, emoji: string) => void;
   placeholder?: string;
   title?: string;
+  users?: CommentAuthor[];
 }
 
 export interface ThreadActions {
   currentUser: CommentAuthor;
-  post: (content: JSONContent, parentId?: string) => void;
+  mentionable: CommentAuthor[];
+  post: (content: JSONContent, parentId?: string) => Promise<void>;
   react: (id: string, emoji: string) => void;
   remove: (id: string) => void;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Image } from "lucide-react";
+import { ImageIcon } from "lucide-react";
 
 import { useToolbar, useToolbarEditor } from "../core/context";
 import { useEditorState } from "../core/editor-state";
@@ -27,16 +27,17 @@ export const ImagePlaceholderToolbar = ({
   return (
     <Button
       aria-label={labels.image}
-      className={["ext-btn--icon-sm", className].filter(Boolean).join(" ")}
+      className={className}
+      size="icon-sm"
       disabled={disabled}
-      title={labels.image}
+      tooltip={labels.image}
       onClick={() => {
         if (editor && !editor.isDestroyed && !disabled) {
           editor.chain().focus().insertImagePlaceholder().run();
         }
       }}
     >
-      <Image />
+      <ImageIcon />
     </Button>
   );
 };

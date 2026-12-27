@@ -1,6 +1,7 @@
 "use client";
 
 import { RichTextEditor } from "@editorcn/editor";
+import { isMentionActive } from "@editorcn/extensions/mention";
 import type { JSONContent } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor, useEditorState } from "@tiptap/react";
@@ -14,10 +15,10 @@ import {
   Strikethrough,
   Type,
 } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,7 +29,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { cn } from "@/lib/utils";
 
 import type { CommentAuthor } from "./types";
-import { EXTENSIONS, ITEM, initials } from "./utils";
+import { ITEM, MENTION, STARTER_KIT, initials, setMentionable } from "./utils";
 
 export const UserAvatar = ({
   author,
@@ -67,21 +68,23 @@ const FormatMenu = ({ editor }: { editor: Editor | null }) => {
   const refocus = useRef(false);
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label="Formatting"
-          className="text-muted-foreground sm:hidden"
-          onFocus={() => {
-            if (refocus.current) {
-              refocus.current = false;
-              editor?.commands.focus();
-            }
-          }}
-          size="icon-sm"
-          variant="ghost"
-        >
-          <Type />
-        </Button>
+      <DropdownMenuTrigger
+        aria-label="Formatting"
+        onFocus={() => {
+          if (refocus.current) {
+            refocus.current = false;
+            editor?.commands.focus();
+          }
+        }}
+        className={cn(
+          buttonVariants({
+            className: "text-muted-foreground sm:hidden",
+            size: "icon-sm",
+            variant: "ghost",
+          })
+        )}
+      >
+        <Type />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-40 p-1">
         {FORMATS.map(({ Icon, label, mark, toggle }) => (
@@ -103,34 +106,40 @@ const FormatMenu = ({ editor }: { editor: Editor | null }) => {
   );
 };
 
-export const Composer = ({
-  author,
-  autoFocus = false,
-  className,
-  initialContent,
-  onCancel,
-  onPost,
-  placeholder,
-  submitLabel = "Comment",
-}: {
+interface ComposerProps {
   author: CommentAuthor;
   autoFocus?: boolean;
   className?: string;
   initialContent?: JSONContent;
+  mentionable?: CommentAuthor[];
   onCancel?: () => void;
-  onPost: (content: JSONContent) => void;
+  onPost: (content: JSONContent) => Promise<void>;
   placeholder: string;
   submitLabel?: string;
-}) => {
+}
+
+const ComposerInner = ({
+  author,
+  autoFocus = false,
+  className,
+  initialContent,
+  mentionable = [],
+  onCancel,
+  onPost,
+  placeholder,
+  submitLabel = "Comment",
+}: ComposerProps) => {
   const handlers = useRef<{ cancel?: () => void; post: () => void } | null>(
     null
   );
-
   const editor = useEditor({
     autofocus: autoFocus ? "end" : false,
     content: initialContent ?? "",
     editorProps: {
-      handleKeyDown: (_view, event) => {
+      handleKeyDown: (view, event) => {
+        if (isMentionActive(view.state)) {
+          return false;
+        }
         if (event.key === "Escape" && handlers.current?.cancel) {
           handlers.current.cancel();
           return true;
@@ -142,7 +151,7 @@ export const Composer = ({
         return false;
       },
     },
-    extensions: [...EXTENSIONS, Placeholder.configure({ placeholder })],
+    extensions: [STARTER_KIT, MENTION, Placeholder.configure({ placeholder })],
     immediatelyRender: false,
     shouldRerenderOnTransaction: false,
   });
@@ -153,17 +162,34 @@ export const Composer = ({
       selector: ({ editor: e }) => !e || e.isEmpty,
     }) ?? true;
 
-  const post = useCallback(() => {
-    if (!editor || editor.isDestroyed || editor.isEmpty) {
+  const posting = useRef(false);
+
+  const post = useCallback(async () => {
+    if (!editor || editor.isDestroyed || editor.isEmpty || posting.current) {
       return;
     }
-    onPost(editor.getJSON());
-    editor.commands.clearContent();
+    posting.current = true;
+    try {
+      await onPost(editor.getJSON());
+    } catch {
+      return;
+    } finally {
+      posting.current = false;
+    }
+    if (!editor.isDestroyed) {
+      editor.commands.clearContent();
+    }
   }, [editor, onPost]);
 
   useEffect(() => {
     handlers.current = { cancel: onCancel, post };
   }, [onCancel, post]);
+
+  useEffect(() => {
+    if (editor) {
+      setMentionable(editor, mentionable);
+    }
+  }, [editor, mentionable]);
 
   const mod = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "")
     ? "⌘"
@@ -218,3 +244,13 @@ export const Composer = ({
     </div>
   );
 };
+
+// Tiptap's useEditor reads Math.random(), which Next.js `cacheComponents`
+// rejects during prerender unless the component sits under a Suspense boundary.
+// The boundary sits here rather than around CommentBox so the thread still
+// prerenders and every composer (including replies) is covered.
+export const Composer = (props: ComposerProps) => (
+  <Suspense fallback={null}>
+    <ComposerInner {...props} />
+  </Suspense>
+);

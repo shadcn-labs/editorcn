@@ -10,6 +10,7 @@ import { SponsorLink } from "@/components/sponsor-link";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { source } from "@/lib/source";
+import { withUtm } from "@/lib/url";
 
 const navItems = [
   { href: ROUTES.DOCS, label: "Docs" },
@@ -18,6 +19,7 @@ const navItems = [
   { href: ROUTES.DOCS_CUSTOMIZATION, label: "Customization" },
   { href: ROUTES.DOCS_TEMPLATES, label: "Templates" },
   { href: ROUTES.BLOG, label: "Blog" },
+  { href: ROUTES.TOOLS, label: "Tools" },
 ];
 
 export const SiteHeader = () => (
@@ -42,7 +44,7 @@ export const SiteHeader = () => (
               sound="click"
             >
               <a
-                href="https://shadcn-labs.com"
+                href={withUtm("https://shadcn-labs.com")}
                 target="_blank"
                 rel="noopener noreferrer"
               >

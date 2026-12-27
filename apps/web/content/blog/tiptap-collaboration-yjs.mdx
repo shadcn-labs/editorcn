@@ -1,0 +1,277 @@
+---
+title: "Tiptap Collaboration in React: Real-Time Editing with Yjs"
+description: Add Tiptap collaboration to a React editor. Real-time co-editing on Yjs and Liveblocks, live cursors, a presence avatar stack, signed-in users and persistence.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+Real-time collaboration is the feature that turns a text box into a shared document. Two people type in the same paragraph, both see each other's cursor, and nothing gets overwritten.
+
+Tiptap supports this through [Yjs](https://yjs.dev/), a CRDT library that merges edits from many clients without a central lock. What Tiptap doesn't give you is the rest: a server that relays updates, somewhere to store the document, cursor labels that match your design, and a list of who is in the room.
+
+This guide adds a **real-time collaborative editor in React** with the [editorcn Collaboration extension](/docs/extensions/collaboration). It uses [Liveblocks](https://liveblocks.io) for sync, so there is no WebSocket server to run.
+
+<CollaborationPreview />
+
+Open the preview in a second tab (or send the link to someone) and type in both.
+
+In this guide you'll:
+
+1. Learn how Tiptap, Yjs and a sync provider fit together
+2. Install the Collaboration extension
+3. Put two cursors in the same document
+4. Show who is in the room
+5. Switch from guests to signed-in users
+6. Decide where the document lives
+
+## How Tiptap collaboration works with Yjs
+
+Three pieces work together in any Tiptap and Yjs setup:
+
+- **A Yjs document** (`Y.Doc`) holds the content as a CRDT. Every client keeps a copy, and edits are exchanged as small binary updates that merge in any order.
+- **A provider** connects that document to other clients. It sends updates over the network and stores the document so it survives a refresh. It also shares **awareness**: who is connected, their name and color, and where their cursor is.
+- **Tiptap's collaboration extensions** bind the editor to the Yjs document and draw other people's carets and selections.
+
+You can run the provider yourself, for example with `y-websocket` or Tiptap's Hocuspocus server. The editorcn extension uses Liveblocks' official Tiptap integration instead. Liveblocks creates the Yjs document, syncs it, stores it in a "room" and handles awareness, so your app only needs a key.
+
+## Step 1: Install the Collaboration extension
+
+You need a toolbar or block editor first. The [rich text editor guide](/blog/shadcn-rich-text-editor) covers the setup. Then add the extension:
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaboration.json"
+```
+
+This adds `components/extensions/collaboration` with the cursor styles, and installs `@liveblocks/react`, `@liveblocks/react-tiptap` and `yjs`.
+
+Create a project on [liveblocks.io](https://liveblocks.io), copy its public key and add it to `.env.local`:
+
+```bash
+NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY=pk_dev_...
+```
+
+## Step 2: Put two cursors in the same document
+
+Wrap the editor in `CollaborationRoom` and add `useCollaboration()` to its extensions. The room id decides who edits together: everyone with the same `roomId` shares one document.
+
+```tsx title="components/shared-editor.tsx"
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+import { useState } from "react";
+
+import { RichTextEditor } from "@/components/editor";
+import {
+  CollaborationRoom,
+  CollaboratorAvatars,
+  createGuestUser,
+  useCollaboration,
+} from "@/components/extensions/collaboration";
+import type { CollaborationUser } from "@/components/extensions/collaboration";
+
+import "@/components/editor/style.css";
+import "@/components/extensions/collaboration/style.css";
+
+function Editor({ user }: { user: CollaborationUser }) {
+  const collaboration = useCollaboration({ user });
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit.configure({ undoRedo: false }), collaboration],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <RichTextEditor.Italic />
+          <RichTextEditor.Undo />
+          <RichTextEditor.Redo />
+        </RichTextEditor.ControlsGroup>
+        <CollaboratorAvatars />
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+
+export function SharedEditor({ documentId }: { documentId: string }) {
+  const [user] = useState(createGuestUser);
+
+  return (
+    <CollaborationRoom
+      publicApiKey={process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY!}
+      roomId={documentId}
+      user={user}
+    >
+      <Editor user={user} />
+    </CollaborationRoom>
+  );
+}
+```
+
+Three things in this example are easy to get wrong:
+
+- **`undoRedo: false`**: StarterKit's undo history doesn't know about other people's edits, so collaborative history replaces it. The **Undo** and **Redo** buttons keep working and only undo your own changes.
+- **No `content` option**: the document lives in the room. If you pass `content`, every client that connects would try to write it again.
+- **`useState(createGuestUser)`**: the guest is created once per visit, so your name and color don't change on every render.
+
+`CollaborationRoom` shows a pulsing placeholder while it connects. Pass `fallback` to show your own.
+
+The same setup works with the [block editor](/docs/block-editor). Keep `useCollaboration()` and return `<BlockEditor editor={editor} />` instead of the toolbar editor:
+
+<CollaborationPreview editor="block" />
+
+## Step 3: Live cursors and presence
+
+Each person gets a caret in their color with their name above it. The name shows while they type or move, then fades to a small dot after a few seconds. Hover the dot to see the name again. Their selection is tinted with a lighter shade of the same color.
+
+`CollaboratorAvatars` is the presence list. It shows your avatar first, marked "(you)", then everyone else, and collapses the rest into `+N`:
+
+```tsx
+<CollaboratorAvatars max={3} showSelf={false} />
+```
+
+Hover or focus an avatar to see the name. Avatars show the user's image when they have one and their initials when they don't.
+
+The cursor styles live in `components/extensions/collaboration/style.css` and use your theme's radius, ring and muted colors. Each caret reads a `--caret-color` variable, so you can restyle all of them in one place.
+
+## Step 4: Use real names with an auth endpoint
+
+`createGuestUser()` picks names like "Guest Otter" and a color from `COLLABORATION_COLORS`. For a real app, pass your signed-in user:
+
+```tsx
+const user = {
+  name: session.user.name,
+  color: "#2563eb",
+  avatar: session.user.image,
+};
+```
+
+A public key lets anyone who knows a room id open it. To control access, swap `publicApiKey` for an auth endpoint on your server:
+
+```tsx
+<CollaborationRoom
+  authEndpoint="/api/liveblocks-auth"
+  roomId={documentId}
+  user={user}
+>
+```
+
+The route itself is your app code. With Liveblocks' Node package it checks the user, then grants access to the room the client asked for:
+
+```bash
+npm install @liveblocks/node
+```
+
+```ts title="app/api/liveblocks-auth/route.ts"
+import { Liveblocks } from "@liveblocks/node";
+
+const liveblocks = new Liveblocks({
+  secret: process.env.LIVEBLOCKS_SECRET_KEY!,
+});
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser(); // your auth
+  if (!user) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const { room } = await request.json();
+  if (!(await canEditDocument(user.id, room))) {
+    return new Response("Forbidden", { status: 403 });
+  }
+
+  const session = liveblocks.prepareSession(user.id, {
+    userInfo: { name: user.name, color: user.color, avatar: user.image },
+  });
+  session.allow(room, session.FULL_ACCESS);
+
+  const { status, body } = await session.authorize();
+  return new Response(body, { status });
+}
+```
+
+When Liveblocks returns a user's `info.name` and `info.color`, the cursor uses those instead of the `user` prop, so the names on cursors come from your server. See [Liveblocks authentication](https://liveblocks.io/docs/authentication) for the other options.
+
+## Step 5: Decide where the document lives
+
+This is the part most Tiptap collaboration tutorials skip. With a sync provider, the source of truth moves from your database to the provider's storage.
+
+**The room is the document.** Liveblocks stores the Yjs document for each room, so a refresh, a new tab or a new collaborator always loads the latest version. There's nothing to save for the editor to work.
+
+**Seed new documents with `initialContent`.** It's only applied when the room is empty, so it can't overwrite work in progress:
+
+```tsx
+const collaboration = useCollaboration({
+  user,
+  initialContent: "<h1>Untitled</h1><p></p>",
+});
+```
+
+**Keep a copy if you need one.** Search indexes, previews, exports and the [Static Renderer](/docs/static-renderer) all want plain JSON. `editor.getJSON()` works the same on a collaborative editor, but every connected client fires `onUpdate`, so don't let each one write to your database. Liveblocks also offers server-side APIs and webhooks for reading a room's document. Check their docs for the option that fits your stack.
+
+**One room, several editors.** A title field and a body, or a document with comments, can share a room. Give each editor its own `field` so their content is stored separately:
+
+```tsx
+const title = useCollaboration({ user, field: "title" });
+const body = useCollaboration({ user, field: "body" });
+```
+
+**Mind the plan limits.** Liveblocks' free plan allows up to 10 people in the same room at once and shows a "Powered by Liveblocks" badge while a room is open. `CollaborationRoom` removes the badge when the last room on the page closes. See [Liveblocks pricing](https://liveblocks.io/pricing) for current limits.
+
+## Skip the wiring with Collaborative Notes
+
+The [Collaborative Notes](/docs/templates/collaborative-notes) template is a Notion-style page built on all of the above: a synced title, a block editor body, live status, an avatar stack and a share button.
+
+<TemplateShowcase name="collaborative-notes" />
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/collaborative-notes.json"
+```
+
+```tsx
+"use client";
+
+import { CollaborativeNotes } from "@/components/templates/collaborative-notes";
+
+export const Note = ({ id }: { id: string }) => (
+  <CollaborativeNotes
+    publicApiKey={process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY!}
+    roomId={`note-${id}`}
+    onShare={() => navigator.clipboard.writeText(window.location.href)}
+  />
+);
+```
+
+It takes the same `authEndpoint`, `user` and `initialContent` props as the extension. The [Notion-style editor guide](/blog/notion-style-editor-react) covers the block editor it's built on.
+
+## FAQ
+
+### Does Tiptap collaboration need Tiptap Pro or Tiptap Cloud?
+
+No. Tiptap's collaboration extensions are open source and work with any Yjs provider. The editorcn extension uses the open source Tiptap packages with Liveblocks as the provider.
+
+### Can I use my own Yjs server instead of Liveblocks?
+
+Not with this extension, which is built on Liveblocks' Tiptap integration. The code is in your project, so you can replace it with Tiptap's collaboration extensions and a provider such as `y-websocket` or Hocuspocus. You'd then run the server and storage yourself.
+
+### Why do Undo and Redo only undo my changes?
+
+That's how collaborative history works. If undo reverted the last change in the document, it could delete someone else's sentence while they're typing it.
+
+### Do @mentions work in a collaborative editor?
+
+Yes. Liveblocks has its own mention feature, but this extension leaves it off, so the [Mention extension](/docs/extensions/mention) works as usual.
+
+### Is it free?
+
+editorcn is open source and MIT licensed. Liveblocks has a free plan with the limits above, and paid plans for more people per room.
+
+## Next steps
+
+- [Collaboration extension docs](/docs/extensions/collaboration): every prop and option
+- [Collaborative Notes template](/docs/templates/collaborative-notes): a ready-made shared note page
+- [How to build a Notion-style editor in React](/blog/notion-style-editor-react): the block editor behind the template
+- [How to add @mentions to a shadcn/ui rich text editor](/blog/shadcn-mentions-editor)

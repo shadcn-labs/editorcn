@@ -1,0 +1,31 @@
+{
+  "name": "block-editor",
+  "type": "registry:component",
+  "title": "Block Editor",
+  "description": "A Notion-style block editor built on Tiptap with shadcn/ui tokens.",
+  "dependencies": [
+    "@tiptap/core",
+    "@tiptap/extension-color",
+    "@tiptap/extension-drag-handle-react",
+    "@tiptap/extension-drag-handle",
+    "@tiptap/extension-highlight",
+    "@tiptap/extension-image",
+    "@tiptap/extension-link",
+    "@tiptap/extension-placeholder",
+    "@tiptap/extension-table-cell",
+    "@tiptap/extension-table-header",
+    "@tiptap/extension-table-row",
+    "@tiptap/extension-table",
+    "@tiptap/extension-task-item",
+    "@tiptap/extension-task-list",
+    "@tiptap/extension-text-align",
+    "@tiptap/extension-text-style",
+    "@tiptap/extension-underline",
+    "@tiptap/pm",
+    "@tiptap/react@>=3.0.1 <4",
+    "@tiptap/starter-kit",
+    "@tiptap/suggestion",
+    "class-variance-authority"
+  ],
+  "exclude": ["icons/icon-placeholder.tsx", "icons/icon-library.ts"]
+}

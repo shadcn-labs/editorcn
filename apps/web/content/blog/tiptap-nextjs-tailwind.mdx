@@ -1,0 +1,288 @@
+---
+title: "Tiptap with Next.js and Tailwind: Install, Style and Set Content"
+description: Set up Tiptap in a Next.js App Router app with Tailwind. Install from npm, fix SSR hydration in useEditor, add a placeholder, set content and control height.
+date: "2026-12-20"
+author: Abdullah Mukadam
+---
+
+To use Tiptap in Next.js, install `@tiptap/react`, `@tiptap/pm` and `@tiptap/starter-kit` from npm, create the editor with `useEditor` in a client component, and pass `immediatelyRender: false` so it doesn't render during server-side rendering. Style the content with Tailwind, because Tailwind's reset leaves headings and lists unstyled inside the editor.
+
+That's the short version. This guide walks through each step in the App Router: the install, `useEditor` without hydration errors, Tailwind styles, a placeholder, setting content, and fixing the editor's height. At the end you'll see how the [editorcn editor](/docs/getting-started) gives you all of it in one install.
+
+<EditorClassNameDemo />
+
+This editorcn editor is styled with your shadcn theme and a few Tailwind classes. The steps below build the same foundations by hand.
+
+In this guide you'll:
+
+1. Install Tiptap from npm
+2. Create the editor in a client component
+3. Style the content with Tailwind
+4. Add a placeholder
+5. Set and update the editor content
+6. Control the editor's height and scrolling
+
+## Prerequisites
+
+- A Next.js app using the App Router
+- Tailwind CSS v4
+- React 18 or 19
+
+## Step 1: Install Tiptap
+
+```bash
+npm install @tiptap/react @tiptap/pm @tiptap/starter-kit
+```
+
+- **`@tiptap/react`**: `useEditor`, `EditorContent` and the React bindings.
+- **`@tiptap/pm`**: the ProseMirror packages Tiptap runs on.
+- **`@tiptap/starter-kit`**: paragraphs, headings, lists, bold, italic, links, code, blockquotes, undo and more in one extension.
+
+Keep every `@tiptap/*` package on the same version. Each one expects the exact version of the others, and a mismatch shows up as an npm peer dependency error. The [Getting Started docs](/docs/getting-started#keep-tiptap-versions-in-sync) show how to move them all at once.
+
+## Step 2: Create the editor with useEditor
+
+Tiptap needs the browser, so the editor lives in a client component:
+
+```tsx title="components/editor.tsx"
+"use client";
+
+import { EditorContent, useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+export function Editor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit],
+    content: "<p>Hello from Tiptap.</p>",
+  });
+
+  return <EditorContent editor={editor} />;
+}
+```
+
+Then use it from any page, including a server component:
+
+```tsx title="app/page.tsx"
+import { Editor } from "@/components/editor";
+
+export default function Page() {
+  return <Editor />;
+}
+```
+
+**Why `immediatelyRender: false`?** By default, Tiptap creates the editor during the first render. On the server that produces markup the client can't match, so React reports a hydration mismatch, and Tiptap warns that it detected SSR and asks you to set `immediatelyRender` to `false`. With the option off, the editor is created after the component mounts.
+
+That means `editor` is `null` on the first render. Guard anything that reads it, for example `if (!editor) return null` before a toolbar.
+
+Two more options are worth knowing:
+
+- **`shouldRerenderOnTransaction: false`** stops the component re-rendering on every keystroke. Read the state you need with `useEditorState`, which re-renders only when your selected values change.
+- **The dependency array.** `useEditor(options, deps)` rebuilds the editor when a value in `deps` changes. Put settings such as a placeholder there, never the content, or the editor is rebuilt on every keystroke.
+
+<Callout title="Next.js with cacheComponents">
+  `useEditor` reads `Math.random()`, which Next.js `cacheComponents` rejects
+  during prerender. If your app turns it on (new Next.js 16 apps do), render
+  the editor inside a `<Suspense>` boundary.
+</Callout>
+
+## Step 3: Style the content with Tailwind
+
+Tiptap is headless, so the editor arrives with no styles. In a Tailwind app it looks worse than plain HTML: Preflight resets heading sizes, list bullets and margins, so `<h2>` looks like a paragraph and lists lose their markers.
+
+Tiptap renders a `<div class="tiptap ProseMirror">` and lets you add classes to it with `editorProps.attributes`. The quickest fix is the Typography plugin:
+
+```bash
+npm install @tailwindcss/typography
+```
+
+```css title="app/globals.css"
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+```
+
+```tsx
+const editor = useEditor({
+  immediatelyRender: false,
+  extensions: [StarterKit],
+  editorProps: {
+    attributes: {
+      class: "prose prose-sm dark:prose-invert max-w-none focus:outline-none",
+    },
+  },
+});
+```
+
+- **`prose`** styles headings, lists, quotes and code.
+- **`max-w-none`** removes the plugin's reading-width limit so the editor fills its container.
+- **`focus:outline-none`** hides the browser's focus ring on the editing area. Put a visible focus style on the wrapper instead, for example `focus-within:ring-2`, so keyboard users can still see where they are.
+
+Wrap `EditorContent` in a bordered box for the input look:
+
+```tsx
+<div className="rounded-md border p-3 focus-within:ring-2">
+  <EditorContent editor={editor} />
+</div>
+```
+
+`prose` is quick, but it's built for articles. Its colors don't follow your shadcn theme, and you'll still need CSS for task lists, tables and selected nodes. editorcn takes the other route: its [content presets](/docs/styling#content-presets) style every node the editors produce with your theme's CSS variables, so the editor and the rendered page match in light and dark mode.
+
+## Step 4: Add a placeholder
+
+The placeholder is an extension:
+
+```bash
+npm install @tiptap/extension-placeholder
+```
+
+```tsx
+import { Placeholder } from "@tiptap/extension-placeholder";
+
+const editor = useEditor({
+  immediatelyRender: false,
+  extensions: [
+    StarterKit,
+    Placeholder.configure({ placeholder: "Write something..." }),
+  ],
+});
+```
+
+It doesn't draw anything. It adds an `is-editor-empty` class and a `data-placeholder` attribute to the empty paragraph, and you show the text with CSS:
+
+```css title="app/globals.css"
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
+```
+
+`float` and `height: 0` keep the text from pushing the cursor down, and `pointer-events: none` lets clicks reach the editor. Without this rule, the placeholder looks like it doesn't work.
+
+## Step 5: Set the editor content
+
+For the first load, fetch the document in a server component and pass it to the editor as a prop. `content` accepts HTML or Tiptap JSON:
+
+```tsx title="app/posts/[id]/edit/page.tsx"
+import { Editor } from "@/components/editor";
+
+export default async function EditPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const post = await getPost(id);
+
+  return <Editor key={post.id} content={post.content} />;
+}
+```
+
+```tsx title="components/editor.tsx"
+"use client";
+
+import type { JSONContent } from "@tiptap/core";
+import { EditorContent, useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+export function Editor({ content }: { content: JSONContent }) {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [StarterKit],
+    content,
+    onUpdate: ({ editor }) => save(editor.getJSON()),
+  });
+
+  return <EditorContent editor={editor} />;
+}
+```
+
+`content` is only read when the editor is created, so changing the prop later does nothing. The `key` makes React create a fresh editor when you open a different post.
+
+To replace the content of a running editor, for example after a "restore version" button, call `setContent`:
+
+```ts
+editor.commands.setContent(version.content, { emitUpdate: false });
+```
+
+`emitUpdate: false` keeps the change from firing `onUpdate`, so restoring a version doesn't immediately save it as a new edit. Leave it out when you want the change saved like any other.
+
+Other commands you'll use:
+
+```ts
+editor.commands.clearContent();
+editor.commands.insertContent("<p>Appended text</p>");
+editor.commands.focus("end");
+```
+
+Don't call `setContent` from an effect on every change of a controlled `value`, or the cursor jumps to the end while people type. Compare the incoming value with `editor.getJSON()` first and only set it when they differ. The [Rich Text Field template](/docs/templates/rich-text-field) does this for forms. For saving and converting formats, see [Tiptap JSON to HTML (and back)](/blog/tiptap-json-to-html).
+
+## Step 6: Control the editor height
+
+An empty Tiptap editor is one line tall, which makes it hard to click. Give the editing area a minimum height, and a maximum one if it shouldn't grow forever:
+
+```tsx
+editorProps: {
+  attributes: {
+    class: "prose max-w-none min-h-48 max-h-96 overflow-y-auto",
+  },
+},
+```
+
+With the classes on the editing area itself, every click inside the box lands in the editor.
+
+## Skip the setup with editorcn
+
+Every step above is a choice you make once and then maintain. editorcn is a free, open source Tiptap editor for shadcn/ui that makes those choices for you, and you install it as source code with the shadcn CLI:
+
+```bash
+npx shadcn@latest add @editorcn/editor
+```
+
+The `@editorcn` registry needs an entry in `components.json`, covered in [Getting Started](/docs/getting-started). The install brings the Tiptap packages, a toolbar, a bubble menu, link editing, and content styles that follow your theme. The placeholder works as soon as you register the extension, because the editor's stylesheet already has the CSS. For height, add classes to the content area and set the minimum in CSS:
+
+```tsx
+<RichTextEditor editor={editor}>
+  <RichTextEditor.Toolbar sticky>{/* controls */}</RichTextEditor.Toolbar>
+  <RichTextEditor.Content className="max-h-96 overflow-y-auto" />
+</RichTextEditor>
+```
+
+```css
+.rte-root .rte-content .ProseMirror {
+  min-height: 16rem;
+}
+```
+
+The editor's content rules are plain CSS outside Tailwind's layers, so set the minimum height in CSS rather than with a utility class. Starting the selector with `.rte-root` makes it win over the default. The [rich text editor guide](/blog/shadcn-rich-text-editor) walks through the full setup, from the toolbar to rendering saved posts.
+
+## FAQ
+
+### What do I install to use Tiptap with React?
+
+`npm install @tiptap/react @tiptap/pm @tiptap/starter-kit`. Add extensions such as `@tiptap/extension-placeholder` as you need them, all on the same version.
+
+### How do I fix the Tiptap hydration error in Next.js?
+
+Pass `immediatelyRender: false` to `useEditor` and put the editor in a client component. The editor is then created after mount, and `editor` is `null` on the first render.
+
+### Why don't headings and lists look right in my Tiptap editor?
+
+Tailwind's Preflight removes their default styles. Add the Typography plugin's `prose` class through `editorProps.attributes`, or write styles for the `.tiptap` element.
+
+### How do I set content in a Tiptap editor?
+
+Pass `content` to `useEditor` for the first load, and call `editor.commands.setContent(content, { emitUpdate: false })` to replace it later. Both accept HTML or JSON.
+
+### Why isn't my Tiptap placeholder showing?
+
+The extension only adds a class and a `data-placeholder` attribute. You need a CSS rule with `content: attr(data-placeholder)` to display it.
+
+## Next steps
+
+- [Getting Started](/docs/getting-started): install editorcn's toolbar or block editor
+- [How to add a rich text editor to a shadcn/ui app](/blog/shadcn-rich-text-editor)
+- [Styling](/docs/styling): theme variables, presets and CSS classes
+- [shadcn Tiptap: how the two fit together](/blog/shadcn-tiptap)

@@ -1,31 +1,50 @@
 import { isTextSelection } from "@tiptap/core";
+import type { Selection, Transaction } from "@tiptap/pm/state";
+import { PluginKey } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { BubbleMenu as TiptapBubbleMenu } from "@tiptap/react/menus";
-import { useState, useCallback } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
-import { DEFAULT_ICONS } from "../icons";
-import { BubbleButton, BubbleSeparator } from "../ui";
+import { useOptionalBlockEditorContext } from "../core/context";
+import { LinkMenu } from "../link/link-menu";
+import { Separator } from "../ui";
 import { TextAlignSelector } from "./align-selector";
 import { ColorSelector } from "./color-selector";
-import { LanguageSelector } from "./language-selector";
 import { LinkSelector } from "./link-selector";
 import { NodeSelector } from "./node-selector";
-import { TextButtons } from "./text-buttons";
-import { useEditorState, shallowEqual } from "./utils";
+import { TextButtons, getTextItems } from "./text-buttons";
 
 export interface BubbleMenuProps {
   editor: Editor | null;
+  children?: ReactNode;
 }
 
-export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
-  const [copied, setCopied] = useState(false);
-  const editorState = useEditorState(
-    editor,
-    (ed) => ({
-      isCodeBlock: ed.isActive("codeBlock"),
-    }),
-    shallowEqual
-  );
+const HIDE_BUBBLE_MENU_META = "hideBubbleMenu";
+
+export const BubbleMenu = ({ editor, children }: BubbleMenuProps) => {
+  const context = useOptionalBlockEditorContext();
+  const items = children ?? context?.bubbleMenuItems;
+  const [pluginKey] = useState(() => new PluginKey("blockEditorBubbleMenu"));
+  const [hiddenFor, setHiddenFor] = useState<Selection | null>(null);
+
+  useEffect(() => {
+    if (!editor) {
+      return;
+    }
+    const hide = ({ transaction }: { transaction: Transaction }) => {
+      setHiddenFor((current) => {
+        if (transaction.getMeta(HIDE_BUBBLE_MENU_META)) {
+          return transaction.selection;
+        }
+        return current?.eq(transaction.selection) ? current : null;
+      });
+    };
+    editor.on("transaction", hide);
+    return () => {
+      editor.off("transaction", hide);
+    };
+  }, [editor]);
 
   const shouldShow = useCallback(
     ({
@@ -39,7 +58,7 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
       if (!ed.isEditable) {
         return false;
       }
-      if (selection.empty && !ed.isActive("codeBlock")) {
+      if (selection.empty || ed.isActive("codeBlock")) {
         return false;
       }
       if (!selection.empty && !isTextSelection(selection)) {
@@ -54,64 +73,59 @@ export const BubbleMenu = ({ editor }: BubbleMenuProps) => {
     return null;
   }
 
-  const hasTextAlign = editor.extensionManager.extensions.some(
-    (ext) => ext.name === "textAlign"
-  );
+  const has = (name: string) =>
+    editor.extensionManager.extensions.some((ext) => ext.name === name);
 
-  const isCodeBlockActive = editorState.isCodeBlock;
+  const sections = [
+    { id: "items", node: items, show: Boolean(items) },
+    { id: "node", node: <NodeSelector editor={editor} />, show: true },
+    {
+      id: "text",
+      node: <TextButtons editor={editor} />,
+      show: getTextItems(editor).length > 0,
+    },
+    {
+      id: "color",
+      node: <ColorSelector editor={editor} />,
+      show: has("color") || has("highlight"),
+    },
+    { id: "link", node: <LinkSelector editor={editor} />, show: has("link") },
+    {
+      id: "align",
+      node: <TextAlignSelector editor={editor} />,
+      show: has("textAlign"),
+    },
+  ].filter((section) => section.show);
 
-  return (
+  const menu = (
     <TiptapBubbleMenu
+      className="z-50"
       editor={editor}
       options={{ offset: 8, placement: "top" }}
+      pluginKey={pluginKey}
       shouldShow={shouldShow}
     >
-      <div className="block-editor-bubble-menu">
-        {isCodeBlockActive ? (
-          <>
-            <NodeSelector editor={editor} />
-            <BubbleSeparator />
-            <LanguageSelector editor={editor} />
-            <BubbleSeparator />
-            <BubbleButton
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={async () => {
-                const { from, to } = editor.state.selection;
-                const text = editor.state.doc.textBetween(from, to, "\n");
-                try {
-                  await navigator.clipboard.writeText(text);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 2000);
-                } catch {
-                  /* ignored */
-                }
-              }}
-            >
-              <span
-                className={`block-editor-copy-icon${copied ? " block-editor-copy-icon--copied" : ""}`}
-              >
-                {copied ? DEFAULT_ICONS.checkIcon : DEFAULT_ICONS.copyIcon}
-              </span>
-            </BubbleButton>
-          </>
-        ) : (
-          <>
-            <NodeSelector editor={editor} />
-            <BubbleSeparator />
-            <TextButtons editor={editor} />
-            <BubbleSeparator />
-            <ColorSelector editor={editor} />
-            <BubbleSeparator />
-            <LinkSelector editor={editor} />
-            {hasTextAlign && (
-              <>
-                <BubbleSeparator />
-                <TextAlignSelector editor={editor} />
-              </>
-            )}
-          </>
-        )}
-      </div>
+      {hiddenFor === null && (
+        <div className="block-editor-bubble-menu flex ec-block-editor-bubble-menu items-center [@media(hover:none)_and_(pointer:coarse)]:hidden">
+          {sections.map((section, index) => (
+            <Fragment key={section.id}>
+              {index > 0 && <Separator />}
+              {section.node}
+            </Fragment>
+          ))}
+        </div>
+      )}
     </TiptapBubbleMenu>
+  );
+
+  // Outside `BlockEditor` nothing else renders the link form, so the bubble
+  // menu brings its own for the link button.
+  return context ? (
+    menu
+  ) : (
+    <>
+      {menu}
+      <LinkMenu editor={editor} />
+    </>
   );
 };

@@ -1,0 +1,120 @@
+.ext-code-block {
+  margin: 0.5em 0;
+}
+
+.ext-code-block-box {
+  position: relative;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+
+.ProseMirror .ext-code-block pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: transparent;
+  border: none;
+  color: var(--foreground);
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+  font-size: 0.85em;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.ProseMirror .ext-code-block pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.node-codeBlock {
+  position: relative;
+}
+
+.ProseMirror .react-renderer.node-codeBlock.is-empty::before {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  float: none;
+  max-width: calc(100% - 2rem);
+  height: auto;
+  overflow: hidden;
+  font-family: var(
+    --font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+  font-size: 0.85em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ext-code-block code span[style] {
+  color: var(--shiki-light);
+}
+
+.dark .ext-code-block code span[style] {
+  color: var(--shiki-dark);
+}
+
+.ext-code-block-mermaid {
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem 1rem;
+  overflow: auto;
+}
+
+.ext-code-block-mermaid-svg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.ext-code-block-mermaid-error,
+.ext-code-block-mermaid-status {
+  font-size: 0.75rem;
+}
+
+.ext-code-block-mermaid-error {
+  color: var(--destructive);
+}
+
+.ext-code-block-mermaid-status {
+  padding: 1rem 0;
+  color: var(--muted-foreground);
+}
+
+.ext-code-block-caption {
+  padding: 0.375rem 0.125rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.ext-code-block-caption input {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}

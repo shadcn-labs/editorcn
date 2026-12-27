@@ -2,12 +2,12 @@ import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 
 import {
-  RteButton,
-  RteColorSwatch,
-  RteDropdown,
-  RteDropdownDivider,
-  RteIcon,
-  RteOverlay,
+  Button,
+  ColorSwatch,
+  Dropdown,
+  DropdownSeparator,
+  Icon,
+  Overlay,
 } from "../ui";
 import { useEditorState, shallowEqual } from "./utils";
 
@@ -141,13 +141,13 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
 
   return (
     <div style={{ position: "relative" }}>
-      <RteButton
+      <Button
         active={Boolean(textColor || highlightColor)}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => setOpen(!open)}
         title="Text color"
       >
-        <RteIcon>
+        <Icon>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -162,11 +162,11 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             <path d="m6 16 6-12 6 12" />
             <path d="M8 12h8" />
           </svg>
-        </RteIcon>
-      </RteButton>
+        </Icon>
+      </Button>
       {open && (
         <>
-          <RteOverlay
+          <Overlay
             onClick={() => setOpen(false)}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
@@ -174,13 +174,15 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
               }
             }}
           />
-          <RteDropdown variant="color">
+          <Dropdown variant="color">
             {recent.length > 0 ? (
-              <div className="rte-bubble-color-section">
-                <span className="rte-bubble-color-label">Recently Used</span>
-                <div className="rte-bubble-color-recent">
+              <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                <span className="rte-bubble-color-label ec-rte-bubble-color-label">
+                  Recently Used
+                </span>
+                <div className="rte-bubble-color-recent flex flex-wrap justify-center ec-rte-bubble-color-recent">
                   {recent.map((item) => (
-                    <RteColorSwatch
+                    <ColorSwatch
                       key={`${item.type}-${item.color}`}
                       variant={item.type}
                       color={item.color}
@@ -202,12 +204,14 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             ) : null}
             {hasColor ? (
               <>
-                {recent.length > 0 && <RteDropdownDivider />}
-                <div className="rte-bubble-color-section">
-                  <span className="rte-bubble-color-label">Text Color</span>
-                  <div className="rte-bubble-color-grid">
+                {recent.length > 0 && <DropdownSeparator />}
+                <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                  <span className="rte-bubble-color-label ec-rte-bubble-color-label">
+                    Text Color
+                  </span>
+                  <div className="rte-bubble-color-grid grid ec-rte-bubble-color-grid justify-center">
                     {TEXT_COLORS.map((item) => (
-                      <RteColorSwatch
+                      <ColorSwatch
                         key={item.color}
                         variant="text"
                         color={item.color}
@@ -222,14 +226,14 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             ) : null}
             {hasHighlight ? (
               <>
-                {(recent.length > 0 || hasColor) && <RteDropdownDivider />}
-                <div className="rte-bubble-color-section">
-                  <span className="rte-bubble-color-label">
+                {(recent.length > 0 || hasColor) && <DropdownSeparator />}
+                <div className="rte-bubble-color-section flex flex-col ec-rte-bubble-color-section">
+                  <span className="rte-bubble-color-label ec-rte-bubble-color-label">
                     Highlight Color
                   </span>
-                  <div className="rte-bubble-color-grid">
+                  <div className="rte-bubble-color-grid grid ec-rte-bubble-color-grid justify-center">
                     {HIGHLIGHT_COLORS.map((item) => (
-                      <RteColorSwatch
+                      <ColorSwatch
                         key={item.color}
                         variant="highlight"
                         color={item.color}
@@ -242,7 +246,7 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
                 </div>
               </>
             ) : null}
-          </RteDropdown>
+          </Dropdown>
         </>
       )}
     </div>

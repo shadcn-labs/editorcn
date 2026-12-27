@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 export interface DropdownPillHandlers {
   onFocus: (event: React.FocusEvent<HTMLDivElement>) => void;
@@ -14,32 +14,73 @@ interface PillRect {
   width: number;
 }
 
-const useDropdownPill = (
-  onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void
-): { handlers: DropdownPillHandlers; pill: React.ReactNode } => {
-  const [rect, setRect] = useState<PillRect | null>(null);
+const measure = (item: HTMLElement): PillRect => ({
+  height: item.offsetHeight,
+  left: item.offsetLeft,
+  top: item.offsetTop,
+  width: item.offsetWidth,
+});
 
-  const handleItemEnter = useCallback((target: EventTarget | null) => {
-    const item = (target as HTMLElement).closest<HTMLElement>(
-      "[data-dropdown-item]"
-    );
-    if (!item) {
+const VISIBLE_CLASSES = [
+  "ext-dropdown-pill--visible",
+  "ec-ext-dropdown-pill-visible",
+];
+
+const useDropdownPill = (
+  onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void,
+  activeItem?: HTMLElement | null
+): { handlers: DropdownPillHandlers; pill: React.ReactNode } => {
+  // The pill follows DOM measurements, so it is positioned imperatively
+  // instead of through state: no setState inside effects, and hovering
+  // items doesn't re-render the menu.
+  const pillRef = useRef<HTMLDivElement>(null);
+
+  const moveTo = useCallback((item: HTMLElement | null) => {
+    const node = pillRef.current;
+    if (!node) {
       return;
     }
-    setRect({
-      height: item.offsetHeight,
-      left: item.offsetLeft,
-      top: item.offsetTop,
-      width: item.offsetWidth,
-    });
+    if (!item) {
+      node.classList.remove(...VISIBLE_CLASSES);
+      node.style.removeProperty("height");
+      node.style.removeProperty("left");
+      node.style.removeProperty("top");
+      node.style.removeProperty("width");
+      return;
+    }
+    const rect = measure(item);
+    node.style.height = `${rect.height}px`;
+    node.style.left = `${rect.left}px`;
+    node.style.top = `${rect.top}px`;
+    node.style.width = `${rect.width}px`;
+    node.classList.add(...VISIBLE_CLASSES);
   }, []);
+
+  useLayoutEffect(() => {
+    // undefined means "no active item tracking": leave the pill where it is.
+    if (activeItem !== undefined) {
+      moveTo(activeItem);
+    }
+  }, [activeItem, moveTo]);
+
+  const handleItemEnter = useCallback(
+    (target: EventTarget | null) => {
+      const item = (target as HTMLElement).closest<HTMLElement>(
+        "[data-dropdown-item]"
+      );
+      if (item) {
+        moveTo(item);
+      }
+    },
+    [moveTo]
+  );
 
   const handlers: DropdownPillHandlers = {
     onFocus: (event: React.FocusEvent<HTMLDivElement>) => {
       handleItemEnter(event.target);
     },
     onMouseLeave: (event: React.MouseEvent<HTMLDivElement>) => {
-      setRect(null);
+      moveTo(activeItem ?? null);
       onMouseLeave?.(event);
     },
     onMouseOver: (event: React.MouseEvent<HTMLDivElement>) => {
@@ -49,20 +90,9 @@ const useDropdownPill = (
 
   const pill = (
     <div
+      ref={pillRef}
       aria-hidden="true"
-      className={["ext-dropdown-pill", rect ? "ext-dropdown-pill--visible" : ""]
-        .filter(Boolean)
-        .join(" ")}
-      style={
-        rect
-          ? {
-              height: rect.height,
-              left: rect.left,
-              top: rect.top,
-              width: rect.width,
-            }
-          : undefined
-      }
+      className="ext-dropdown-pill pointer-events-none absolute top-0 left-0 z-0 ec-ext-dropdown-pill"
     />
   );
 

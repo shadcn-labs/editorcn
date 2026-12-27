@@ -1,0 +1,9 @@
+span[data-type="mention"] {
+  padding: 0.0625rem 0.25rem;
+  border-radius: calc(var(--radius) - 4px);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+  font-weight: 500;
+  white-space: nowrap;
+  box-decoration-break: clone;
+}

@@ -4,8 +4,9 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "env": ["SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/**", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/pinned/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]
@@ -13,6 +14,7 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
+    "test": {},
     "dev": {
       "cache": false,
       "persistent": true

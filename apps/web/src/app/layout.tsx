@@ -5,13 +5,18 @@ import { Toaster } from "sonner";
 import { Analytics } from "@/components/analytics";
 import { ImagePromptPortal } from "@/components/image-prompt";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ViewTransitionShim } from "@/components/view-transition-shim";
 import { META_THEME_COLORS } from "@/constants/site";
 import { fontVariables } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
-import { SoftwareApplicationJsonLd, WebSiteJsonLd } from "@/seo/json-ld";
+import {
+  OrganizationJsonLd,
+  SoftwareApplicationJsonLd,
+  WebSiteJsonLd,
+} from "@/seo/json-ld";
 import { baseMetadata } from "@/seo/metadata";
 
-import "@editorcn/ui/globals.css";
+import "@/styles/globals.css";
 import "@/styles/themes.css";
 
 export const metadata: Metadata = baseMetadata;
@@ -25,11 +30,12 @@ const RootLayout = ({
     <head>
       <WebSiteJsonLd />
       <SoftwareApplicationJsonLd />
+      <OrganizationJsonLd />
       <script
         dangerouslySetInnerHTML={{
           __html: `
               try {
-                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                if (localStorage.theme === 'dark' || (localStorage.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
                   document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
                 }
               } catch (_) {}
@@ -44,6 +50,7 @@ const RootLayout = ({
         fontVariables
       )}
     >
+      <ViewTransitionShim />
       <ThemeProvider>
         <SoundProvider>
           {children}

@@ -1,12 +1,17 @@
 import * as React from "react";
 
+import { cn } from "./utils";
+
 export type SlashMenuSearchProps = React.HTMLAttributes<HTMLDivElement>;
 
 const SlashMenuSearch = React.forwardRef<HTMLDivElement, SlashMenuSearchProps>(
-  ({ className = "", ...props }, ref) => (
+  ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={`block-editor-slash-menu-search ${className}`.trim()}
+      className={cn(
+        "block-editor-slash-menu-search flex ec-block-editor-slash-menu-search shrink-0 items-center [&_svg]:shrink-0",
+        className
+      )}
       {...props}
     />
   )

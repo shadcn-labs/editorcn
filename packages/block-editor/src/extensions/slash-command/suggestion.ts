@@ -1,12 +1,18 @@
-import { computePosition, flip, shift } from "@floating-ui/dom";
+import {
+  autoUpdate,
+  computePosition,
+  flip,
+  offset,
+  shift,
+} from "@floating-ui/dom";
 import { posToDOMRect } from "@tiptap/core";
 import type { Editor } from "@tiptap/react";
 import { ReactRenderer } from "@tiptap/react";
 import type { SuggestionOptions } from "@tiptap/suggestion";
 import { createElement } from "react";
 
-import { DEFAULT_ICONS, HeadingIcon } from "../../icons";
-import { chainFocus } from "../../lib/commands";
+import { chainFocus } from "../../core/commands";
+import { HeadingIcon } from "../../icons/icons";
 import type { SlashCommandSuggestionItem } from "./slash-command";
 import SuggestionList from "./suggestion-list";
 import type {
@@ -28,7 +34,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
         .run();
     },
     description: "Just start typing with plain text.",
-    icon: DEFAULT_ICONS.slashTextIcon,
     id: "text",
     keywords: ["p", "paragraph"],
     title: "Text",
@@ -77,7 +82,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
       chainFocus(editor).deleteRange(range).toggleBulletList().run();
     },
     description: "Create a simple bullet list.",
-    icon: DEFAULT_ICONS.slashBulletListIcon,
     id: "bulletList",
     keywords: ["unordered", "list", "bullet"],
     title: "Bullet List",
@@ -87,7 +91,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
       chainFocus(editor).deleteRange(range).toggleOrderedList().run();
     },
     description: "Create a list with numbering.",
-    icon: DEFAULT_ICONS.slashOrderedListIcon,
     id: "orderedList",
     keywords: ["ordered", "list"],
     title: "Numbered List",
@@ -97,7 +100,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
       chainFocus(editor).deleteRange(range).toggleTaskList().run();
     },
     description: "Create a task list with checkboxes.",
-    icon: DEFAULT_ICONS.slashTaskListIcon,
     id: "taskList",
     keywords: ["task", "todo", "checkbox"],
     title: "Task List",
@@ -110,7 +112,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
         .toggleBlockquote()
         .run(),
     description: "Capture a quote.",
-    icon: DEFAULT_ICONS.slashBlockquoteIcon,
     id: "blockquote",
     keywords: ["blockquote"],
     title: "Quote",
@@ -122,7 +123,6 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
         .toggleCodeBlock({ language: "plaintext" })
         .run(),
     description: "Capture a code snippet.",
-    icon: DEFAULT_ICONS.slashCodeBlockIcon,
     id: "codeBlock",
     keywords: ["codeblock"],
     title: "Code",
@@ -131,12 +131,21 @@ export const defaultSlashCommandItems: SlashCommandSuggestionItem[] = [
     command: ({ editor, range }) =>
       chainFocus(editor).deleteRange(range).setHorizontalRule().run(),
     description: "Create a horizontal divider.",
-    icon: DEFAULT_ICONS.slashDividerIcon,
     id: "divider",
     keywords: ["divider"],
     title: "Divider",
   },
 ];
+
+const getVirtualElement = (editor: Editor) => ({
+  contextElement: editor.view.dom,
+  getBoundingClientRect: () =>
+    posToDOMRect(
+      editor.view,
+      editor.state.selection.from,
+      editor.state.selection.to
+    ),
+});
 
 const updatePosition = async (
   editor: Editor,
@@ -146,21 +155,12 @@ const updatePosition = async (
     return;
   }
 
-  const virtualElement = {
-    getBoundingClientRect: () =>
-      posToDOMRect(
-        editor.view,
-        editor.state.selection.from,
-        editor.state.selection.to
-      ),
-  };
-
   const {
     x,
     y,
     strategy: posStrategy,
-  } = await computePosition(virtualElement, element, {
-    middleware: [shift(), flip()],
+  } = await computePosition(getVirtualElement(editor), element, {
+    middleware: [offset(4), flip({ padding: 8 }), shift({ padding: 8 })],
     placement: "bottom-start",
     strategy: "absolute",
   });
@@ -189,9 +189,11 @@ export const getSlashCommandSuggestion = (
       ),
     render: () => {
       let component: ReactRenderer<SuggestionListHandle, SuggestionListProps>;
+      let stopAutoUpdate: (() => void) | undefined;
 
       return {
         onExit() {
+          stopAutoUpdate?.();
           component?.element.remove();
           component?.destroy();
         },
@@ -215,8 +217,14 @@ export const getSlashCommandSuggestion = (
 
           if (component.element instanceof HTMLElement) {
             component.element.style.position = "absolute";
+            component.element.style.zIndex = "100";
             document.body.append(component.element);
-            updatePosition(props.editor, component.element);
+            const { element } = component;
+            stopAutoUpdate = autoUpdate(
+              getVirtualElement(props.editor),
+              element,
+              () => updatePosition(props.editor, element)
+            );
           }
         },
 

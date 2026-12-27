@@ -1,0 +1,7 @@
+{
+  "name": "collaboration",
+  "type": "registry:component",
+  "title": "Collaboration",
+  "description": "Live co-editing on Liveblocks. People in the same room edit together, with named cursors, highlighted selections and an avatar stack of who is in the document, styled with your theme. Works with a public key and no backend, or with your own auth endpoint for real names and avatars.",
+  "dependencies": ["@tiptap/suggestion", "yjs"]
+}

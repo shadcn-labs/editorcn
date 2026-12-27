@@ -9,7 +9,25 @@ import {
   DeleteEmbedIcon,
   EditUrlIcon,
   OpenInYouTubeIcon,
-} from "../icons";
+} from "../icons/icons";
+import { cn } from "../ui/utils";
+
+const SELECTOR_BUTTON =
+  "rte-embed-selector-btn inline-flex ec-rte-embed-selector-btn cursor-pointer items-center justify-center";
+
+const SELECTOR_GROUP =
+  "rte-embed-selector-group flex items-center ec-rte-embed-selector-group";
+
+const SELECTOR_DIVIDER =
+  "rte-embed-selector-divider ec-rte-embed-selector-divider shrink-0";
+
+const HANDLE = "rte-resize-handle absolute z-10 ec-rte-resize-handle";
+
+const EDGE_HANDLE = `${HANDLE} ec-rte-resize-handle-edge after:absolute after:content-['']`;
+
+const SIDE_HANDLE = `${EDGE_HANDLE} inset-y-0 ec-rte-resize-handle-side cursor-ew-resize after:inset-x-px after:inset-y-1 hover:after:inset-x-0`;
+
+const CORNER_HANDLE = `${HANDLE} rte-resize-handle--corner ec-rte-resize-handle-corner`;
 
 interface ResizableNodeViewProps extends NodeViewProps {
   children: React.ReactNode;
@@ -57,14 +75,14 @@ const EmbedToolbar = ({
 }: EmbedToolbarProps) => {
   if (isEditingUrl) {
     return (
-      <div className="rte-embed-selector-edit-form">
+      <div className="rte-embed-selector-edit-form flex items-center ec-rte-embed-selector-edit-form">
         <input
           ref={inputRef}
           type="text"
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
           placeholder="Paste YouTube URL or video ID..."
-          className="rte-embed-selector-input"
+          className="rte-embed-selector-input ec-rte-embed-selector-input outline-none"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               handleSaveUrl();
@@ -76,14 +94,17 @@ const EmbedToolbar = ({
         <button
           type="button"
           onClick={handleSaveUrl}
-          className="rte-embed-selector-btn rte-embed-selector-btn--save"
+          className={cn(
+            SELECTOR_BUTTON,
+            "rte-embed-selector-btn--save ec-rte-embed-selector-btn-save"
+          )}
         >
           Save
         </button>
         <button
           type="button"
           onClick={() => setIsEditingUrl(false)}
-          className="rte-embed-selector-btn"
+          className={SELECTOR_BUTTON}
         >
           Cancel
         </button>
@@ -93,14 +114,18 @@ const EmbedToolbar = ({
 
   return (
     <>
-      <div className="rte-embed-selector-group">
+      <div className={SELECTOR_GROUP}>
         {(["left", "center", "right"] as const).map((dir) => (
           <button
             key={dir}
             type="button"
             title={`Align ${dir.charAt(0).toUpperCase()}${dir.slice(1)}`}
             aria-label={`Align ${dir.charAt(0).toUpperCase()}${dir.slice(1)}`}
-            className={`rte-embed-selector-btn ${align === dir ? "rte-embed-selector-btn--active" : ""}`}
+            className={cn(
+              SELECTOR_BUTTON,
+              align === dir &&
+                "rte-embed-selector-btn--active ec-rte-embed-selector-btn-active"
+            )}
             onClick={() => updateAttributes({ align: dir })}
           >
             <AlignIcon dir={dir} />
@@ -108,15 +133,18 @@ const EmbedToolbar = ({
         ))}
       </div>
 
-      <div className="rte-embed-selector-divider" />
+      <div className={SELECTOR_DIVIDER} />
 
-      <div className="rte-embed-selector-group">
+      <div className={SELECTOR_GROUP}>
         {([25, 50, 75, 100] as const).map((pct) => (
           <button
             key={pct}
             type="button"
             title={`${pct}%`}
-            className="rte-embed-selector-btn rte-embed-selector-btn--preset"
+            className={cn(
+              SELECTOR_BUTTON,
+              "rte-embed-selector-btn--preset ec-rte-embed-selector-btn-preset"
+            )}
             onClick={() => handleApplyPreset(pct)}
           >
             {pct}%
@@ -124,15 +152,15 @@ const EmbedToolbar = ({
         ))}
       </div>
 
-      <div className="rte-embed-selector-divider" />
+      <div className={SELECTOR_DIVIDER} />
 
-      <div className="rte-embed-selector-group">
+      <div className={SELECTOR_GROUP}>
         {(videoSrc || nodeSrc) && (
           <button
             type="button"
             title="Edit URL"
             aria-label="Edit URL"
-            className="rte-embed-selector-btn"
+            className={SELECTOR_BUTTON}
             onClick={() => {
               setUrlInput(videoSrc || nodeSrc || "");
               setIsEditingUrl(true);
@@ -146,7 +174,7 @@ const EmbedToolbar = ({
             type="button"
             title="Open video in YouTube"
             aria-label="Open video in YouTube"
-            className="rte-embed-selector-btn"
+            className={SELECTOR_BUTTON}
             onClick={() => window.open(watchUrl, "_blank")}
           >
             <OpenInYouTubeIcon />
@@ -157,7 +185,10 @@ const EmbedToolbar = ({
             type="button"
             title="Delete Embed"
             aria-label="Delete Embed"
-            className="rte-embed-selector-btn rte-embed-selector-btn--danger"
+            className={cn(
+              SELECTOR_BUTTON,
+              "rte-embed-selector-btn--danger ec-rte-embed-selector-btn-danger"
+            )}
             onClick={() => deleteNode()}
           >
             <DeleteEmbedIcon />
@@ -387,7 +418,7 @@ export const ResizableNodeView = ({
 
   return (
     <NodeViewWrapper
-      className="rte-embed-wrapper"
+      className="rte-embed-wrapper group/embed"
       data-selected={selected || undefined}
       data-align={align}
     >
@@ -404,7 +435,10 @@ export const ResizableNodeView = ({
         {children}
 
         {selected && isEditable && (
-          <div className="rte-embed-selector" contentEditable={false}>
+          <div
+            className="rte-embed-selector pointer-events-auto absolute top-[-46px] left-1/2 z-50 flex ec-rte-embed-selector items-center whitespace-nowrap"
+            contentEditable={false}
+          >
             <EmbedToolbar
               align={align}
               videoSrc={videoSrc}
@@ -424,7 +458,7 @@ export const ResizableNodeView = ({
         )}
 
         {isResizing && currentDimensions && (
-          <div className="rte-embed-resize-badge">
+          <div className="rte-embed-resize-badge pointer-events-none absolute right-2 bottom-2 z-40 ec-rte-embed-resize-badge">
             {currentDimensions.w} × {currentDimensions.h} px
           </div>
         )}
@@ -432,27 +466,27 @@ export const ResizableNodeView = ({
         {selected && isEditable && (
           <>
             <div
-              className="rte-resize-handle rte-resize-handle--left"
+              className={`${SIDE_HANDLE} rte-resize-handle--left -left-[3px]`}
               onMouseDown={(e) => handleMouseDown(e, "left")}
               role="presentation"
             />
             <div
-              className="rte-resize-handle rte-resize-handle--right"
+              className={`${SIDE_HANDLE} rte-resize-handle--right -right-[3px]`}
               onMouseDown={(e) => handleMouseDown(e, "right")}
               role="presentation"
             />
             <div
-              className="rte-resize-handle rte-resize-handle--bottom"
+              className={`${EDGE_HANDLE} rte-resize-handle--bottom inset-x-0 -bottom-[3px] ec-rte-resize-handle-bottom cursor-ns-resize after:inset-x-1 after:bottom-px hover:after:bottom-0`}
               onMouseDown={(e) => handleMouseDown(e, "bottom")}
               role="presentation"
             />
             <div
-              className="rte-resize-handle rte-resize-handle--corner rte-resize-handle--corner-bl"
+              className={`${CORNER_HANDLE} rte-resize-handle--corner-bl -bottom-[5px] -left-[5px] cursor-nesw-resize`}
               onMouseDown={(e) => handleMouseDown(e, "corner-bl")}
               role="presentation"
             />
             <div
-              className="rte-resize-handle rte-resize-handle--corner rte-resize-handle--corner-br"
+              className={`${CORNER_HANDLE} rte-resize-handle--corner-br -right-[5px] -bottom-[5px] cursor-nwse-resize`}
               onMouseDown={(e) => handleMouseDown(e, "corner-br")}
               role="presentation"
             />

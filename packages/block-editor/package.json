@@ -1,6 +1,10 @@
 {
   "name": "@editorcn/block-editor",
-  "version": "0.3.6",
+  "version": "0.7.0",
+  "files": [
+    "CHANGELOG.md",
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -11,13 +15,14 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./theme.css": "./dist/theme.css"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && node -e \"require('fs').copyFileSync('src/style.css','dist/style.css')\"",
+    "build": "tsup && node ../../scripts/inline-css.ts src/style.css dist/style.css && node ../../scripts/inline-css.ts src/theme.css dist/theme.css",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
@@ -25,23 +30,24 @@
   "dependencies": {
     "@floating-ui/dom": "^1.7.6",
     "clsx": "^2.1.1",
-    "lucide-react": ">=0.400.0 <1.0.0",
+    "lucide-react": ">=0.400.0 <2.0.0",
     "tailwind-merge": "^3.0.0"
   },
   "devDependencies": {
+    "@editorcn/content": "workspace:*",
     "@hugeicons/core-free-icons": "^4.3.5",
     "@hugeicons/react": "^1.1.10",
     "@phosphor-icons/react": "^2.1.10",
     "@remixicon/react": "^4.9.0",
     "@tabler/icons-react": "^3.48.0",
     "@types/react": "^19",
+    "@types/react-dom": "^19",
     "tsup": "^8.4.0",
     "typescript": "^5"
   },
   "peerDependencies": {
     "@base-ui/react": "^1.0.0",
     "@tiptap/core": ">=3.0.0 <4",
-    "@tiptap/extension-code-block-lowlight": ">=3.0.0 <4",
     "@tiptap/extension-collaboration": ">=3.0.0 <4",
     "@tiptap/extension-drag-handle": ">=3.0.0 <4",
     "@tiptap/extension-drag-handle-react": ">=3.0.0 <4",
@@ -50,21 +56,14 @@
     "@tiptap/extension-placeholder": ">=3.0.0 <4",
     "@tiptap/extension-underline": ">=3.0.0 <4",
     "@tiptap/pm": ">=3.0.0 <4",
-    "@tiptap/react": ">=3.0.0 <4",
+    "@tiptap/react": ">=3.0.1 <4",
     "@tiptap/starter-kit": ">=3.0.0 <4",
     "@tiptap/suggestion": ">=3.0.0 <4",
     "class-variance-authority": "^0.7.1",
-    "lowlight": ">=3.0.0 <4",
     "react": "^18 || ^19",
     "react-dom": "^18 || ^19"
   },
   "peerDependenciesMeta": {
-    "@tiptap/extension-code-block-lowlight": {
-      "optional": true
-    },
-    "lowlight": {
-      "optional": true
-    },
     "@tiptap/extension-placeholder": {
       "optional": true
     }

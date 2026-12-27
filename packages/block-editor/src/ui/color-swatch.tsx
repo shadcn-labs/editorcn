@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { cn } from "./utils";
+
 export interface ColorSwatchProps {
   color: string;
   label: string;
@@ -28,15 +30,19 @@ const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>(
         aria-pressed={active}
         aria-label={label}
         title={label}
-        className={[
-          "block-editor-color-swatch",
+        className={cn(
+          "block-editor-color-swatch inline-flex ec-block-editor-color-swatch cursor-pointer items-center justify-center",
           variant === "text"
-            ? "block-editor-color-swatch--text"
-            : "block-editor-color-swatch--highlight",
-          active ? "block-editor-color-swatch--active" : "",
-        ]
-          .filter(Boolean)
-          .join(" ")}
+            ? "block-editor-color-swatch--text ec-block-editor-color-swatch-text"
+            : "block-editor-color-swatch--highlight ec-block-editor-color-swatch-highlight",
+          active && "block-editor-color-swatch--active",
+          active &&
+            variant === "text" &&
+            "ec-block-editor-color-swatch-text-active",
+          active &&
+            variant === "highlight" &&
+            "ec-block-editor-color-swatch-highlight-active"
+        )}
         style={
           {
             "--swatch-check": checkColor,
@@ -47,12 +53,18 @@ const ColorSwatch = React.forwardRef<HTMLButtonElement, ColorSwatchProps>(
         onClick={() => onSelect(color)}
       >
         {variant === "text" && !active ? (
-          <span className="block-editor-color-glyph" aria-hidden="true">
+          <span
+            className="block-editor-color-glyph ec-block-editor-color-glyph"
+            aria-hidden="true"
+          >
             A
           </span>
         ) : null}
         {active ? (
-          <span className="block-editor-color-check" aria-hidden="true">
+          <span
+            className="block-editor-color-check flex ec-block-editor-color-check items-center justify-center"
+            aria-hidden="true"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

@@ -1,6 +1,6 @@
 import type { Editor } from "@tiptap/react";
 
-import { RteButton, RteButtonGroup, RteIcon } from "../ui";
+import { Button, ButtonGroup, Icon } from "../ui";
 import { useEditorState, shallowEqual } from "./utils";
 
 const Svg = ({
@@ -22,10 +22,6 @@ const Svg = ({
   >
     {children}
   </svg>
-);
-
-const Icon = ({ children }: { children: React.ReactNode }) => (
-  <RteIcon>{children}</RteIcon>
 );
 
 interface TextSelectorResult {
@@ -58,6 +54,7 @@ const textItems = [
       </Icon>
     ),
     isActive: (s: TextSelectorResult) => s.isBold,
+    mark: "bold",
   },
   {
     command: (e: Editor) =>
@@ -72,6 +69,7 @@ const textItems = [
       </Icon>
     ),
     isActive: (s: TextSelectorResult) => s.isItalic,
+    mark: "italic",
   },
   {
     command: (e: Editor) =>
@@ -85,6 +83,7 @@ const textItems = [
       </Icon>
     ),
     isActive: (s: TextSelectorResult) => s.isUnderline,
+    mark: "underline",
   },
   {
     command: (e: Editor) =>
@@ -99,6 +98,7 @@ const textItems = [
       </Icon>
     ),
     isActive: (s: TextSelectorResult) => s.isStrike,
+    mark: "strike",
   },
   {
     command: (e: Editor) =>
@@ -112,8 +112,12 @@ const textItems = [
       </Icon>
     ),
     isActive: (s: TextSelectorResult) => s.isCode,
+    mark: "code",
   },
 ];
+
+export const getTextItems = (editor: Editor) =>
+  textItems.filter((item) => Boolean(editor.schema.marks[item.mark]));
 
 export const TextButtons = ({ editor }: { editor: Editor }) => {
   const editorState = useEditorState(
@@ -129,17 +133,17 @@ export const TextButtons = ({ editor }: { editor: Editor }) => {
   );
 
   return (
-    <RteButtonGroup>
-      {textItems.map((item, i) => (
-        <RteButton
-          key={i}
+    <ButtonGroup>
+      {getTextItems(editor).map((item) => (
+        <Button
+          key={item.mark}
           active={item.isActive(editorState)}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => item.command(editor)}
         >
           {item.icon}
-        </RteButton>
+        </Button>
       ))}
-    </RteButtonGroup>
+    </ButtonGroup>
   );
 };

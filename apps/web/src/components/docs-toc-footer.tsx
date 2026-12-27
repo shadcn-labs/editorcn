@@ -3,9 +3,11 @@
 import { SquarePenIcon } from "lucide-react";
 
 import { DiscordIcon, XIcon } from "@/components/icons";
+import { PromoCard } from "@/components/promo-card";
 import { GITHUB, LINK } from "@/constants/links";
 import { DOCS_DIR } from "@/lib/docs";
 import { trackEvent } from "@/lib/events";
+import { withUtm } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 export const DocsTocFooter = ({
@@ -16,9 +18,12 @@ export const DocsTocFooter = ({
   className?: string;
 }) => (
   <div className={cn("flex flex-col gap-2", className)}>
+    <PromoCard />
     {docId && (
       <a
-        href={`${LINK.GITHUB}/edit/${GITHUB.branch}/apps/web/${DOCS_DIR}/${docId}`}
+        href={withUtm(
+          `${LINK.GITHUB}/edit/${GITHUB.branch}/apps/web/${DOCS_DIR}/${docId}`
+        )}
         target="_blank"
         rel="noopener noreferrer"
         className="transition-colors text-[0.8rem] hover:text-foreground text-muted-foreground [&_svg]:size-3 flex gap-1.5 items-center"
@@ -34,7 +39,7 @@ export const DocsTocFooter = ({
       </a>
     )}
     <a
-      href={LINK.X_SHADCN_LABS}
+      href={withUtm(LINK.X_SHADCN_LABS)}
       target="_blank"
       rel="noopener noreferrer"
       className="transition-colors text-[0.8rem] hover:text-foreground text-muted-foreground [&_svg]:size-3 flex gap-1.5 items-center"
@@ -43,7 +48,7 @@ export const DocsTocFooter = ({
       Follow @shadcnlabs
     </a>
     <a
-      href={LINK.DISCORD}
+      href={withUtm(LINK.DISCORD)}
       target="_blank"
       rel="noopener noreferrer"
       className="transition-colors text-[0.8rem] hover:text-foreground text-muted-foreground [&_svg]:size-3 flex gap-1.5 items-center"

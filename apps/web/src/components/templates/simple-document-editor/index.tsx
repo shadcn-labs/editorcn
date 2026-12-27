@@ -1,10 +1,13 @@
 "use client";
 
 import { Link, RichTextEditor } from "@editorcn/editor";
+import { CodeBlock } from "@editorcn/extensions/code-block";
 import {
   ImagePlaceholder,
   ResizableImage,
 } from "@editorcn/extensions/image-placeholder";
+import { Markdown } from "@editorcn/extensions/markdown";
+import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { Color } from "@tiptap/extension-color";
@@ -20,7 +23,7 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { useEditor, useEditorState } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import { ChevronRight, FileText } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -38,11 +41,11 @@ import type { SimpleDocumentEditorProps } from "./types";
 import { readState } from "./utils";
 
 import "@editorcn/editor/style.css";
+import "@editorcn/extensions/code-block/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
 import "@editorcn/extensions/table/style.css";
-import "@editorcn/extensions/ui/style.css";
 
-export const SimpleDocumentEditor = ({
+const SimpleDocumentEditorInner = ({
   className,
   collaborators = SAMPLE_COLLABORATORS,
   initialContent = SAMPLE_CONTENT,
@@ -58,7 +61,7 @@ export const SimpleDocumentEditor = ({
     content: initialContent,
     extensions: [
       StarterKit.configure({
-        gapcursor: false,
+        codeBlock: false,
         heading: { levels: [1, 2, 3] },
         link: false,
       }),
@@ -69,9 +72,12 @@ export const SimpleDocumentEditor = ({
       Highlight.configure({ multicolor: true }),
       Subscript,
       Superscript,
+      CodeBlock,
       Table.configure({ resizable: true }),
       ResizableImage,
       ImagePlaceholder,
+      Markdown.configure({ pasteMarkdown: true }),
+      PasteCleanup,
       TaskList.configure({ HTMLAttributes: { class: "rte-task-list" } }),
       TaskItem.configure({ nested: true }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -126,7 +132,7 @@ export const SimpleDocumentEditor = ({
               Share
             </Button>
           )}
-          <MoreMenu editor={editor} />
+          <MoreMenu editor={editor} title={title} />
         </div>
       </header>
 
@@ -173,5 +179,13 @@ export const SimpleDocumentEditor = ({
     </div>
   );
 };
+
+// Tiptap's useEditor reads Math.random(), which Next.js `cacheComponents`
+// rejects during prerender unless the component sits under a Suspense boundary.
+export const SimpleDocumentEditor = (props: SimpleDocumentEditorProps) => (
+  <Suspense fallback={null}>
+    <SimpleDocumentEditorInner {...props} />
+  </Suspense>
+);
 
 export type { DocumentCollaborator, SimpleDocumentEditorProps } from "./types";

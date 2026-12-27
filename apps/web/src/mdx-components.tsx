@@ -22,6 +22,7 @@ import {
   EditorCustomIconsDemo,
 } from "@/components/customization/editor-demos";
 import {
+  CollaborationPreview,
   ExtensionList,
   ExtensionPreview,
 } from "@/components/customization/extensions";
@@ -35,6 +36,8 @@ import {
   FontFamilySelectCard,
   FontSizeCard,
 } from "@/components/customization/templates-demos";
+import { PresetList } from "@/components/preset-list";
+import { TemplateGallery } from "@/components/template-gallery";
 import { TemplateShowcase } from "@/components/template-showcase";
 import {
   Accordion,
@@ -46,6 +49,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { withUtm } from "@/lib/url";
 import { cn } from "@/lib/utils";
 
 export const mdxComponents = {
@@ -65,6 +69,7 @@ export const mdxComponents = {
   Callout,
   CodeBlockCommand,
   CodeTabs,
+  CollaborationPreview,
   EditorClassNameDemo,
   EditorCustomControlsDemo,
   EditorCustomIconsDemo,
@@ -143,6 +148,7 @@ export const mdxComponents = {
       {...props}
     />
   ),
+  PresetList,
   StaticRendererDemo,
   Step: ({ className, children, ...props }: React.ComponentProps<"h3">) => (
     <h3
@@ -161,10 +167,12 @@ export const mdxComponents = {
       {...props}
     />
   ),
+  TemplateGallery,
   TemplateShowcase,
-  a: ({ className, children, ...props }: React.ComponentProps<"a">) => (
+  a: ({ className, children, href, ...props }: React.ComponentProps<"a">) => (
     <a
       className={cn("font-medium underline underline-offset-4", className)}
+      href={withUtm(href)}
       {...props}
     >
       {children}
@@ -331,7 +339,7 @@ export const mdxComponents = {
     <strong className={cn("font-medium", className)} {...props} />
   ),
   table: ({ className, ...props }: React.ComponentProps<"table">) => (
-    <div className="my-6 no-scrollbar w-full overflow-y-auto rounded-xl border">
+    <div className="my-6 no-scrollbar w-full overflow-y-auto rounded-lg border border-border/60">
       <table
         className={cn(
           "relative w-full overflow-hidden border-none text-sm [&_tbody_tr:last-child]:border-b-0",
