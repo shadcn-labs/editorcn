@@ -11,6 +11,7 @@ export const ROUTES = {
   DOCS_COMPONENTS: "/docs/components",
   DOCS_CUSTOMIZATION: "/docs/customization",
   DOCS_EDITOR: "/docs/editor",
+  DOCS_EXTENSIONS: "/docs/extensions",
   DOCS_GETTING_STARTED: "/docs/getting-started",
   DOCS_INSTALLATION: "/docs/installation",
   DOCS_MCP: "/docs/mcp",
