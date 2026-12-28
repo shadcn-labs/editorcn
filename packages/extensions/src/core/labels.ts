@@ -78,6 +78,7 @@ export interface ExtensionLabels {
   imagePlaceholder: string;
   imageUrlPlaceholder: string;
   importMarkdown: string;
+  indent: string;
   insertTable: string;
   invalidEmbedUrl: string;
   invalidImageUrl: string;
@@ -90,6 +91,7 @@ export interface ExtensionLabels {
   markdown: string;
   mergeCells: string;
   noResults: string;
+  outdent: string;
   removeCallout: string;
   renderingDiagram: string;
   replaceLink: string;
@@ -189,6 +191,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   imagePlaceholder: "Add an image",
   imageUrlPlaceholder: "Paste the image link...",
   importMarkdown: "Import Markdown",
+  indent: "Indent",
   insertTable: "Insert table",
   invalidEmbedUrl: "Enter a valid link",
   invalidImageUrl: "Please enter a valid URL",
@@ -201,6 +204,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   markdown: "Markdown",
   mergeCells: "Merge cells",
   noResults: "No results",
+  outdent: "Outdent",
   removeCallout: "Remove callout",
   renderingDiagram: "Rendering diagram...",
   replaceLink: "Replace link",

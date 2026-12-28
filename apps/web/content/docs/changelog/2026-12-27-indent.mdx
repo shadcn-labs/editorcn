@@ -1,0 +1,24 @@
+---
+title: "December 27, 2026 - Indent and outdent"
+description: "A new Indent extension indents paragraphs and headings with Tab, Shift+Tab or toolbar buttons, without breaking Tab in lists, code blocks or tables."
+date: "2026-12-27"
+---
+
+Paragraphs and headings can now be indented with the new [Indent extension](/docs/extensions/indent).
+
+```bash
+npx shadcn@latest add @editorcn/indent
+```
+
+## Highlights
+
+- **Tab and Shift+Tab**: indent and outdent the selected paragraphs and headings.
+- **Lists, code and tables untouched**: Tab still nests list items, and code blocks and tables keep their own Tab behavior.
+- **Toolbar buttons**: `IndentControl` and `OutdentControl` for the toolbar editor.
+- **RTL-ready**: indents use `margin-inline-start`, saved with a `data-indent` level.
+- **Keyboard friendly**: press `Esc` and then `Tab` to move focus out of the editor.
+- **Configurable**: set the node types, the highest level and the width of a level.
+
+## Static Renderer
+
+The sanitizer keeps `data-indent` and `margin-inline-start` on paragraphs and headings, so indents survive HTML mode. The registry version has this now, and npm users get it in the next release of `@editorcn/static-renderer`.

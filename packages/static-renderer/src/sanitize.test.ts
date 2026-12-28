@@ -32,6 +32,26 @@ describe("published outline links", () => {
     ).toBe(`<h2 id="${id}">Next</h2><p>Text</p><h3>End</h3>`);
   });
 });
+describe("indented blocks", () => {
+  it("keeps the indent level and margin on paragraphs and headings", () => {
+    expect(
+      sanitizeHtml(
+        '<h2 data-indent="1" style="margin-inline-start: 2em;">Title</h2><p data-indent="3" style="margin-inline-start: 6em; text-align: center;">Text</p>'
+      )
+    ).toBe(
+      '<h2 data-indent="1" style="margin-inline-start:2em;">Title</h2><p data-indent="3" style="margin-inline-start:6em; text-align:center;">Text</p>'
+    );
+  });
+
+  it("drops margins other than margin-inline-start", () => {
+    expect(
+      sanitizeHtml(
+        '<p style="margin-left: 9em; margin-inline-start: 2em;">x</p>'
+      )
+    ).toBe('<p style="margin-inline-start:2em;">x</p>');
+  });
+});
+
 const paragraph = (value: string): JSONContent => ({
   content: [text(value)],
   type: "paragraph",

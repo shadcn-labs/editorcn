@@ -25,6 +25,11 @@ import {
   ResizableImage,
 } from "@editorcn/extensions/image-placeholder";
 import { ImagePlaceholderToolbar } from "@editorcn/extensions/image-placeholder-toolbar";
+import { Indent } from "@editorcn/extensions/indent";
+import {
+  IndentControl,
+  OutdentControl,
+} from "@editorcn/extensions/indent-toolbar";
 import { Markdown } from "@editorcn/extensions/markdown";
 import { MarkdownToolbar } from "@editorcn/extensions/markdown-toolbar";
 import { Mention } from "@editorcn/extensions/mention";
@@ -116,6 +121,17 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
     extensions: [StarterKit, ResizableImage, ImagePlaceholder],
     slashItems: [imagePlaceholderSlashCommandItem],
     toolbar: <ImagePlaceholderToolbar />,
+  },
+  indent: {
+    content:
+      '<p>Click in a paragraph and press <kbd>Tab</kbd> to indent it, or <kbd>Shift</kbd>+<kbd>Tab</kbd> to outdent it. The indent buttons in the toolbar do the same for every selected block. Lists keep nesting with Tab:</p><h3 data-indent="1">An indented heading</h3><p data-indent="2">A paragraph two levels in.</p><ul><li><p>A list item</p></li><li><p>Press Tab here to nest it</p></li></ul><p>Press <kbd>Esc</kbd> and then <kbd>Tab</kbd> to move focus out of the editor.</p>',
+    extensions: [StarterKit, Indent],
+    toolbar: (
+      <>
+        <OutdentControl />
+        <IndentControl />
+      </>
+    ),
   },
   markdown: {
     content:

@@ -26,6 +26,8 @@
     "./image-placeholder": "./src/image-placeholder/index.ts",
     "./image-placeholder-toolbar": "./src/image-placeholder/toolbar.tsx",
     "./image-placeholder/style.css": "./src/image-placeholder/style.css",
+    "./indent": "./src/indent/index.ts",
+    "./indent-toolbar": "./src/indent/toolbar.tsx",
     "./markdown": "./src/markdown/index.ts",
     "./markdown-toolbar": "./src/markdown/toolbar.tsx",
     "./paste-cleanup": "./src/paste-cleanup/index.ts",

@@ -86,6 +86,9 @@ export type {
   DetailsRenderToggleButtonOptions,
   ToggleSlashCommandItem,
 } from "./toggle";
+export { Indent, indentPluginKey, toIndentLevel } from "./indent";
+export type { IndentOptions } from "./indent";
+export { IndentControl, OutdentControl } from "./indent/toolbar";
 export type { SlashCommandItem } from "./core/types";
 export {
   AI_SYSTEM_PROMPT,
