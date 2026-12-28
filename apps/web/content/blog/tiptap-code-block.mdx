@@ -1,13 +1,17 @@
 ---
-title: "Tiptap Code Block with Syntax Highlighting (Shiki)"
+title: "How to Add Syntax Highlighting to a Tiptap Editor"
 description: Add a Tiptap code block with Shiki syntax highlighting to a React editor, with a language picker, copy button, markdown fences, Mermaid and server rendering.
 date: "2026-12-20"
 author: Abdullah Mukadam
+related:
+  - tiptap-table
+  - shadcn-markdown-editor
+  - tiptap-json-to-html
 ---
 
 A Tiptap code block comes from `@tiptap/extension-code-block`, which `StarterKit` already includes. It gives you a `<pre><code>` block with a `language` attribute and the ` ``` ` shortcut, but no syntax highlighting, no language menu and no copy button. For colors, most guides reach for `CodeBlockLowlight` and highlight.js themes.
 
-This guide takes a different route. It adds the editorcn [Code Block extension](/docs/extensions/code-block), a Notion-style **Tiptap code block with Shiki highlighting**. Shiki uses the same grammars and themes as VS Code. You get a searchable language menu, copy, line wrapping, captions, Prettier formatting and live Mermaid diagrams. Then you'll render the same colors on a server-rendered page.
+This guide takes a different route. It adds the editorcn [Tiptap code block extension](/docs/extensions/code-block), a Notion-style **Tiptap code block with Shiki highlighting**. Shiki uses the same grammars and themes as VS Code. You get a searchable language menu, copy, line wrapping, captions, Prettier formatting and live Mermaid diagrams. Then you'll render the same colors on a server-rendered page.
 
 <ExtensionPreview slug="code-block" editor="block" />
 

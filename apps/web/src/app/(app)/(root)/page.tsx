@@ -8,24 +8,13 @@ import { HomePresetMenu } from "@/components/home-preset-menu";
 import { HomeTools } from "@/components/home-tools";
 import { PageHero } from "@/components/page-hero";
 import { PageTransition } from "@/components/page-transition";
-import { RegistryCode } from "@/components/template-showcase";
 import { Testimonials } from "@/components/testimonials";
 import { ROUTES } from "@/constants/routes";
 import { BreadcrumbJsonLd } from "@/seo/json-ld";
 
-import collaborativeNotesItem from "../../../../public/r/collaborative-notes.json";
-import commentBoxItem from "../../../../public/r/comment-box.json";
-import emailComposerItem from "../../../../public/r/email-composer.json";
-import fullBlockEditorItem from "../../../../public/r/full-block-editor.json";
-import fullEditorItem from "../../../../public/r/full-editor.json";
-import notePageItem from "../../../../public/r/note-page.json";
-import richTextFieldItem from "../../../../public/r/rich-text-field.json";
-import simpleDocumentEditorItem from "../../../../public/r/simple-document-editor.json";
-
 const SHOWCASE: BlockViewerItem[] = [
   {
     category: "Editors",
-    code: <RegistryCode files={fullEditorItem.files} />,
     docs: `${ROUTES.DOCS_EDITOR}#full-setup`,
     name: "full-editor",
     title: "Full Toolbar Editor",
@@ -33,14 +22,12 @@ const SHOWCASE: BlockViewerItem[] = [
   {
     bleed: true,
     category: "Editors",
-    code: <RegistryCode files={fullBlockEditorItem.files} />,
     docs: `${ROUTES.DOCS_BLOCK_EDITOR}#full-setup`,
     name: "full-block-editor",
     title: "Full Block Editor",
   },
   {
     category: "Templates",
-    code: <RegistryCode files={simpleDocumentEditorItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/simple-document-editor`,
     name: "simple-document-editor",
     title: "Simple Document Editor",
@@ -48,21 +35,18 @@ const SHOWCASE: BlockViewerItem[] = [
   },
   {
     category: "Templates",
-    code: <RegistryCode files={commentBoxItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/comment-box`,
     name: "comment-box",
     title: "Comment Box",
   },
   {
     category: "Templates",
-    code: <RegistryCode files={emailComposerItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/email-composer`,
     name: "email-composer",
     title: "Email Composer",
   },
   {
     category: "Templates",
-    code: <RegistryCode files={collaborativeNotesItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/collaborative-notes`,
     frame: true,
     name: "collaborative-notes",
@@ -70,14 +54,12 @@ const SHOWCASE: BlockViewerItem[] = [
   },
   {
     category: "Templates",
-    code: <RegistryCode files={notePageItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/note-page`,
     name: "note-page",
     title: "Note Page",
   },
   {
     category: "Templates",
-    code: <RegistryCode files={richTextFieldItem.files} />,
     docs: `${ROUTES.DOCS_TEMPLATES}/rich-text-field`,
     name: "rich-text-field",
     title: "Rich Text Field",

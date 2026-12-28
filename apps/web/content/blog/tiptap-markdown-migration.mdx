@@ -3,13 +3,17 @@ title: "How to Migrate from tiptap-markdown to @tiptap/markdown (Tiptap v3)"
 description: "Move a Tiptap editor from the unmaintained tiptap-markdown package to the official @tiptap/markdown: new load and export calls, option mapping, custom nodes, and paste."
 date: "2026-12-09"
 author: Abdullah Mukadam
+related:
+  - shadcn-markdown-editor
+  - tiptap-json-to-html
+  - tiptap-code-block
 ---
 
 For years, `tiptap-markdown` was how you got markdown in and out of a Tiptap editor. Its README now says it won't get new releases or fixes, because Tiptap v3 ships its own extension: [`@tiptap/markdown`](https://tiptap.dev/docs/editor/markdown).
 
 The two packages do the same job with different APIs. `setContent` no longer detects markdown, `editor.storage.markdown.getMarkdown()` is gone, and custom nodes describe their markdown in a new format. Most migrations touch only a few lines, but if you miss one, markdown shows up as raw `#` and `**` characters.
 
-This guide walks through each change. The examples use plain Tiptap, and the last step shows the [editorcn Markdown extension](/docs/extensions/markdown), which wraps `@tiptap/markdown` and adds the paste and copy features the old package had.
+This guide walks through each change. The examples use plain Tiptap, and the last step shows the editorcn [Tiptap markdown extension](/docs/extensions/markdown), which wraps `@tiptap/markdown` and adds the paste and copy features the old package had.
 
 <ExtensionPreview slug="markdown" editor="toolbar" />
 

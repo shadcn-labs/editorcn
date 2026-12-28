@@ -37,8 +37,8 @@ import {
   FontSizeCard,
 } from "@/components/customization/templates-demos";
 import { PresetList } from "@/components/preset-list";
+import { TemplateShowcase } from "@/components/template-demo";
 import { TemplateGallery } from "@/components/template-gallery";
-import { TemplateShowcase } from "@/components/template-showcase";
 import {
   Accordion,
   AccordionContent,

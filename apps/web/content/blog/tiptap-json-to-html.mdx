@@ -3,6 +3,10 @@ title: "Tiptap JSON to HTML (and Back): Save and Render Editor Content"
 description: Convert Tiptap JSON to HTML and HTML to JSON with getJSON, getHTML, generateHTML and generateJSON. Learn which output to store and how to render it safely.
 date: "2026-12-20"
 author: Abdullah Mukadam
+related:
+  - tiptap-email-html
+  - tiptap-markdown-migration
+  - tiptap-code-block
 ---
 
 To turn Tiptap JSON into HTML, call `generateHTML(json, extensions)` from `@tiptap/html`. To go the other way, call `generateJSON(html, extensions)`. Inside a running editor you don't need either: `editor.getJSON()` and `editor.getHTML()` return the current document in each format, and `editor.commands.setContent()` loads either one back.

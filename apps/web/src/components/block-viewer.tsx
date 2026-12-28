@@ -19,6 +19,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { CopyButton } from "@/components/copy-button";
+import { RegistryCode } from "@/components/registry-code";
 import { TemplateDemo } from "@/components/template-demo";
 import {
   DropdownMenu,
@@ -43,7 +44,6 @@ import { cn } from "@/lib/utils";
 export interface BlockViewerItem {
   bleed?: boolean;
   category: string;
-  code: ReactNode;
   docs: string;
   frame?: boolean;
   name: string;
@@ -441,7 +441,9 @@ export const BlockViewer = ({
           {view === "preview" ? (
             <PreviewPane item={item} src={roomId && previewHref} />
           ) : (
-            <div className="p-2 sm:p-4">{item.code}</div>
+            <div className="p-2 sm:p-4">
+              <RegistryCode name={item.name} />
+            </div>
           )}
         </div>
       </div>
