@@ -7,11 +7,6 @@ import { withUtm } from "@/lib/url";
 
 const PRO_ORIGIN = "https://pro.rtecn.space";
 
-/**
- * Points a free template or extension page at the matching editorcn pro
- * template or block. `path` is the page on pro.rtecn.space, for example
- * `/docs/templates/notes-workspace`.
- */
 export const ProTemplateCard = ({
   children,
   path,

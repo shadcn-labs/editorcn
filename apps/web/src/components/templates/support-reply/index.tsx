@@ -4,7 +4,7 @@ import { RichTextEditor } from "@editorcn/editor";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
 import { LockIcon, MessageSquareTextIcon, SendIcon } from "lucide-react";
-import { Suspense, useId, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +47,6 @@ const SupportReplyInner = ({
   customer,
   onSend,
 }: SupportReplyProps) => {
-  const headingId = useId();
   const form = useRef<HTMLFormElement>(null);
   const [internal, setInternal] = useState(false);
   const internalRef = useRef(false);
@@ -118,7 +117,7 @@ const SupportReplyInner = ({
   return (
     <form
       ref={form}
-      aria-labelledby={headingId}
+      aria-label={`Reply to ${customer.name}`}
       className={cn(
         "border-border/60 bg-muted/50 flex flex-col overflow-hidden rounded-xl border p-1",
         className
@@ -127,9 +126,7 @@ const SupportReplyInner = ({
     >
       <header className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 px-1.5 pb-1">
         <fieldset className="m-0 flex min-w-0 gap-0.5 border-0 p-0">
-          <legend className="sr-only" id={headingId}>
-            Reply type
-          </legend>
+          <legend className="sr-only">Reply type</legend>
           {MODES.map((item) => (
             <button
               key={item.label}

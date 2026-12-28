@@ -1,13 +1,17 @@
 ---
-title: "Tiptap Table: Add Resizable Tables to a React Editor"
+title: "How to Add Tables to a React Rich Text Editor"
 description: Add a Tiptap table to a React editor with @tiptap/extension-table. Insert from a grid, add rows and columns, merge cells, resize, then save and render.
 date: "2026-12-20"
 author: Abdullah Mukadam
+related:
+  - tiptap-code-block
+  - tiptap-image-upload
+  - tiptap-email-html
 ---
 
 A Tiptap table comes from `@tiptap/extension-table`, which adds the table, row, header and cell nodes plus commands like `insertTable`, `addRowAfter` and `mergeCells`. What it doesn't add is any UI. There's no button to insert a table, no menu to add a column, and no styling, so a new table shows up as an invisible grid of paragraphs.
 
-This guide adds **tables to a React rich text editor** with the [editorcn Table extension](/docs/extensions/table). It wraps Tiptap's table with a Notion-style grid picker, row and column menus, resizable columns and shadcn/ui styles. Then you'll save tables, render them on a public page and style them to match your theme.
+This guide adds **tables to a React rich text editor** with the editorcn [Tiptap table extension](/docs/extensions/table). It wraps Tiptap's table with a Notion-style grid picker, row and column menus, resizable columns and shadcn/ui styles. Then you'll save tables, render them on a public page and style them to match your theme.
 
 <ExtensionPreview slug="table" editor="toolbar" />
 

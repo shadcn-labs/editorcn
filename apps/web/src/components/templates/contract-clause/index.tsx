@@ -90,7 +90,7 @@ const ContractClauseInner = ({
             >
               {missing
                 ? `${missing} of ${used.length} fields empty`
-                : `${used.length} fields filled`}
+                : `${used.length} ${used.length === 1 ? "field" : "fields"} filled`}
             </span>
           )}
         </div>

@@ -2126,7 +2126,7 @@
         "@tiptap/starter-kit@>=3.0.0 <4",
         "lucide-react@>=0.400.0 <2.0.0"
       ],
-      "description": "A Linear-style task card: a title, status and priority menus, a description editor with checklists, and checklist progress in the header. Controlled with onChange and Tiptap JSON.",
+      "description": "A Linear-style task card: a title, status and priority menus, a description editor with checklists, and checklist progress in the header. Every edit is passed to onChange, with the description as Tiptap JSON.",
       "files": [
         {
           "path": "templates/task-card/index.tsx",

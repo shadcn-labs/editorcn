@@ -8,6 +8,8 @@ export const blogSource = loader({
   source: blog.toFumadocsSource(),
 });
 
+type BlogPost = (typeof blogSource)["$inferPage"];
+
 export const getBlogPosts = () =>
   blogSource
     .getPages()
@@ -15,6 +17,15 @@ export const getBlogPosts = () =>
       (a, b) =>
         new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
     );
+
+export const getRelatedPosts = (post: BlogPost) =>
+  post.data.related.map((slug) => {
+    const related = blogSource.getPage([slug]);
+    if (!related) {
+      throw new Error(`Unknown related post "${slug}" in ${post.url}`);
+    }
+    return related;
+  });
 
 export const formatPostDate = (date: string) =>
   new Date(date).toLocaleDateString("en-US", {

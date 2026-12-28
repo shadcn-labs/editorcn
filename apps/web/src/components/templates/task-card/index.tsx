@@ -5,7 +5,7 @@ import type { JSONContent } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
 import { CheckIcon } from "lucide-react";
-import { Suspense, useId, useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -83,7 +83,6 @@ const TaskCardInner = ({
   onChange,
   placeholder = "Add a description, or a checklist with [ ]…",
 }: TaskCardProps) => {
-  const headingId = useId();
   const [title, setTitle] = useState(initialTask?.title ?? "");
   const [status, setStatus] = useState(initialTask?.status ?? "todo");
   const [priority, setPriority] = useState(initialTask?.priority ?? "none");
@@ -121,7 +120,7 @@ const TaskCardInner = ({
 
   return (
     <article
-      aria-labelledby={headingId}
+      aria-label={title.trim() || "Task"}
       className={cn(
         "border-border/60 bg-muted/50 flex flex-col overflow-hidden rounded-xl border p-1",
         className
@@ -156,7 +155,6 @@ const TaskCardInner = ({
             <textarea
               aria-label="Title"
               className="placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none overflow-hidden bg-transparent text-lg leading-snug font-semibold outline-none"
-              id={headingId}
               onChange={(event) => {
                 const next = event.target.value.replaceAll("\n", " ");
                 setTitle(next);
