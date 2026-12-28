@@ -2,16 +2,23 @@ import type { Metadata } from "next";
 
 import { TemplateDemo } from "@/components/template-demo";
 
-export const metadata: Metadata = {
-  robots: { index: false },
-  title: "Template preview",
+interface PreviewPageProps {
+  params: Promise<{ name: string }>;
+}
+
+export const generateMetadata = async ({
+  params,
+}: PreviewPageProps): Promise<Metadata> => {
+  const { name } = await params;
+
+  return {
+    alternates: { canonical: `/preview/${name}` },
+    robots: { index: false },
+    title: "Template preview",
+  };
 };
 
-const PreviewPage = async ({
-  params,
-}: {
-  params: Promise<{ name: string }>;
-}) => {
+const PreviewPage = async ({ params }: PreviewPageProps) => {
   const { name } = await params;
 
   return (
