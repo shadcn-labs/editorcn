@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { BlockEditorPreview } from "@/components/block-editor-preview";
 import { CollaborativeNotesDemo } from "@/components/collaborative-notes-demo";
 import { EditorPreview } from "@/components/editor-preview";
+import { RegistryCode } from "@/components/registry-code";
 import { CommentBox } from "@/components/templates/comment-box";
 import { EmailComposer } from "@/components/templates/email-composer";
 import { NotePage } from "@/components/templates/note-page";
@@ -320,13 +321,7 @@ const usePreviewHref = (name: string) => {
   return `/preview/${name}${search}`;
 };
 
-export const TemplateTabs = ({
-  code,
-  name,
-}: {
-  code: React.ReactNode;
-  name: TemplateName;
-}) => {
+export const TemplateShowcase = ({ name }: { name: TemplateName }) => {
   const previewHref = usePreviewHref(name);
   return (
     <Tabs defaultValue="preview" className="mt-6">
@@ -348,7 +343,7 @@ export const TemplateTabs = ({
         </div>
       </TabsContent>
       <TabsContent value="code" className="pt-4">
-        {code}
+        <RegistryCode name={name} />
       </TabsContent>
     </Tabs>
   );
