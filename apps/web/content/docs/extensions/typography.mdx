@@ -1,0 +1,102 @@
+---
+title: Typography
+seoTitle: "Tiptap Smart Typography: Curly Quotes, Dashes and Arrows"
+description: "Turn straight quotes, double hyphens, arrows and symbols into curly quotes, em dashes, → and © as you type in a Tiptap editor, with every rule on its own switch."
+---
+
+Typing `"quotes"`, `--` or `->` in most editors leaves plain ASCII. Google Docs, Notion and Word turn these into proper typographic characters as you type, and the Typography extension does the same:
+
+| You type                        | You get               |
+| ------------------------------- | --------------------- |
+| `"quotes"` and `'quotes'`       | “quotes” and ‘quotes’ |
+| `don't`                         | don’t                 |
+| `--`                            | —                     |
+| `...`                           | …                     |
+| `->`, `<-`, `=>`                | →, ←, ⇒               |
+| `(c)`, `(r)`, `(tm)`            | ©, ®, ™               |
+| `1/2`, `1/4`, `3/4` and a space | ½, ¼, ¾               |
+| `!=`, `<=`, `>=`                | ≠, ≤, ≥               |
+
+- Press `Backspace` straight after a change to get the characters you typed back.
+- Nothing changes inside code blocks or inline code.
+- Typing `---` on an empty line still inserts a horizontal rule.
+
+<ExtensionPreview slug="typography" editor="toolbar" />
+
+## Installation
+
+```bash
+npx shadcn@latest add @editorcn/typography
+```
+
+This installs `extensions/typography` and `extensions/core/`.
+
+To install the files manually instead, install these packages and copy the `typography` folder from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src):
+
+```bash
+npm install @tiptap/core @tiptap/pm
+```
+
+## Usage
+
+Add `Typography` to the extensions. It works the same way in `@editorcn/editor` and `@editorcn/block-editor`:
+
+```tsx
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { Typography } from "@/components/extensions/typography";
+
+const editor = useEditor({
+  immediatelyRender: false,
+  extensions: [StarterKit, Typography],
+});
+```
+
+The [Full Toolbar Editor](/docs/editor#full-setup) and the [Full Block Editor](/docs/block-editor#full-setup) include it.
+
+<ExtensionPreview slug="typography" editor="block" />
+
+## Settings
+
+Every rule is on by default. Set a rule to `false` to turn it off:
+
+```tsx
+Typography.configure({
+  quotes: false,
+  fractions: false,
+});
+```
+
+| Option                | Replaces                                                   |
+| --------------------- | ---------------------------------------------------------- |
+| `quotes`              | `"` with “ or ”, `'` with ‘ or ’, and apostrophes with ’   |
+| `emDash`              | `--` with —                                                |
+| `ellipsis`            | `...` with …                                               |
+| `rightArrow`          | `->` with →                                                |
+| `leftArrow`           | `<-` with ←                                                |
+| `doubleRightArrow`    | `=>` with ⇒                                                |
+| `copyright`           | `(c)` with ©                                               |
+| `registeredTrademark` | `(r)` with ®                                               |
+| `trademark`           | `(tm)` with ™                                              |
+| `fractions`           | `1/2`, `1/4` and `3/4` followed by a space with ½, ¼ and ¾ |
+| `notEqual`            | `!=` with ≠                                                |
+| `lessThanOrEqual`     | `<=` with ≤                                                |
+| `greaterThanOrEqual`  | `>=` with ≥                                                |
+
+A quote opens at the start of a line or after a space, a bracket or another opening quote, and closes everywhere else. `(c)`, `(r)` and `(tm)` match in any case.
+
+`TYPOGRAPHY_RULES` lists every option name, which helps when you build a settings screen:
+
+```tsx
+import {
+  Typography,
+  TYPOGRAPHY_RULES,
+} from "@/components/extensions/typography";
+
+const off = new Set(["fractions"]);
+
+Typography.configure(
+  Object.fromEntries(TYPOGRAPHY_RULES.map((rule) => [rule, !off.has(rule)]))
+);
+```

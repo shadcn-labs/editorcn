@@ -26,6 +26,7 @@ import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
 import { DocumentOutline } from "@editorcn/extensions/table-of-contents";
 import { TableOfContents } from "@editorcn/extensions/table-of-contents/table-of-contents";
 import { Toggle } from "@editorcn/extensions/toggle";
+import { Typography } from "@editorcn/extensions/typography";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
 import { Placeholder } from "@tiptap/extension-placeholder";
@@ -116,6 +117,7 @@ const FullBlockEditorInner = ({
       ImagePlaceholder,
       Markdown.configure({ pasteMarkdown: true }),
       PasteCleanup,
+      Typography,
       Mention.configure({
         debounce: 0,
         heading: "People",

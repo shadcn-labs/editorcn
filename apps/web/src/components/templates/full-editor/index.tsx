@@ -24,6 +24,7 @@ import { Mermaid } from "@editorcn/extensions/mermaid";
 import { PasteCleanup } from "@editorcn/extensions/paste-cleanup";
 import { Table } from "@editorcn/extensions/table";
 import { TableHoverOverlay } from "@editorcn/extensions/table-hover-overlay";
+import { Typography } from "@editorcn/extensions/typography";
 import { CharacterCount } from "@tiptap/extension-character-count";
 import { Color } from "@tiptap/extension-color";
 import { Highlight } from "@tiptap/extension-highlight";
@@ -101,6 +102,7 @@ const FullEditorInner = ({
       ImagePlaceholder,
       Markdown.configure({ pasteMarkdown: true }),
       PasteCleanup,
+      Typography,
       Mention.configure({
         debounce: 0,
         heading: "People",
