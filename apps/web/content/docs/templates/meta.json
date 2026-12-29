@@ -3,9 +3,12 @@
   "pages": [
     "collaborative-notes",
     "comment-box",
+    "contract-clause",
     "email-composer",
     "note-page",
     "rich-text-field",
-    "simple-document-editor"
+    "simple-document-editor",
+    "support-reply",
+    "task-card"
   ]
 }

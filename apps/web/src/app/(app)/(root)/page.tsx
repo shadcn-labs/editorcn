@@ -64,6 +64,24 @@ const SHOWCASE: BlockViewerItem[] = [
     name: "rich-text-field",
     title: "Rich Text Field",
   },
+  {
+    category: "Templates",
+    docs: `${ROUTES.DOCS_TEMPLATES}/task-card`,
+    name: "task-card",
+    title: "Task Card",
+  },
+  {
+    category: "Templates",
+    docs: `${ROUTES.DOCS_TEMPLATES}/contract-clause`,
+    name: "contract-clause",
+    title: "Contract Clause",
+  },
+  {
+    category: "Templates",
+    docs: `${ROUTES.DOCS_TEMPLATES}/support-reply`,
+    name: "support-reply",
+    title: "Support Reply",
+  },
 ];
 
 export const HomePage = () => (

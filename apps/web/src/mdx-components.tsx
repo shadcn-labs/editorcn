@@ -37,6 +37,7 @@ import {
   FontSizeCard,
 } from "@/components/customization/templates-demos";
 import { PresetList } from "@/components/preset-list";
+import { ProTemplateCard } from "@/components/pro-template-card";
 import { TemplateShowcase } from "@/components/template-demo";
 import { TemplateGallery } from "@/components/template-gallery";
 import {
@@ -149,6 +150,7 @@ export const mdxComponents = {
     />
   ),
   PresetList,
+  ProTemplateCard,
   StaticRendererDemo,
   Step: ({ className, children, ...props }: React.ComponentProps<"h3">) => (
     <h3

@@ -1,0 +1,7 @@
+{
+  "name": "task-card",
+  "type": "registry:block",
+  "title": "Task Card",
+  "description": "A Linear-style task card: a title, status, priority, assignee and label menus, a description editor with checklists, and checklist progress in the header. Every edit is passed to onChange, with the description as Tiptap JSON.",
+  "dependencies": ["@tiptap/pm"]
+}

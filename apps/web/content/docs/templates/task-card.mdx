@@ -1,0 +1,84 @@
+---
+title: Task Card
+seoTitle: "Tiptap Task Card Template for React and shadcn/ui"
+description: "A free Linear-style task card for React, built on Tiptap and shadcn/ui: status, priority, assignee and label menus, and a description with checklists."
+---
+
+A task or issue card for a project tracker, a bug tracker or a to-do app. It has a title, **Status**, **Priority**, **Assignee** and **Labels** menus in the style of Linear, and a description editor with bold, italic, code, links, lists and checklists. Type `[ ]` at the start of a line, or press the checklist button, to add a checklist item. The header shows how many items are done.
+
+<TemplateShowcase name="task-card" />
+
+<ProTemplateCard
+  path="/docs/templates/issue-tracker"
+  title="Linear clone template"
+>
+  The Issue Tracker template puts cards like this in a full app, with projects,
+  labels, issues grouped by status, sub-issues, comments and an activity feed.
+</ProTemplateCard>
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/task-card.json"
+```
+
+The CLI installs the template, the [editor](/docs/editor) and the Tiptap packages it needs. Your project needs Tailwind CSS and shadcn/ui; see the [template requirements](/docs/templates#requirements).
+
+## Usage
+
+`onChange` receives the whole task on every edit: `{ title, status, priority, assigneeId, labelIds, description }`, with the description as Tiptap JSON.
+
+```tsx
+"use client";
+
+import { TaskCard } from "@/components/templates/task-card";
+
+export const IssueCard = ({ issue, team }: IssueCardProps) => (
+  <TaskCard
+    key={issue.id}
+    id={issue.key}
+    initialTask={issue}
+    labels={[
+      { color: "#f43f5e", id: "bug", name: "Bug" },
+      { color: "#8b5cf6", id: "checkout", name: "Checkout" },
+    ]}
+    onChange={(task) => saveIssue(issue.id, task)}
+    people={team}
+  />
+);
+```
+
+`initialTask` is only read when the card mounts, so give it a `key` to show another issue in the same place.
+
+`people` is a list of `{ id, name, avatar }`. The Assignee and Labels menus only show when you pass `people` and `labels`.
+
+Status is one of `backlog`, `todo`, `in-progress` and `done`. Priority is one of `none`, `low`, `medium`, `high` and `urgent`. Change the labels, icons and colors in `STATUSES` and `PRIORITIES` in `utils.ts`.
+
+## Show the description
+
+Render the saved description with the [Static Renderer](/docs/static-renderer) (`npx shadcn@latest add @editorcn/static-renderer`) and the template's `TASK_EXTENSIONS`, for example in a list of tasks.
+
+```tsx
+import { StaticRenderer } from "@/components/static-renderer";
+import { TASK_EXTENSIONS } from "@/components/templates/task-card/utils";
+
+export const Description = ({ task }: { task: Task }) => (
+  <StaticRenderer content={task.description} extensions={TASK_EXTENSIONS} />
+);
+```
+
+## Props
+
+| Prop          | Type            | Description                                     |
+| ------------- | --------------- | ----------------------------------------------- |
+| `id`          | `string`        | Short id in the header, like `ENG-142`          |
+| `initialTask` | `Partial<Task>` | Starting values for any part of the task        |
+| `people`      | `TaskPerson[]`  | People to assign, as `{ id, name, avatar }`     |
+| `labels`      | `TaskLabel[]`   | Labels to choose from, as `{ id, name, color }` |
+| `onChange`    | `function`      | Gets the whole task on every edit               |
+| `placeholder` | `string`        | Shown when the description is empty             |
+| `className`   | `string`        | Outer container classes                         |
+
+## More templates
+
+<TemplateGallery exclude="task-card" />
