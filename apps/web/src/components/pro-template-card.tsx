@@ -31,7 +31,7 @@ export const ProTemplateCard = ({
               editorcn pro
             </span>
           </span>
-          <p className="text-sm text-muted-foreground">{children}</p>
+          <div className="text-sm text-muted-foreground">{children}</div>
         </div>
       </div>
       <a
