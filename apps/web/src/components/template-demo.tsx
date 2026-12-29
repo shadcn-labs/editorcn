@@ -309,6 +309,30 @@ const DEMO_TASK = {
   type: "doc",
 };
 
+const DEMO_PEOPLE = [
+  {
+    avatar: photo("1500648767791-00dcc994a43e"),
+    id: "leo",
+    name: "Leo Fischer",
+  },
+  {
+    avatar: photo("1438761681033-6461ffad8d80"),
+    id: "priya",
+    name: "Priya Raman",
+  },
+  {
+    avatar: photo("1507003211169-0a1dd7228f2d"),
+    id: "daniel",
+    name: "Daniel Ortiz",
+  },
+];
+
+const DEMO_LABELS = [
+  { color: "#f43f5e", id: "bug", name: "Bug" },
+  { color: "#8b5cf6", id: "checkout", name: "Checkout" },
+  { color: "#0ea5e9", id: "safari", name: "Safari" },
+];
+
 const DEMO_CANNED = [
   {
     id: "refund",
@@ -397,7 +421,15 @@ const DEMOS = {
     <SupportReply
       cannedReplies={DEMO_CANNED}
       className={className ?? "mx-auto max-w-2xl"}
-      customer={{ email: "maya@northwind.com", name: "Maya Lindqvist" }}
+      customer={{
+        avatar: photo("1494790108377-be9c29b29330"),
+        email: "maya@northwind.com",
+        name: "Maya Lindqvist",
+      }}
+      lastMessage={{
+        text: "I was charged twice for my December invoice. Could you refund the second payment?",
+        time: "12 minutes ago",
+      }}
       onSend={({ internal }) => {
         toast.success(internal ? "Note added" : "Reply sent to Maya");
       }}
@@ -405,14 +437,18 @@ const DEMOS = {
   ),
   "task-card": (className?: string) => (
     <TaskCard
-      className={className ?? "mx-auto max-w-2xl"}
+      className={className ?? "mx-auto max-w-3xl"}
       id="ENG-142"
       initialTask={{
+        assigneeId: "leo",
         description: DEMO_TASK,
+        labelIds: ["bug", "checkout"],
         priority: "high",
         status: "in-progress",
         title: "Cart is cleared after signing in on Safari",
       }}
+      labels={DEMO_LABELS}
+      people={DEMO_PEOPLE}
     />
   ),
 };

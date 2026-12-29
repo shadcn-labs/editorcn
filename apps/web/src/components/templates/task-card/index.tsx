@@ -4,94 +4,81 @@ import { RichTextEditor } from "@editorcn/editor";
 import type { JSONContent } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
-import { CheckIcon } from "lucide-react";
 import { Suspense, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 
+import { Properties } from "./properties";
 import { Toolbar } from "./toolbar";
 import type { Task, TaskCardProps } from "./types";
-import {
-  ITEM,
-  PRIORITIES,
-  STATUSES,
-  TASK_EXTENSIONS,
-  countChecklist,
-} from "./utils";
+import { TASK_EXTENSIONS, countChecklist } from "./utils";
 
 import "@editorcn/editor/style.css";
 
-const PropertyMenu = <T extends string>({
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  label: string;
-  onChange: (value: T) => void;
-  options: {
-    className: string;
-    Icon: React.ComponentType<{ className?: string }>;
-    label: string;
-    value: T;
-  }[];
-  value: T;
-}) => {
-  const current =
-    options.find((option) => option.value === value) ?? options[0];
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={`${label}: ${current.label}`}
-          className="h-7 gap-1.5 rounded-md px-2 text-xs font-medium shadow-none"
-          size="sm"
-          variant="outline"
-        >
-          <current.Icon className={cn("size-3.5", current.className)} />
-          {current.label}
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-40 p-1">
-        {options.map((option) => (
-          <DropdownMenuItem
-            key={option.value}
-            className={ITEM}
-            onClick={() => onChange(option.value)}
-          >
-            <option.Icon className={option.className} />
-            {option.label}
-            {option.value === value && <CheckIcon className="ml-auto" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-};
+const RADIUS = 6;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const Progress = ({ done, total }: { done: number; total: number }) => (
+  <span className="text-muted-foreground flex items-center gap-1.5 text-xs tabular-nums">
+    <svg aria-hidden className="size-4 -rotate-90" viewBox="0 0 16 16">
+      <circle
+        className="stroke-border"
+        cx="8"
+        cy="8"
+        fill="none"
+        r={RADIUS}
+        strokeWidth="2.5"
+      />
+      <circle
+        className={cn(
+          "transition-[stroke-dashoffset] duration-200 ease-out motion-reduce:transition-none",
+          done === total ? "stroke-emerald-500" : "stroke-primary"
+        )}
+        cx="8"
+        cy="8"
+        fill="none"
+        r={RADIUS}
+        strokeDasharray={CIRCUMFERENCE}
+        strokeDashoffset={CIRCUMFERENCE * (1 - done / total)}
+        strokeWidth="2.5"
+      />
+    </svg>
+    {done} of {total} done
+  </span>
+);
+
+const CONTENT = [
+  "[&_.ProseMirror]:min-h-40!",
+  "[&_.ProseMirror]:px-5!",
+  "[&_.ProseMirror]:pt-2!",
+  "[&_.ProseMirror]:pb-4!",
+  "[&_.ProseMirror]:text-base",
+  "sm:[&_.ProseMirror]:text-sm",
+  "[&_.rte-task-list]:my-3!",
+  "[&_.rte-task-list]:pl-0!",
+  "[&_.rte-task-list_li]:my-0!",
+  "[&_.rte-task-list_li]:py-0.5!",
+  "[&_.rte-task-list_p]:my-0!",
+].join(" ");
 
 const TaskCardInner = ({
   className,
   id,
   initialTask,
+  labels = [],
   onChange,
+  people = [],
   placeholder = "Add a description, or a checklist with [ ]…",
 }: TaskCardProps) => {
-  const [title, setTitle] = useState(initialTask?.title ?? "");
-  const [status, setStatus] = useState(initialTask?.status ?? "todo");
-  const [priority, setPriority] = useState(initialTask?.priority ?? "none");
-  const [checklist, setChecklist] = useState({ done: 0, total: 0 });
-  const task = useRef<Omit<Task, "description">>({
+  const [task, setTask] = useState<Omit<Task, "description">>({
+    assigneeId: initialTask?.assigneeId ?? null,
+    labelIds: initialTask?.labelIds ?? [],
     priority: initialTask?.priority ?? "none",
     status: initialTask?.status ?? "todo",
     title: initialTask?.title ?? "",
   });
+  const latest = useRef(task);
+  const [checklist, setChecklist] = useState({ done: 0, total: 0 });
 
   const editor = useEditor({
     content: initialTask?.description ?? "",
@@ -101,65 +88,49 @@ const TaskCardInner = ({
     onUpdate: ({ editor: e }) => {
       const description = structuredClone(e.getJSON()) as JSONContent;
       setChecklist(countChecklist(description));
-      onChange?.({ ...task.current, description });
+      onChange?.({ ...latest.current, description });
     },
     shouldRerenderOnTransaction: false,
   });
 
   const update = (patch: Partial<Omit<Task, "description">>) => {
-    task.current = { ...task.current, ...patch };
+    latest.current = { ...latest.current, ...patch };
+    setTask(latest.current);
     if (editor && !editor.isDestroyed) {
       onChange?.({
-        ...task.current,
+        ...latest.current,
         description: structuredClone(editor.getJSON()) as JSONContent,
       });
     }
   };
 
-  const progress = checklist.total ? checklist.done / checklist.total : 0;
-
   return (
     <article
-      aria-label={title.trim() || "Task"}
+      aria-label={task.title.trim() || "Task"}
       className={cn(
-        "border-border/60 bg-muted/50 flex flex-col overflow-hidden rounded-xl border p-1",
+        "border-border/60 bg-muted/50 @container flex flex-col overflow-hidden rounded-[14px] border p-[3px]",
         className
       )}
     >
-      <header className="flex min-h-9 shrink-0 items-center justify-between gap-2 px-2.5 pb-1">
-        <span className="text-muted-foreground font-mono text-xs">
-          {id ?? "Task"}
-        </span>
-        {checklist.total > 0 && (
-          <span className="bg-background border-border/60 text-muted-foreground flex items-center gap-2 rounded-full border px-2 py-0.5 text-xs tabular-nums">
-            <span
-              aria-hidden
-              className="bg-muted relative h-1.5 w-10 overflow-hidden rounded-full"
-            >
-              <span
-                className="bg-primary absolute inset-y-0 left-0 rounded-full transition-[width]"
-                style={{ width: `${progress * 100}%` }}
-              />
-            </span>
-            {checklist.done}/{checklist.total}
-          </span>
-        )}
-      </header>
       <RichTextEditor
         className="flex min-h-0 flex-1 flex-col rounded-none! border-0! bg-transparent!"
         editor={editor}
         variant="compact"
       >
-        <div className="border-border/60 bg-card dark:bg-background/60 flex min-h-0 flex-1 flex-col rounded-lg border">
-          <div className="flex flex-col gap-3 px-4 pt-4">
+        <header className="flex h-10 shrink-0 items-center justify-between gap-2 pr-3 pl-5">
+          <span className="text-muted-foreground font-mono text-xs">
+            {id ?? "Task"}
+          </span>
+          {checklist.total > 0 && <Progress {...checklist} />}
+        </header>
+        <div className="border-border/60 bg-card dark:bg-background/60 flex min-h-0 flex-1 flex-col rounded-[10px] border shadow-xs @xl:flex-row dark:shadow-none">
+          <div className="flex min-w-0 flex-1 flex-col">
             <textarea
               aria-label="Title"
-              className="placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none overflow-hidden bg-transparent text-lg leading-snug font-semibold outline-none"
-              onChange={(event) => {
-                const next = event.target.value.replaceAll("\n", " ");
-                setTitle(next);
-                update({ title: next });
-              }}
+              className="placeholder:text-muted-foreground/60 field-sizing-content w-full shrink-0 resize-none overflow-hidden bg-transparent px-5 pt-5 text-lg leading-snug font-semibold tracking-tight outline-none"
+              onChange={(event) =>
+                update({ title: event.target.value.replaceAll("\n", " ") })
+              }
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.nativeEvent.isComposing) {
                   event.preventDefault();
@@ -168,34 +139,20 @@ const TaskCardInner = ({
               }}
               placeholder="Task title"
               rows={1}
-              value={title}
+              value={task.title}
             />
-            <div className="flex flex-wrap items-center gap-1.5">
-              <PropertyMenu
-                label="Status"
-                onChange={(next) => {
-                  setStatus(next);
-                  update({ status: next });
-                }}
-                options={STATUSES}
-                value={status}
-              />
-              <PropertyMenu
-                label="Priority"
-                onChange={(next) => {
-                  setPriority(next);
-                  update({ priority: next });
-                }}
-                options={PRIORITIES}
-                value={priority}
-              />
+            <RichTextEditor.Content className={CONTENT} />
+            <div className="mt-auto px-3 pb-2">
+              <Toolbar />
             </div>
           </div>
-          <RichTextEditor.Content className="[&_.ProseMirror]:min-h-32! [&_.ProseMirror]:px-4! [&_.ProseMirror]:py-3! [&_.ProseMirror]:text-base sm:[&_.ProseMirror]:text-sm" />
+          <Properties
+            labels={labels}
+            onChange={update}
+            people={people}
+            task={task}
+          />
         </div>
-        <footer className="flex shrink-0 items-center gap-2 px-0.5 pt-1">
-          <Toolbar />
-        </footer>
       </RichTextEditor>
     </article>
   );
@@ -209,4 +166,11 @@ export const TaskCard = (props: TaskCardProps) => (
   </Suspense>
 );
 
-export type { Task, TaskCardProps, TaskPriority, TaskStatus } from "./types";
+export type {
+  Task,
+  TaskCardProps,
+  TaskLabel,
+  TaskPerson,
+  TaskPriority,
+  TaskStatus,
+} from "./types";

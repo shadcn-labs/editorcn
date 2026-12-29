@@ -11,8 +11,10 @@ export const STARTER_KIT = StarterKit.configure({
   link: false,
 });
 
-export const FIELD_CLASS =
-  "rounded-md bg-amber-500/15 px-1 py-px font-medium text-amber-700 dark:text-amber-400";
+export const FIELD_CLASS = [
+  "rounded-[5px] border border-dashed border-amber-500/50 bg-amber-500/10 px-1 py-px font-medium text-amber-800 dark:text-amber-300",
+  "data-filled:border-solid data-filled:border-border data-filled:bg-muted data-filled:text-foreground dark:data-filled:text-foreground",
+].join(" ");
 
 export const CLAUSE_EXTENSIONS = [STARTER_KIT];
 

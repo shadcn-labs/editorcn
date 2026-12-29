@@ -11,6 +11,7 @@ export interface CannedReply {
 }
 
 export interface Customer {
+  avatar?: string;
   email?: string;
   name: string;
 }
@@ -25,5 +26,7 @@ export interface SupportReplyProps {
   cannedReplies?: CannedReply[];
   className?: string;
   customer: Customer;
+  /** The message being answered, shown above the reply. */
+  lastMessage?: { text: string; time?: string };
   onSend?: (message: SupportMessage) => Promise<void> | void;
 }

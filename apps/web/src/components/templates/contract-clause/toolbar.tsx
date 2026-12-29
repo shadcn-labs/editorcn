@@ -13,16 +13,14 @@ import {
 
 import type { ClauseField } from "./types";
 
-// Quiet ghost buttons on the gray footer: size-8 squares, size-4 icons, and a
-// plain white fill for hover and the active format instead of a tinted ring.
 const BUTTONS = [
-  "[&_.rte-controls-group>button]:size-8!",
+  "[&_.rte-controls-group>button]:size-7!",
   "[&_.rte-controls-group>button]:rounded-md!",
-  "[&_.rte-controls-group>button:hover]:bg-background!",
-  "[&_.rte-controls-group>button[aria-pressed=true]]:bg-background!",
+  "[&_.rte-controls-group>button:hover]:bg-muted!",
+  "[&_.rte-controls-group>button[aria-pressed=true]]:bg-muted!",
   "[&_.rte-controls-group>button[aria-pressed=true]]:text-foreground!",
   "[&_.rte-controls-group>button[aria-pressed=true]]:shadow-none!",
-  "[&_.rte-controls-group>button[data-state=on]]:bg-background!",
+  "[&_.rte-controls-group>button[data-state=on]]:bg-muted!",
   "[&_.rte-controls-group>button[data-state=on]]:text-foreground!",
   "[&_.rte-controls-group>button[data-state=on]]:shadow-none!",
   "[&_.rte-editor-icon]:size-4!",
@@ -35,7 +33,7 @@ const InsertField = ({ fields }: { fields: ClauseField[] }) => {
   const { editor } = useRichTextEditorContext();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="text-muted-foreground hover:bg-background hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium">
+      <DropdownMenuTrigger className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
         <BracesIcon className="size-4" />
         Insert field
       </DropdownMenuTrigger>

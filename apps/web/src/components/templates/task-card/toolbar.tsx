@@ -6,16 +6,14 @@ import { ListChecksIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-// Quiet ghost buttons on the gray footer: size-8 squares, size-4 icons, and a
-// plain white fill for hover and the active format instead of a tinted ring.
 const BUTTONS = [
-  "[&_.rte-controls-group>button]:size-8!",
+  "[&_.rte-controls-group>button]:size-7!",
   "[&_.rte-controls-group>button]:rounded-md!",
-  "[&_.rte-controls-group>button:hover]:bg-background!",
-  "[&_.rte-controls-group>button[aria-pressed=true]]:bg-background!",
+  "[&_.rte-controls-group>button:hover]:bg-muted!",
+  "[&_.rte-controls-group>button[aria-pressed=true]]:bg-muted!",
   "[&_.rte-controls-group>button[aria-pressed=true]]:text-foreground!",
   "[&_.rte-controls-group>button[aria-pressed=true]]:shadow-none!",
-  "[&_.rte-controls-group>button[data-state=on]]:bg-background!",
+  "[&_.rte-controls-group>button[data-state=on]]:bg-muted!",
   "[&_.rte-controls-group>button[data-state=on]]:text-foreground!",
   "[&_.rte-controls-group>button[data-state=on]]:shadow-none!",
   "[&_.rte-editor-icon]:size-4!",
@@ -33,8 +31,8 @@ const ChecklistButton = () => {
       aria-label="Checklist"
       aria-pressed={active}
       className={cn(
-        "text-muted-foreground hover:bg-background hover:text-foreground inline-flex size-8 items-center justify-center rounded-md",
-        active && "bg-background text-foreground"
+        "text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 inline-flex size-7 items-center justify-center rounded-md outline-none focus-visible:ring-2",
+        active && "bg-muted text-foreground"
       )}
       onClick={() => editor?.chain().focus().toggleTaskList().run()}
       onMouseDown={(event) => event.preventDefault()}

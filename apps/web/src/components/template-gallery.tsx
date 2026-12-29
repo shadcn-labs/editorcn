@@ -62,7 +62,7 @@ const TEMPLATES = [
   },
   {
     description:
-      "A Linear-style task card with status and priority menus, a description with checklists, and checklist progress.",
+      "A Linear-style task card with status, priority, assignee and label menus, a description with checklists, and checklist progress.",
     name: "task-card",
     tags: ["Checklist", "Status", "Priority"],
     title: "Task Card",

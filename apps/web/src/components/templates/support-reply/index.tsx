@@ -6,6 +6,7 @@ import { useEditor } from "@tiptap/react";
 import { LockIcon, MessageSquareTextIcon, SendIcon } from "lucide-react";
 import { Suspense, useRef, useState } from "react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,7 +23,6 @@ import { ITEM, STARTER_KIT, cannedToContent } from "./utils";
 
 import "@editorcn/editor/style.css";
 
-// Quiet ghost buttons on the gray footer, as in the other templates.
 const BUTTONS = [
   "[&_.rte-controls-group>button]:size-8!",
   "[&_.rte-controls-group>button]:rounded-md!",
@@ -45,6 +45,7 @@ const SupportReplyInner = ({
   cannedReplies = [],
   className,
   customer,
+  lastMessage,
   onSend,
 }: SupportReplyProps) => {
   const form = useRef<HTMLFormElement>(null);
@@ -119,19 +120,35 @@ const SupportReplyInner = ({
       ref={form}
       aria-label={`Reply to ${customer.name}`}
       className={cn(
-        "border-border/60 bg-muted/50 flex flex-col overflow-hidden rounded-xl border p-1",
+        "border-border/60 bg-muted/50 flex flex-col overflow-hidden rounded-[14px] border p-[3px]",
         className
       )}
       onSubmit={send}
     >
-      <header className="flex min-h-9 shrink-0 flex-wrap items-center justify-between gap-2 px-1.5 pb-1">
-        <fieldset className="m-0 flex min-w-0 gap-0.5 border-0 p-0">
+      <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-1.5 pr-1.5 pl-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar className="size-7">
+            {customer.avatar && <AvatarImage alt="" src={customer.avatar} />}
+            <AvatarFallback className="text-xs font-medium">
+              {customer.name.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[13px] font-medium">{customer.name}</p>
+            {customer.email && (
+              <p className="text-muted-foreground truncate text-xs">
+                {customer.email}
+              </p>
+            )}
+          </div>
+        </div>
+        <fieldset className="bg-muted dark:bg-background m-0 flex min-w-0 rounded-lg border-0 p-0.5">
           <legend className="sr-only">Reply type</legend>
           {MODES.map((item) => (
             <button
               key={item.label}
               aria-pressed={item.internal === internal}
-              className="text-muted-foreground hover:bg-background hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium aria-pressed:shadow-xs"
+              className="text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:border-border/60 focus-visible:ring-ring/50 dark:aria-pressed:bg-accent inline-flex h-7 items-center gap-1.5 rounded-md border border-transparent px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 motion-reduce:transition-none aria-pressed:shadow-[0_1px_2px_rgb(0_0_0/0.06)] dark:aria-pressed:shadow-none"
               onClick={() => switchMode(item.internal)}
               type="button"
             >
@@ -140,25 +157,6 @@ const SupportReplyInner = ({
             </button>
           ))}
         </fieldset>
-        {error ? (
-          <p
-            className="rounded-full bg-rose-500/10 px-2 py-0.5 text-xs font-medium text-rose-700 dark:text-rose-400"
-            role="alert"
-          >
-            Couldn’t send. Try again.
-          </p>
-        ) : (
-          <p className="text-muted-foreground truncate px-1 text-xs">
-            {internal ? (
-              "Only your team sees notes"
-            ) : (
-              <>
-                To <span className="text-foreground">{customer.name}</span>
-                {customer.email && ` · ${customer.email}`}
-              </>
-            )}
-          </p>
-        )}
       </header>
       <RichTextEditor
         className="flex min-h-0 flex-1 flex-col rounded-none! border-0! bg-transparent!"
@@ -166,17 +164,34 @@ const SupportReplyInner = ({
         editor={editor}
         variant="compact"
       >
-        <div
-          className={cn(
-            "flex min-h-0 flex-1 flex-col rounded-lg border transition-colors",
-            internal
-              ? "border-amber-500/30 bg-amber-50 dark:bg-amber-500/10"
-              : "border-border/60 bg-card dark:bg-background/60"
+        <div className="border-border/60 bg-card dark:bg-background/60 flex min-h-0 flex-1 flex-col overflow-hidden rounded-[10px] border shadow-xs dark:shadow-none">
+          {lastMessage && (
+            <div className="border-border/60 border-b px-4 py-3">
+              <p className="text-muted-foreground text-xs">
+                {customer.name} wrote
+                {lastMessage.time && ` · ${lastMessage.time}`}
+              </p>
+              <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">
+                {lastMessage.text}
+              </p>
+            </div>
           )}
-        >
-          <RichTextEditor.Content className="[&_.ProseMirror]:min-h-32! [&_.ProseMirror]:px-4! [&_.ProseMirror]:py-3! [&_.ProseMirror]:text-base [&_.ProseMirror]:leading-relaxed sm:[&_.ProseMirror]:text-sm" />
+          <div
+            className={cn(
+              "flex flex-1 flex-col transition-colors motion-reduce:transition-none",
+              internal && "bg-amber-500/8"
+            )}
+          >
+            {internal && (
+              <p className="flex items-center gap-1.5 px-4 pt-3 text-xs font-medium text-amber-800 dark:text-amber-300">
+                <LockIcon className="size-3" />
+                Only your team sees this note
+              </p>
+            )}
+            <RichTextEditor.Content className="[&_.ProseMirror]:min-h-32! [&_.ProseMirror]:px-4! [&_.ProseMirror]:py-3! [&_.ProseMirror]:text-base [&_.ProseMirror]:leading-relaxed sm:[&_.ProseMirror]:text-sm" />
+          </div>
         </div>
-        <footer className="@container flex shrink-0 items-center gap-2 px-0.5 pt-1">
+        <footer className="@container flex shrink-0 items-center gap-2 p-1.5">
           <div className={`flex min-w-0 items-center ${BUTTONS}`}>
             <RichTextEditor.ControlsGroup className="max-sm:hidden!">
               <RichTextEditor.Bold />
@@ -186,7 +201,7 @@ const SupportReplyInner = ({
             </RichTextEditor.ControlsGroup>
             {cannedReplies.length > 0 && (
               <DropdownMenu>
-                <DropdownMenuTrigger className="text-muted-foreground hover:bg-background hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium">
+                <DropdownMenuTrigger className="text-muted-foreground hover:bg-background hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                   <MessageSquareTextIcon className="size-4" />
                   Canned replies
                 </DropdownMenuTrigger>
@@ -217,6 +232,14 @@ const SupportReplyInner = ({
             )}
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {error && (
+              <p
+                className="text-xs font-medium text-rose-700 dark:text-rose-400"
+                role="alert"
+              >
+                Couldn’t send. Try again.
+              </p>
+            )}
             <KbdGroup className="text-muted-foreground hidden @[30rem]:inline-flex">
               <Kbd suppressHydrationWarning>{mod}</Kbd>
               <Kbd>Enter</Kbd>

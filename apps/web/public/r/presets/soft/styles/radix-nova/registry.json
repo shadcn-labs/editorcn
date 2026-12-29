@@ -1910,7 +1910,7 @@
         "@tiptap/starter-kit@>=3.0.0 <4",
         "lucide-react@>=0.400.0 <2.0.0"
       ],
-      "description": "A help desk reply box: switch between a reply to the customer and an internal note, insert canned replies with the customer's name filled in, and send with Mod+Enter. The message as Tiptap JSON.",
+      "description": "A help desk reply box: see the customer's message, switch between a reply to the customer and an internal note, insert canned replies with the customer's name filled in, and send with Mod+Enter. The message as Tiptap JSON.",
       "files": [
         {
           "path": "templates/support-reply/index.tsx",
@@ -2126,10 +2126,14 @@
         "@tiptap/starter-kit@>=3.0.0 <4",
         "lucide-react@>=0.400.0 <2.0.0"
       ],
-      "description": "A Linear-style task card: a title, status and priority menus, a description editor with checklists, and checklist progress in the header. Every edit is passed to onChange, with the description as Tiptap JSON.",
+      "description": "A Linear-style task card: a title, status, priority, assignee and label menus, a description editor with checklists, and checklist progress in the header. Every edit is passed to onChange, with the description as Tiptap JSON.",
       "files": [
         {
           "path": "templates/task-card/index.tsx",
+          "type": "registry:block"
+        },
+        {
+          "path": "templates/task-card/properties.tsx",
           "type": "registry:block"
         },
         {
