@@ -47,11 +47,10 @@ export const PaymentTerms = ({ deal }: { deal: Deal }) => (
 
 ## Fill in the values
 
-`fillFields(content, fields)` in `utils.ts` swaps every field for its value, in bold, and leaves empty ones as their label in brackets. Use it with the Static Renderer to show or export the final text.
+`fillFields(content, fields)` in `utils.ts` swaps every field for its value, in bold, and leaves empty ones as their label in brackets. Use it with the [Static Renderer](/docs/static-renderer), which installs with the template, to show or export the final text.
 
 ```tsx
-import { StaticRenderer } from "@editorcn/static-renderer";
-
+import { StaticRenderer } from "@/components/static-renderer";
 import {
   CLAUSE_EXTENSIONS,
   fillFields,

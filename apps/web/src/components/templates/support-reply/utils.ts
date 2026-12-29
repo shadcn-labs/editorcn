@@ -15,9 +15,9 @@ export const cannedToContent = (
   customer: Customer
 ): JSONContent[] => {
   const firstName = customer.name.trim().split(/\s+/)[0] ?? "";
-  const text = reply.text
-    .replaceAll("{{first_name}}", firstName)
-    .replaceAll("{{name}}", customer.name);
+  const text = reply.text.replaceAll(/\{\{(first_name|name)\}\}/g, (_, token) =>
+    token === "name" ? customer.name : firstName
+  );
   return text
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())

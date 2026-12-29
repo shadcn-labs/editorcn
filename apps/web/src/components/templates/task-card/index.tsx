@@ -108,7 +108,7 @@ const TaskCardInner = ({
     <article
       aria-label={task.title.trim() || "Task"}
       className={cn(
-        "border-border/60 bg-muted/50 @container flex flex-col overflow-hidden rounded-[14px] border p-[3px]",
+        "border-border/60 bg-muted/50 @container flex w-full flex-col overflow-hidden rounded-[14px] border p-[3px]",
         className
       )}
     >

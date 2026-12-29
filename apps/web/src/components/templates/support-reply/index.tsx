@@ -201,7 +201,10 @@ const SupportReplyInner = ({
             </RichTextEditor.ControlsGroup>
             {cannedReplies.length > 0 && (
               <DropdownMenu>
-                <DropdownMenuTrigger className="text-muted-foreground hover:bg-background hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+                <DropdownMenuTrigger
+                  className="text-muted-foreground hover:bg-background hover:text-foreground inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+                  disabled={sending}
+                >
                   <MessageSquareTextIcon className="size-4" />
                   Canned replies
                 </DropdownMenuTrigger>
@@ -213,13 +216,16 @@ const SupportReplyInner = ({
                     <DropdownMenuItem
                       key={reply.id}
                       className={cn(ITEM, "flex-col items-start gap-0.5")}
-                      onClick={() =>
+                      onClick={() => {
+                        if (sending) {
+                          return;
+                        }
                         editor
                           ?.chain()
                           .focus()
                           .insertContent(cannedToContent(reply, customer))
-                          .run()
-                      }
+                          .run();
+                      }}
                     >
                       <span className="font-medium">{reply.title}</span>
                       <span className="text-muted-foreground line-clamp-1 text-xs">
