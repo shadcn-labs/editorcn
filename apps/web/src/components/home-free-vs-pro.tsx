@@ -20,7 +20,7 @@ const ROWS = [
   },
   {
     feature:
-      "Free templates: comment box, email composer, simple document editor",
+      "Free templates: comment box, task card, email composer, contract clause and more",
     free: true,
   },
   { feature: "Full source in your project via the shadcn CLI", free: true },
