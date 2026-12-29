@@ -1,6 +1,7 @@
 "use client";
 
 import { RichTextEditor } from "@editorcn/editor";
+import type { Editor } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { useEditor } from "@tiptap/react";
 import { LockIcon, MessageSquareTextIcon, SendIcon } from "lucide-react";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -41,6 +43,8 @@ const MODES = [
   { internal: true, label: "Internal note" },
 ] as const;
 
+const noteEditors = new WeakSet<Editor>();
+
 const SupportReplyInner = ({
   cannedReplies = [],
   className,
@@ -50,7 +54,6 @@ const SupportReplyInner = ({
 }: SupportReplyProps) => {
   const form = useRef<HTMLFormElement>(null);
   const [internal, setInternal] = useState(false);
-  const internalRef = useRef(false);
   const [isEmpty, setIsEmpty] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
@@ -71,8 +74,8 @@ const SupportReplyInner = ({
     extensions: [
       STARTER_KIT,
       Placeholder.configure({
-        placeholder: () =>
-          internalRef.current
+        placeholder: ({ editor: e }) =>
+          noteEditors.has(e)
             ? "Add a note for your team…"
             : `Reply to ${customer.name}…`,
       }),
@@ -85,8 +88,12 @@ const SupportReplyInner = ({
 
   const switchMode = (next: boolean) => {
     setInternal(next);
-    internalRef.current = next;
     if (editor && !editor.isDestroyed) {
+      if (next) {
+        noteEditors.add(editor);
+      } else {
+        noteEditors.delete(editor);
+      }
       // Redraw the placeholder for the new mode.
       editor.view.dispatch(editor.state.tr);
       editor.commands.focus();
@@ -209,30 +216,32 @@ const SupportReplyInner = ({
                   Canned replies
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-64 p-1">
-                  <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-                    Insert a saved reply
-                  </DropdownMenuLabel>
-                  {cannedReplies.map((reply) => (
-                    <DropdownMenuItem
-                      key={reply.id}
-                      className={cn(ITEM, "flex-col items-start gap-0.5")}
-                      onClick={() => {
-                        if (sending) {
-                          return;
-                        }
-                        editor
-                          ?.chain()
-                          .focus()
-                          .insertContent(cannedToContent(reply, customer))
-                          .run();
-                      }}
-                    >
-                      <span className="font-medium">{reply.title}</span>
-                      <span className="text-muted-foreground line-clamp-1 text-xs">
-                        {reply.text}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+                      Insert a saved reply
+                    </DropdownMenuLabel>
+                    {cannedReplies.map((reply) => (
+                      <DropdownMenuItem
+                        key={reply.id}
+                        className={cn(ITEM, "flex-col items-start gap-0.5")}
+                        onClick={() => {
+                          if (sending) {
+                            return;
+                          }
+                          editor
+                            ?.chain()
+                            .focus()
+                            .insertContent(cannedToContent(reply, customer))
+                            .run();
+                        }}
+                      >
+                        <span className="font-medium">{reply.title}</span>
+                        <span className="text-muted-foreground line-clamp-1 text-xs">
+                          {reply.text}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}

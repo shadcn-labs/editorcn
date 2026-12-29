@@ -6,6 +6,7 @@ import { BracesIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuTrigger,
@@ -38,33 +39,35 @@ const InsertField = ({ fields }: { fields: ClauseField[] }) => {
         Insert field
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-48 p-1">
-        <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-          Fields
-        </DropdownMenuLabel>
-        {fields.map((field) => (
-          <DropdownMenuItem
-            key={field.id}
-            className={ITEM}
-            onClick={() =>
-              editor
-                ?.chain()
-                .focus()
-                .insertContent([
-                  {
-                    attrs: { id: field.id, label: field.label },
-                    type: "field",
-                  },
-                  { text: " ", type: "text" },
-                ])
-                .run()
-            }
-          >
-            {field.label}
-            <span className="text-muted-foreground ml-auto truncate pl-4 text-xs">
-              {field.value || "Empty"}
-            </span>
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+            Fields
+          </DropdownMenuLabel>
+          {fields.map((field) => (
+            <DropdownMenuItem
+              key={field.id}
+              className={ITEM}
+              onClick={() =>
+                editor
+                  ?.chain()
+                  .focus()
+                  .insertContent([
+                    {
+                      attrs: { id: field.id, label: field.label },
+                      type: "field",
+                    },
+                    { text: " ", type: "text" },
+                  ])
+                  .run()
+              }
+            >
+              {field.label}
+              <span className="text-muted-foreground ml-auto truncate pl-4 text-xs">
+                {field.value || "Empty"}
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
