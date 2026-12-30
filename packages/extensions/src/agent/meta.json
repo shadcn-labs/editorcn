@@ -1,0 +1,7 @@
+{
+  "name": "agent",
+  "type": "registry:component",
+  "title": "Agent",
+  "description": "Lets AI agents read and edit the editor through the UI SDK agent bridge. Wrap the editor in EditorAgent and createAgent().snapshot() lists it with its markdown value, selection and actions (setValue, insert, replaceSelection, replaceText, selectText, undo, redo). Agent edits reach onValueChange with source \"agent\", and cancelling one restores the document.",
+  "dependencies": ["@ui-sdk/core@0.1.0-beta.24", "@ui-sdk/react@0.1.0-beta.24"]
+}
