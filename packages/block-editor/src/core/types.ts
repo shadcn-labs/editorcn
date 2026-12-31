@@ -12,6 +12,23 @@ export interface BlockEditorLabels {
   blockquoteLabel?: string;
   codeBlockLabel?: string;
   dividerLabel?: string;
+  linkLabel?: string;
+  linkCardLabel?: string;
+  linkOpenLabel?: string;
+  linkCopyLabel?: string;
+  linkCopiedLabel?: string;
+  linkEditLabel?: string;
+  linkRemoveLabel?: string;
+  linkAddTitle?: string;
+  linkEditTitle?: string;
+  linkTextLabel?: string;
+  linkTextPlaceholder?: string;
+  linkUrlLabel?: string;
+  linkUrlPlaceholder?: string;
+  linkNewTabLabel?: string;
+  linkInvalidUrl?: string;
+  linkSave?: string;
+  linkRemove?: string;
 }
 
 export type BlockEditorPreset =
@@ -21,6 +38,7 @@ export type BlockEditorPreset =
 
 export interface BlockEditorProps {
   editor: Editor | null;
+  bubbleMenuItems?: ReactNode;
   children?: ReactNode;
   className?: string;
   labels?: Partial<BlockEditorLabels>;
@@ -30,6 +48,7 @@ export interface BlockEditorProps {
 
 export interface BlockEditorContextValue {
   editor: Editor | null;
+  bubbleMenuItems?: ReactNode;
   labels: BlockEditorLabels;
   icons: BlockEditorIcons;
   preset: BlockEditorPreset;

@@ -2,8 +2,12 @@ export { BlockEditor } from "./block-editor";
 export { useBlockEditorContext } from "./core/context";
 export { BubbleMenu } from "./bubble-menu/index";
 export { BottomBar } from "./bottom-bar";
+export { normalizeLinkHref, requestLinkForm } from "./core/link";
+export { LinkMenu } from "./link/link-menu";
+export type { LinkMenuProps } from "./link/link-menu";
 export type { BottomBarProps } from "./bottom-bar";
 export {
+  Link,
   SlashCommand,
   getSlashCommandSuggestion,
   defaultSlashCommandItems,

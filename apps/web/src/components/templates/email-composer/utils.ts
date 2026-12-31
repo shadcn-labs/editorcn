@@ -15,7 +15,11 @@ export const STARTER_KIT = StarterKit.configure({
 // Server-safe: pass these to generateHTML() to turn the body into email HTML.
 export const EMAIL_EXTENSIONS = [
   STARTER_KIT,
-  Link.configure({ openOnClick: false }),
+  // Null `rel` and `target` let "Open in new tab" set them per link.
+  Link.configure({
+    HTMLAttributes: { rel: null, target: null },
+    openOnClick: false,
+  }),
 ];
 
 export const ROW =

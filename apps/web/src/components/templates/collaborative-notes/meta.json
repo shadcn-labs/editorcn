@@ -1,0 +1,7 @@
+{
+  "name": "collaborative-notes",
+  "type": "registry:block",
+  "title": "Collaborative Notes",
+  "description": "A Notion-style note page that people edit together in real time on Liveblocks: a shared title, a block editor with a slash menu and drag handles, named cursors, an avatar stack, a live status and a share button. Works with a public key and no backend.",
+  "dependencies": ["@tiptap/core", "@tiptap/pm"]
+}

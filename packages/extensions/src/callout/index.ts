@@ -2,6 +2,7 @@ import { InputRule, Node, isNodeActive, mergeAttributes } from "@tiptap/core";
 import { findWrapping } from "@tiptap/pm/transform";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
+import { ignoreWrapperMutation } from "../core/node-view";
 import {
   ALERT_BY_VARIANT,
   alertToVariant,
@@ -171,7 +172,9 @@ export const Callout = Node.create<CalloutOptions>({
     };
   },
   addNodeView() {
-    return ReactNodeViewRenderer(CalloutView);
+    return ReactNodeViewRenderer(CalloutView, {
+      ignoreMutation: ignoreWrapperMutation,
+    });
   },
   addOptions() {
     return { HTMLAttributes: {} };

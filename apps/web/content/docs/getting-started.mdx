@@ -10,6 +10,8 @@ description: "Add a rich text editor to your React or Next.js app. Prerequisites
 - A shadcn/ui setup with Tailwind CSS v4
 - Tiptap v3 (`@tiptap/react` 3.x)
 
+Starting from an empty Next.js app? The [Tiptap with Next.js and Tailwind guide](/blog/tiptap-nextjs-tailwind) covers the whole setup.
+
 ## Choose your editor
 
 editorcn offers two editor packages. Pick the one that fits your use case:
@@ -303,8 +305,15 @@ The block editor fills its container, and its drag handles sit in a gutter on th
 
 To start from the complete editors on the [homepage](/), install a full setup instead. The Full Block Editor wires up every editorcn extension (callout, code block, image placeholder, markdown, mention, paste cleanup, table and toggle). The Full Toolbar Editor wires up all of them except Toggle:
 
+Full Toolbar Editor:
+
 ```bash
 npx shadcn@latest add @editorcn/full-editor
+```
+
+Full Block Editor:
+
+```bash
 npx shadcn@latest add @editorcn/full-block-editor
 ```
 
@@ -329,10 +338,12 @@ npm error code ERESOLVE
 npm error Conflicting peer dependency: @tiptap/pm@3.32.0
 ```
 
-To fix it, upgrade all your `@tiptap/*` packages to the same version, then run the `shadcn add` command again:
+To fix it with npm, delete `node_modules` and your lockfile (npm keeps the old versions there), move every `@tiptap/*` package in your `package.json` to the newest version, and reinstall:
 
 ```bash
-npm install @tiptap/core@latest @tiptap/pm@latest @tiptap/react@latest @tiptap/starter-kit@latest
+rm -rf node_modules package-lock.json
+npx npm-check-updates "/^@tiptap\//" -u
+npm install
 ```
 
-Include every `@tiptap/*` package listed in your `package.json`. If npm still reports a conflict, your lockfile is holding on to the old versions: delete `node_modules` and `package-lock.json` and run `npm install` again. With pnpm, run `pnpm up "@tiptap/*" --latest`.
+Then run the `shadcn add` command again. With pnpm, run `pnpm up "@tiptap/*" --latest` instead.

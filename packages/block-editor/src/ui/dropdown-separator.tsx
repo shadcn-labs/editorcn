@@ -11,7 +11,7 @@ const DropdownSeparator = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "block-editor-bubble-dropdown-divider my-1 h-px bg-border",
+      "block-editor-bubble-dropdown-divider ec-block-editor-bubble-dropdown-divider",
       className
     )}
     {...props}

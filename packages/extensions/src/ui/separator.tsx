@@ -11,10 +11,10 @@ const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
     <div
       ref={ref}
       className={cn(
-        `ext-separator ext-separator--${orientation} shrink-0 bg-border`,
+        `ext-separator ext-separator--${orientation} shrink-0 ec-ext-separator`,
         orientation === "horizontal"
-          ? "my-1 h-px"
-          : "mx-1 h-4 w-px self-center",
+          ? "ec-ext-separator-horizontal"
+          : "ec-ext-separator-vertical self-center",
         className
       )}
       {...props}

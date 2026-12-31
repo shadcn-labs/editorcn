@@ -43,10 +43,7 @@ const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(
     <div
       ref={ref}
       role="tablist"
-      className={cn(
-        "ext-tabs-list flex w-fit gap-0.5 rounded-sm bg-muted p-1",
-        className
-      )}
+      className={cn("ext-tabs-list flex ec-ext-tabs-list", className)}
       {...props}
     />
   )
@@ -62,9 +59,8 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
     const { setValue, value: current } = useTabs();
     const isActive = current === value;
     const cls = cn(
-      "ext-tabs-trigger inline-flex cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius)-6px)] border-none bg-transparent px-2.5 py-1 text-[0.8125rem] whitespace-nowrap text-muted-foreground [transition:background-color_150ms_ease-out,color_150ms_ease-out] hover:text-foreground hover:outline-none focus-visible:text-foreground focus-visible:outline-none [&>svg]:size-4 [&>svg]:shrink-0",
-      isActive &&
-        "ext-tabs-trigger--active bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)]",
+      "ext-tabs-trigger inline-flex cursor-pointer items-center ec-ext-tabs-trigger whitespace-nowrap hover:outline-none focus-visible:outline-none [&>svg]:shrink-0",
+      isActive && "ext-tabs-trigger--active ec-ext-tabs-trigger-active",
       className
     );
 
@@ -100,7 +96,7 @@ const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
       <div
         ref={ref}
         role="tabpanel"
-        className={cn("ext-tabs-content pt-2", className)}
+        className={cn("ext-tabs-content ec-ext-tabs-content", className)}
         {...props}
       />
     );

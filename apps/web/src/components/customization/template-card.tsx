@@ -1,6 +1,6 @@
 "use client";
 
-import { RichTextEditor } from "@editorcn/editor";
+import { Link, RichTextEditor } from "@editorcn/editor";
 import {
   CodeBlock,
   CodeBlockBody,
@@ -12,7 +12,6 @@ import type { BundledLanguage } from "@editorcn/ui/components/kibo-ui/code-block
 import { Extension } from "@tiptap/core";
 import { FontFamily } from "@tiptap/extension-font-family";
 import { Highlight } from "@tiptap/extension-highlight";
-import TipTapLink from "@tiptap/extension-link";
 import { Placeholder } from "@tiptap/extension-placeholder";
 import { Table } from "@tiptap/extension-table";
 import { TableCell } from "@tiptap/extension-table-cell";
@@ -64,9 +63,7 @@ const extensions = [
     underline: false,
   }),
   Underline,
-  TipTapLink.configure({
-    openOnClick: true,
-  }),
+  Link,
   Highlight.configure({ multicolor: true }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   Placeholder.configure({ placeholder: "Type something..." }),

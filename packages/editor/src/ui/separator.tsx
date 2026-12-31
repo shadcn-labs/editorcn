@@ -9,7 +9,7 @@ const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
     <div
       ref={ref}
       className={cn(
-        "rte-bubble-separator mx-0.5 h-4 w-px shrink-0 bg-border",
+        "rte-bubble-separator ec-rte-bubble-separator shrink-0",
         className
       )}
       {...props}

@@ -19,6 +19,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { useToolbar } from "../core/context";
 import { Button } from "../ui/button";
 import { DropdownMenuContent } from "../ui/dropdown-content";
 import { DropdownMenuItem } from "../ui/dropdown-item";
@@ -27,10 +28,9 @@ import { DropdownMenuSeparator } from "../ui/dropdown-separator";
 import { Separator } from "../ui/separator";
 
 const RESIZE_CLASS =
-  "ext-image-resize absolute inset-y-0 z-20 flex w-4 cursor-col-resize touch-none items-center";
+  "ext-image-resize absolute inset-y-0 z-20 flex ec-ext-image-resize cursor-col-resize touch-none items-center";
 
-const RESIZE_BAR_CLASS =
-  "ext-image-resize-bar h-16 w-1 rounded-full bg-foreground/30 opacity-0 [transition:opacity_150ms_ease-out] group-hover/image:opacity-100 group-[.ext-image-view--resizing]/image:opacity-100";
+const RESIZE_BAR_CLASS = "ext-image-resize-bar ec-ext-image-resize-bar";
 
 const ResizableImageNode = ({
   node,
@@ -40,6 +40,7 @@ const ResizableImageNode = ({
   updateAttributes,
   getPos,
 }: NodeViewProps) => {
+  const { labels } = useToolbar();
   const imageRef = useRef<HTMLImageElement | null>(null);
   const nodeRef = useRef<HTMLDivElement | null>(null);
   const [resizing, setResizing] = useState(false);
@@ -234,7 +235,7 @@ const ResizableImageNode = ({
         !resizing &&
         createPortal(
           <div
-            className="ext-image-actions ext-image-actions--floating fixed z-60 mt-0 flex items-center gap-1 rounded-lg border border-border bg-popover p-1 text-popover-foreground opacity-100 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+            className="ext-image-actions ext-image-actions--floating fixed z-60 ec-ext-image-actions flex items-center"
             style={{
               right: window.innerWidth - actionBarRect.right,
               top: actionBarRect.top,
@@ -242,7 +243,7 @@ const ResizableImageNode = ({
           >
             <Button
               active={node.attrs.align === "left"}
-              aria-label="Align left"
+              tooltip={labels.alignLeft}
               className="ext-image-action-btn"
               size="icon-sm"
               onClick={() => updateAttributes({ align: "left" })}
@@ -251,7 +252,7 @@ const ResizableImageNode = ({
             </Button>
             <Button
               active={node.attrs.align === "center"}
-              aria-label="Align center"
+              tooltip={labels.alignCenter}
               className="ext-image-action-btn"
               size="icon-sm"
               onClick={() => updateAttributes({ align: "center" })}
@@ -260,7 +261,7 @@ const ResizableImageNode = ({
             </Button>
             <Button
               active={node.attrs.align === "right"}
-              aria-label="Align right"
+              tooltip={labels.alignRight}
               className="ext-image-action-btn"
               size="icon-sm"
               onClick={() => updateAttributes({ align: "right" })}
@@ -273,7 +274,7 @@ const ResizableImageNode = ({
               onOpenChange={setOpenedMore}
               trigger={
                 <Button
-                  aria-label="Image options"
+                  tooltip={labels.imageOptions}
                   className="ext-image-action-btn"
                   size="icon-sm"
                 >
@@ -284,13 +285,13 @@ const ResizableImageNode = ({
               <DropdownMenuContent className="ext-image-more-content">
                 <DropdownMenuItem onClick={duplicate}>
                   <Copy />
-                  Duplicate
+                  {labels.duplicate}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => updateAttributes({ width: "fit-content" })}
                 >
                   <Maximize2 />
-                  Full width
+                  {labels.fullWidth}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
@@ -301,7 +302,7 @@ const ResizableImageNode = ({
                   }}
                 >
                   <Trash2 />
-                  Delete image
+                  {labels.deleteImage}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

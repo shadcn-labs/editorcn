@@ -11,7 +11,11 @@ import { ROUTES } from "@/constants/routes";
 import { highlightCode } from "@/lib/highlight-code";
 import type { Format, Tool } from "@/lib/tools";
 import { FORMAT_LABEL, TOOL_SECTIONS, TOOLS, getTool } from "@/lib/tools";
-import { BreadcrumbJsonLd, WebApplicationJsonLd } from "@/seo/json-ld";
+import {
+  BreadcrumbJsonLd,
+  FaqPageJsonLd,
+  WebApplicationJsonLd,
+} from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
 export const revalidate = false;
@@ -75,7 +79,7 @@ export const generateMetadata = async (props: {
 const frameClassName = "rounded-xl border border-border/60 bg-muted/50 p-1";
 
 const framePanelClassName =
-  "rounded-lg border border-border/60 bg-card text-card-foreground";
+  "rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground";
 
 const headingClassName = "text-lg font-semibold tracking-tight text-foreground";
 
@@ -109,6 +113,7 @@ const ToolPage = async (props: { params: Promise<{ slug: string }> }) => {
         name={tool.title}
         path={path}
       />
+      <FaqPageJsonLd faqs={tool.faq} />
       <PageTransition>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="h-(--top-spacing) shrink-0" />

@@ -16,6 +16,8 @@ export const LINK = {
   PRO_PRICING: "https://pro.rtecn.space/pricing?ref=editorcn",
   PRO_TEMPLATES: "https://pro.rtecn.space/docs/templates?ref=editorcn",
   SHADCN_MCP_DOCS: "https://ui.shadcn.com/docs/mcp",
+  SHADCN_WEEKLY: "https://shadcnweekly.com",
+  SHADCN_WEEKLY_LATEST_ISSUE: "https://www.shadcnweekly.com/issue/latest",
   SPONSOR: `https://github.com/sponsors/AbdullahMukadam`,
   X_SHADCN_LABS: "https://x.com/shadcnlabs",
 } as const;

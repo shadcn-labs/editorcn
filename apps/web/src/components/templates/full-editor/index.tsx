@@ -7,8 +7,12 @@ import {
   YouTubeEmbed,
 } from "@editorcn/editor";
 import type { RichTextEditorVariant } from "@editorcn/editor";
+import { Ai } from "@editorcn/extensions/ai";
+import type { AiTransport } from "@editorcn/extensions/ai";
+import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
+import { Embed } from "@editorcn/extensions/embed";
 import { File } from "@editorcn/extensions/file";
 import type { FileOptions } from "@editorcn/extensions/file";
 import {
@@ -41,6 +45,7 @@ import { cn } from "@/lib/utils";
 import { FullEditorToolbar } from "./toolbar";
 
 import "@editorcn/editor/style.css";
+import "@editorcn/extensions/ai/style.css";
 import "@editorcn/extensions/callout/style.css";
 import "@editorcn/extensions/code-block/style.css";
 import "@editorcn/extensions/image-placeholder/style.css";
@@ -59,6 +64,7 @@ const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
 };
 
 export interface FullEditorProps {
+  aiTransport?: AiTransport;
   className?: string;
   content?: Content;
   getFileUrl?: FileOptions["getUrl"];
@@ -71,6 +77,7 @@ export interface FullEditorProps {
 }
 
 const FullEditorInner = ({
+  aiTransport,
   className,
   content,
   getFileUrl = demoFileOptions.getUrl,
@@ -103,6 +110,7 @@ const FullEditorInner = ({
       Placeholder.configure({ placeholder }),
       CharacterCount,
       CodeBlock,
+      Embed,
       File.configure({
         getUrl: getFileUrl,
         onSubmit: onFileSubmit,
@@ -119,6 +127,7 @@ const FullEditorInner = ({
         heading: "People",
         items: searchUsers,
       }),
+      ...(aiTransport ? [Ai.configure({ transport: aiTransport })] : []),
     ],
     immediatelyRender: false,
     onUpdate: ({ editor: current }) => onChange?.(current.getJSON()),
@@ -129,14 +138,18 @@ const FullEditorInner = ({
     <div className={cn("relative", className)}>
       <RichTextEditor editor={editor} variant={variant}>
         <FullEditorToolbar
+          ai={Boolean(aiTransport)}
           editor={editor}
           markdownFilename={markdownFilename}
         />
-        <RichTextEditor.BubbleMenu editor={editor} />
+        <RichTextEditor.BubbleMenu editor={editor}>
+          {aiTransport && <AiBubbleButton editor={editor} />}
+        </RichTextEditor.BubbleMenu>
         <RichTextEditor.Content className="px-2" />
         <RichTextEditor.Footer showWordCount />
       </RichTextEditor>
       <TableHoverOverlay editor={editor} />
+      {aiTransport && <AiMenu editor={editor} />}
     </div>
   );
 };

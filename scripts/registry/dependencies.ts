@@ -69,7 +69,8 @@ export const resolveRegistryDependencies = (
   specifiers: string[],
   items: Item[],
   sharedHomes: string[],
-  style?: string
+  style?: string,
+  preset?: string
 ) => {
   const dependencies = new Set(item.meta.registryDependencies);
   for (const specifier of specifiers) {
@@ -88,7 +89,7 @@ export const resolveRegistryDependencies = (
     if (path.startsWith(shadcnPrefix)) {
       dependencies.add(path.slice(shadcnPrefix.length));
     } else if (owner && owner !== item) {
-      dependencies.add(registryUrl(owner.meta.name, style));
+      dependencies.add(registryUrl(owner.meta.name, style, preset));
     } else if (!owner && !sharedHomes.some((home) => isUnder(path, home))) {
       throw new Error(
         `${item.meta.name}: "${specifier}" does not belong to any registry item.`

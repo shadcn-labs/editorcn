@@ -1,11 +1,18 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 const contentPrefix = "@editorcn/content/";
 const importPattern = /^@import\s+["']([^"']+)["'];[ \t]*\n?/gm;
 
-export const inlineCssImports = (css: string, label: string): string =>
+const readCss = (path: string) =>
+  `${readFileSync(path, "utf-8").replaceAll("\r\n", "\n").trimEnd()}\n`;
+
+export const inlineCssImports = (
+  css: string,
+  label: string,
+  preset?: string
+): string =>
   css.replaceAll(importPattern, (_statement, specifier: string) => {
     if (!specifier.startsWith(contentPrefix)) {
       throw new Error(
@@ -17,7 +24,13 @@ export const inlineCssImports = (css: string, label: string): string =>
       "packages/content/src",
       specifier.slice(contentPrefix.length)
     );
-    return `${readFileSync(path, "utf-8").replaceAll("\r\n", "\n").trimEnd()}\n`;
+    const override =
+      preset === undefined
+        ? undefined
+        : resolve(dirname(path), preset, basename(path));
+    return override && existsSync(override)
+      ? `${readCss(path)}\n${readCss(override)}`
+      : readCss(path);
   });
 
 if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) {

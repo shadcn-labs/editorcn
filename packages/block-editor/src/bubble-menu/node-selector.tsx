@@ -150,7 +150,7 @@ export const NodeSelector = ({ editor }: { editor: Editor }) => {
         onClick={() => setOpen(!open)}
       >
         {activeIcon && <DropdownIcon>{activeIcon}</DropdownIcon>}
-        <span className="block-editor-bubble-btn-text max-w-20 overflow-hidden text-ellipsis">
+        <span className="block-editor-bubble-btn-text ec-block-editor-bubble-btn-text overflow-hidden text-ellipsis">
           {activeName}
         </span>
         {DEFAULT_ICONS.dropdownArrowIcon}

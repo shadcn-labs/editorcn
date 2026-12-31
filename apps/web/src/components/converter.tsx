@@ -196,7 +196,7 @@ const ConverterClient = ({
 
   return (
     <div className="rounded-xl border border-border/60 bg-muted/50 p-1">
-      <div className="grid overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground md:grid-cols-2 md:divide-x md:divide-border/60">
+      <div className="grid overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground md:grid-cols-2 md:divide-x md:divide-border/60">
         <div className="flex min-w-0 flex-col border-b border-border/60 md:border-b-0">
           <div className={paneHeaderClassName}>
             <PaneLabel id="converter-input">{FORMAT_LABEL[from]}</PaneLabel>

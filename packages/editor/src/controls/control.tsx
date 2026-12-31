@@ -92,7 +92,7 @@ export const RichTextEditorControl = forwardRef<
         disabled={disabled}
         aria-label={props["aria-label"]}
         className={cn(
-          "rte-control-button inline-flex h-8 min-w-8 items-center justify-center rounded-md p-0 transition-[background-color,color,scale] duration-[150ms,150ms,100ms] ease-[ease-out] active:scale-96",
+          "rte-control-button inline-flex ec-rte-control-button items-center justify-center",
           className
         )}
         onMouseDown={(e) => {

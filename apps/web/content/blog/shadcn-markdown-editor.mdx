@@ -3,6 +3,10 @@ title: How to Build a shadcn Markdown Editor in React
 description: Build a markdown editor for a shadcn/ui app with Tiptap. Load and save markdown, paste markdown as formatted text, import and export .md files, and render it read-only.
 date: "2026-11-08"
 author: Abdullah Mukadam
+related:
+  - tiptap-markdown-migration
+  - tiptap-code-block
+  - shadcn-wysiwyg-editor
 ---
 
 Most apps that store markdown still don't want users typing `**` and `##` by hand. Writers expect a formatted editor, while your database, API, or Git repo expects plain markdown.
@@ -47,6 +51,9 @@ This guide builds the second kind. It suits non-technical users better, and you 
 
 ```bash
 npx shadcn@latest add @editorcn/editor
+```
+
+```bash
 npx shadcn@latest add "https://www.rtecn.space/r/markdown.json"
 ```
 
@@ -276,7 +283,7 @@ Store markdown when other tools need to read it: a Git-based CMS, a static site 
 
 ### Can I convert markdown to HTML without an editor?
 
-Yes. Parse it with `MarkdownManager` and pass the JSON to `generateHTML` from `@tiptap/html`, which also runs on the server. For quick one-off conversions, use the free [Markdown to HTML](/tools/markdown-to-html) and [HTML to Markdown](/tools/html-to-markdown) converters.
+Yes. Parse it with `MarkdownManager` and pass the JSON to `generateHTML` from `@tiptap/html`, which also runs on the server. For quick one-off conversions, use the free [Markdown to HTML](/tools/markdown-to-html), [HTML to Markdown](/tools/html-to-markdown), and [Markdown to Tiptap JSON](/tools/markdown-to-tiptap-json) converters.
 
 ### Does it support GitHub Flavored Markdown?
 

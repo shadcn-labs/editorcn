@@ -10,7 +10,10 @@ const DropdownMenuSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("ext-dropdown-separator my-1 h-px bg-border", className)}
+    className={cn(
+      "ext-dropdown-separator ec-ext-dropdown-separator",
+      className
+    )}
     {...props}
   />
 ));

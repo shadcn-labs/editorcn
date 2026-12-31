@@ -5,8 +5,8 @@
     "build": {
       "dependsOn": ["^build"],
       "env": ["SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/**", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/pinned/**"]
     },
     "lint": {
       "dependsOn": ["^lint"]

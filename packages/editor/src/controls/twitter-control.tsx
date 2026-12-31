@@ -247,7 +247,9 @@ const TwitterNodeView = (props: NodeViewProps) => {
       maxWidth={1200}
     >
       {loading && (
-        <div className="rte-embed-loading animate-pulse">Loading tweet...</div>
+        <div className="rte-embed-loading ec-rte-embed-loading">
+          Loading tweet...
+        </div>
       )}
       {!loading && failed && (
         <div className="rte-embed-error">
@@ -461,7 +463,7 @@ export const TwitterEmbedControl = ({ className }: { className?: string }) => {
           <button
             type="button"
             disabled={!url}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+            className="ec-rte-embed-submit"
             onClick={() => {
               if (handleInsert()) {
                 setOpen(false);

@@ -59,6 +59,27 @@ npx shadcn@latest add "https://www.rtecn.space/r/styles/radix-nova/editor.json"
 
 Install commands in these docs show a base switch next to the package manager tabs, so you can copy the URL for your base. The older URLs without `/styles/` (`https://www.rtecn.space/r/editor.json`) still work and always install the Base UI build.
 
+### Presets
+
+Components install in the default preset unless you pick another one. The other built-in presets are:
+
+<PresetList />
+
+To install in a preset, add `params` to the registry:
+
+```json
+{
+  "registries": {
+    "@editorcn": {
+      "url": "https://www.rtecn.space/r/styles/{style}/{name}.json",
+      "params": { "preset": "soft" }
+    }
+  }
+}
+```
+
+See [Presets](/docs/presets) for the preset themes, accent colors, custom themes from the playground and installing without `params`.
+
 ## Available packages
 
 | Item                                                         | Command                                                  |
@@ -68,6 +89,7 @@ Install commands in these docs show a base switch next to the package manager ta
 | [Static Renderer](./static-renderer)                         | `npx shadcn@latest add @editorcn/static-renderer`        |
 | [Callout](./extensions/callout)                              | `npx shadcn@latest add @editorcn/callout`                |
 | [Code Block](./extensions/code-block)                        | `npx shadcn@latest add @editorcn/code-block`             |
+| [Collaboration](./extensions/collaboration)                  | `npx shadcn@latest add @editorcn/collaboration`          |
 | [Image Placeholder](./extensions/image-placeholder)          | `npx shadcn@latest add @editorcn/image-placeholder`      |
 | [Markdown](./extensions/markdown)                            | `npx shadcn@latest add @editorcn/markdown`               |
 | [Mention](./extensions/mention)                              | `npx shadcn@latest add @editorcn/mention`                |
@@ -76,8 +98,11 @@ Install commands in these docs show a base switch next to the package manager ta
 | [Toggle](./extensions/toggle)                                | `npx shadcn@latest add @editorcn/toggle`                 |
 | [Full Toolbar Editor](./editor#full-setup)                   | `npx shadcn@latest add @editorcn/full-editor`            |
 | [Full Block Editor](./block-editor#full-setup)               | `npx shadcn@latest add @editorcn/full-block-editor`      |
+| [Collaborative Notes](./templates/collaborative-notes)       | `npx shadcn@latest add @editorcn/collaborative-notes`    |
 | [Comment Box](./templates/comment-box)                       | `npx shadcn@latest add @editorcn/comment-box`            |
 | [Email Composer](./templates/email-composer)                 | `npx shadcn@latest add @editorcn/email-composer`         |
+| [Note Page](./templates/note-page)                           | `npx shadcn@latest add @editorcn/note-page`              |
+| [Rich Text Field](./templates/rich-text-field)               | `npx shadcn@latest add @editorcn/rich-text-field`        |
 | [Simple Document Editor](./templates/simple-document-editor) | `npx shadcn@latest add @editorcn/simple-document-editor` |
 
 ## Usage
@@ -209,6 +234,7 @@ When you run `shadcn add @editorcn/editor` in a project with `"style": "radix-no
 | Customizable             | No (published dist)                 | Yes (edit the source)                  |
 | Versioning               | Semver via npm                      | Latest from source                     |
 | Peer dependency handling | Manual install                      | Installed by the CLI                   |
+| Presets                  | Default only                        | All presets                            |
 | Use case                 | Quick setup, no source edits needed | Full control over styling and behavior |
 
 Use the registry unless you have a specific reason to prefer a versioned npm dependency (for example, pinning to an exact release in a monorepo with strict dependency management).

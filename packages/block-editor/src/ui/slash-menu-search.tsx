@@ -9,7 +9,7 @@ const SlashMenuSearch = React.forwardRef<HTMLDivElement, SlashMenuSearchProps>(
     <div
       ref={ref}
       className={cn(
-        "block-editor-slash-menu-search flex items-center gap-2 border-b border-border bg-popover px-3 py-2",
+        "block-editor-slash-menu-search flex ec-block-editor-slash-menu-search shrink-0 items-center [&_svg]:shrink-0",
         className
       )}
       {...props}

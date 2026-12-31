@@ -26,6 +26,7 @@ export const useOptionalBlockEditorContext = () =>
 
 export interface BlockEditorProviderProps {
   editor: Editor | null;
+  bubbleMenuItems?: ReactNode;
   children: ReactNode;
   labels?: Partial<BlockEditorLabels>;
   icons?: Partial<BlockEditorIcons>;
@@ -33,6 +34,7 @@ export interface BlockEditorProviderProps {
 }
 
 export const BlockEditorProvider = ({
+  bubbleMenuItems,
   editor,
   children,
   labels,
@@ -45,6 +47,7 @@ export const BlockEditorProvider = ({
   return (
     <BlockEditorContext.Provider
       value={{
+        bubbleMenuItems,
         editor,
         icons: mergedIcons,
         labels: mergedLabels,

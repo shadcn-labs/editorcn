@@ -2,6 +2,8 @@ import { LRUCache } from "lru-cache";
 import type { ShikiTransformer } from "shiki";
 import { codeToHtml } from "shiki";
 
+import { PACKAGE_RUNNERS } from "@/constants/package-managers";
+
 const highlightCache = new LRUCache<string, string>({
   max: 500,
   ttl: 1000 * 60 * 60,
@@ -21,7 +23,7 @@ const COMMANDS = [
     pnpm: "pnpm create",
     yarn: "yarn create",
   },
-  { bun: "bunx --bun", npm: "npx", pnpm: "pnpm dlx", yarn: "yarn dlx" },
+  PACKAGE_RUNNERS,
   { bun: "bun", npm: "npm run", pnpm: "pnpm", yarn: "yarn" },
 ];
 

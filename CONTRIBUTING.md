@@ -31,6 +31,12 @@ pnpm build
 
 This builds the shadcn registry first, then the Next.js app.
 
+### Pinned registry versions
+
+`/r/styles/<style>/v1/<item>.json` (`@editorcn/v1/<item>` in the shadcn CLI) serves the registry as it was at the `v1` git tag, so projects that depend on it don't change when `main` does. The build downloads each version listed in `pinnedVersions` in `scripts/registry/config.ts`.
+
+To add a version, tag the commit, push the tag, and add it to `pinnedVersions`. Never move or delete a tag, or drop a version from the list, because installs depend on it.
+
 ## Testing
 
 ```bash
@@ -65,6 +71,8 @@ Naming:
 - Keep the CSS class hooks (`rte-*`, `block-editor-*`, `ext-*`) when you rename a component. Users target them in their own CSS.
 
 Base UI and Radix UI primitives live only in `packages/editor/src/primitives/base/` and `primitives/radix/`, with the same file names and exports in both. The registry publishes the matching set at `primitives/<name>` for each style. Everywhere else, importing `@base-ui/*` or `radix-ui` fails lint.
+
+Styling comes from presets. Classes that set the look (spacing, size, color, border, radius, type, motion) go in a slot class such as `ec-rte-toolbar`, and the default preset in `packages/content/src/presets/default/` maps each slot to its Tailwind classes. Layout and behavior classes (display, position, overflow, z-index, cursor) and the class hooks stay inline. The registry build, the npm build, the docs app and the tests replace each slot with the preset's classes, so the code users get is plain Tailwind. A slot the preset doesn't define fails the build. A Base UI primitive and its Radix twin use the same slots: write slot classes with `data-open:` and `data-closed:`, and the Radix files get `data-[state=open]:` and `data-[state=closed]:`.
 
 ## Before opening a pull request
 

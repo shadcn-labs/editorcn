@@ -33,7 +33,7 @@ interface MentionListHandle {
 }
 
 const AVATAR_CLASS =
-  "ext-mention-avatar inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted object-cover text-[0.75rem] font-semibold text-muted-foreground";
+  "ext-mention-avatar inline-flex ec-ext-mention-avatar shrink-0 items-center justify-center object-cover";
 
 const DefaultItem = ({ avatar, description, label }: MentionItem) => {
   const [failed, setFailed] = useState(false);
@@ -51,12 +51,12 @@ const DefaultItem = ({ avatar, description, label }: MentionItem) => {
           {label.charAt(0).toUpperCase()}
         </span>
       )}
-      <span className="ext-mention-text flex min-w-0 flex-col leading-tight">
-        <span className="ext-mention-label truncate text-[0.875rem] font-medium text-popover-foreground">
+      <span className="ext-mention-text flex ec-ext-mention-text flex-col">
+        <span className="ext-mention-label truncate ec-ext-mention-label">
           {label}
         </span>
         {description && (
-          <span className="ext-mention-description truncate text-[0.75rem] text-muted-foreground">
+          <span className="ext-mention-description truncate ec-ext-mention-description">
             {description}
           </span>
         )}
@@ -132,18 +132,18 @@ const MentionList = forwardRef<MentionListHandle, MentionListProps>(
       <DropdownMenuContent
         activeItem={items.length > 0 ? activeItem : null}
         aria-busy={loading}
-        className="ext-mention-list z-60 max-h-72 max-w-88 min-w-64 overflow-y-auto"
+        className="ext-mention-list z-60 ec-ext-mention-list overflow-y-auto"
         id={listId}
         ref={listRef}
         role="listbox"
       >
         {heading && (
-          <div className="ext-mention-heading px-2 pt-1.5 pb-1 text-[0.75rem] font-medium text-muted-foreground">
+          <div className="ext-mention-heading ec-ext-mention-heading">
             {heading}
           </div>
         )}
         {items.length === 0 ? (
-          <div className="ext-mention-empty px-2 py-1.5 text-[0.8125rem] text-muted-foreground">
+          <div className="ext-mention-empty ec-ext-mention-empty">
             {loading ? "Searching…" : "No results"}
           </div>
         ) : (

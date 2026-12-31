@@ -44,6 +44,8 @@ const EMBED_ATTRS = [
   "data-height",
   "data-align",
   "data-youtube-video",
+  "data-node",
+  "data-uri",
 ];
 
 const TASK_LIST_CLASS = "rte-task-list";
@@ -62,6 +64,14 @@ const filter = new FilterXSS({
     },
   },
   onTagAttr: (tag, name, value) => {
+    // Preserve generated outline targets without exposing arbitrary DOM ids.
+    if (
+      /^h[1-6]$/.test(tag) &&
+      name === "id" &&
+      /^toc-[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(value)
+    ) {
+      return `id="${value}"`;
+    }
     // Task lists from the toolbar editor carry `class="rte-task-list"`, which
     // the document preset styles. Keep that class and drop any other.
     if (tag === "ul" && name === "class") {
@@ -86,6 +96,7 @@ const filter = new FilterXSS({
   stripIgnoreTagBody: ["script", "style"],
   whiteList: {
     a: ["href", "target", "rel"],
+    audio: ["src", "controls", "preload"],
     blockquote: [],
     br: [],
     code: ["class"],
@@ -101,7 +112,7 @@ const filter = new FilterXSS({
     h5: ["style"],
     h6: ["style"],
     hr: [],
-    iframe: ["src", "width", "height", "title", "allowfullscreen"],
+    iframe: ["src", "width", "height", "title", "allow", "allowfullscreen"],
     img: ["src", "alt", "title", "width", "height", "style"],
     input: ["type", "checked", "disabled"],
     label: [],
@@ -131,6 +142,7 @@ const filter = new FilterXSS({
     tr: [],
     u: [],
     ul: ["data-type", "class"],
+    video: ["src", "controls", "preload", "poster"],
   },
 });
 

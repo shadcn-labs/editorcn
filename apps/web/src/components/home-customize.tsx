@@ -63,7 +63,7 @@ export const HomeCustomize = ({ className }: { className?: string }) => (
       {FEATURES.map((feature) => (
         <div
           key={feature.title}
-          className="flex flex-col gap-4 rounded-lg border border-border/60 bg-card p-5"
+          className="flex flex-col gap-4 rounded-lg border border-border/60 bg-card dark:bg-background/60 p-5"
         >
           <span className="flex size-8 items-center justify-center rounded-md border border-border/60 bg-background">
             <feature.icon className="size-4 text-foreground" />

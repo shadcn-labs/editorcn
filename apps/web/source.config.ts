@@ -51,6 +51,7 @@ export const blog = defineDocs({
     schema: frontmatterSchema.extend({
       author: z.string().default("Abdullah Mukadam"),
       date: z.string(),
+      related: z.array(z.string()).length(3),
     }),
   },
   meta: {

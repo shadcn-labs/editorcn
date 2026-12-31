@@ -12,6 +12,7 @@ export interface SlashCommandSuggestionItem {
   description: string;
   keywords: string[];
   icon?: React.ReactNode;
+  group?: string;
   command: OnCommandSelect;
 }
 

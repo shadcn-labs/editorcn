@@ -7,10 +7,15 @@ import { DocsShareMenu } from "@/components/docs-share-menu";
 import { DocsTableOfContents } from "@/components/docs-toc";
 import { PageTransition } from "@/components/page-transition";
 import { ROUTES } from "@/constants/routes";
-import { blogSource, formatPostDate, getBlogPosts } from "@/lib/blog";
+import { blogSource, formatPostDate, getRelatedPosts } from "@/lib/blog";
+import { extractFaqs } from "@/lib/faq";
 import { absoluteUrl } from "@/lib/utils";
 import { mdxComponents } from "@/mdx-components";
-import { BlogPostingJsonLd, BreadcrumbJsonLd } from "@/seo/json-ld";
+import {
+  BlogPostingJsonLd,
+  BreadcrumbJsonLd,
+  FaqPageJsonLd,
+} from "@/seo/json-ld";
 import { createPageMetadata } from "@/seo/metadata";
 
 export const revalidate = false;
@@ -46,9 +51,8 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
   const post = await getPost(props.params);
   const { author, date, description, title, toc } = post.data;
   const MdxContent = post.data.body;
-  const morePosts = getBlogPosts()
-    .filter((other) => other.url !== post.url)
-    .slice(0, 3);
+  const faqs = extractFaqs(await post.data.getText("raw"));
+  const relatedPosts = getRelatedPosts(post);
 
   return (
     <>
@@ -66,6 +70,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
         path={post.url}
         title={title}
       />
+      <FaqPageJsonLd faqs={faqs} />
       <PageTransition>
         <div
           className="flex items-stretch text-[15px] xl:w-full"
@@ -105,46 +110,44 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
               <div className="w-full flex-1 *:data-[slot=alert]:first:mt-0">
                 <MdxContent components={mdxComponents} />
               </div>
-              {morePosts.length ? (
-                <nav
-                  aria-labelledby="more-posts"
-                  className="mb-12 flex flex-col gap-3 border-t border-border/60 pt-8"
+              <nav
+                aria-labelledby="related-posts"
+                className="mb-12 flex flex-col gap-3 border-t border-border/60 pt-8"
+              >
+                <h2
+                  className="text-xs font-medium text-muted-foreground"
+                  id="related-posts"
                 >
-                  <h2
-                    className="text-xs font-medium text-muted-foreground"
-                    id="more-posts"
-                  >
-                    More from the blog
-                  </h2>
-                  <div className="rounded-xl border border-border/60 bg-muted/50 p-1">
-                    <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card text-card-foreground">
-                      {morePosts.map((other) => (
-                        <li key={other.url}>
-                          <Link
-                            className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none"
-                            href={other.url}
-                            prefetch={false}
+                  Related posts
+                </h2>
+                <div className="rounded-xl border border-border/60 bg-muted/50 p-1">
+                  <ul className="divide-y divide-border/60 overflow-hidden rounded-lg border border-border/60 bg-card dark:bg-background/60 text-card-foreground">
+                    {relatedPosts.map((other) => (
+                      <li key={other.url}>
+                        <Link
+                          className="group flex items-center gap-3 px-4 py-3 transition-colors duration-150 ease-out outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset motion-reduce:transition-none"
+                          href={other.url}
+                          prefetch={false}
+                        >
+                          <span className="min-w-0 flex-1 text-sm font-medium">
+                            {other.data.title}
+                          </span>
+                          <time
+                            className="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:block"
+                            dateTime={other.data.date}
                           >
-                            <span className="min-w-0 flex-1 text-sm font-medium">
-                              {other.data.title}
-                            </span>
-                            <time
-                              className="hidden shrink-0 text-xs text-muted-foreground tabular-nums sm:block"
-                              dateTime={other.data.date}
-                            >
-                              {formatPostDate(other.data.date)}
-                            </time>
-                            <ChevronRightIcon
-                              aria-hidden
-                              className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover:text-foreground"
-                            />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </nav>
-              ) : null}
+                            {formatPostDate(other.data.date)}
+                          </time>
+                          <ChevronRightIcon
+                            aria-hidden
+                            className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover:text-foreground"
+                          />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </nav>
             </article>
           </div>
           <div className="sticky top-[calc(var(--header-height)+1px)] z-30 ml-auto hidden h-[calc(100svh-var(--footer-height)+2rem)] w-72 flex-col gap-4 overflow-hidden overscroll-none pb-8 xl:flex">

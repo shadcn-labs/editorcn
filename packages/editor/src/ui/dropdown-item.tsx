@@ -9,9 +9,9 @@ export interface DropdownItemProps extends React.ButtonHTMLAttributes<HTMLButton
 const DropdownItem = React.forwardRef<HTMLButtonElement, DropdownItemProps>(
   ({ className, active = false, ...props }, ref) => {
     const cls = cn(
-      "rte-bubble-dropdown-item relative z-1 flex h-8 w-full cursor-pointer items-center justify-start gap-2 rounded-sm border-none bg-transparent px-2 text-left text-[0.8125rem] text-muted-foreground outline-none [transition:background-color_150ms_ease-out,color_150ms_ease-out] hover:text-foreground focus-visible:text-foreground hover:[&_.rte-bubble-dropdown-icon]:text-foreground",
+      "rte-bubble-dropdown-item relative z-1 flex ec-rte-bubble-dropdown-item cursor-pointer items-center justify-start outline-none",
       active &&
-        "rte-bubble-dropdown-item--active bg-muted font-medium text-foreground [&_.rte-bubble-dropdown-icon]:text-foreground",
+        "rte-bubble-dropdown-item--active ec-rte-bubble-dropdown-item-active",
       className
     );
 

@@ -31,8 +31,8 @@ const ColorGroup = ({
   children: React.ReactNode;
   className: string;
 }) => (
-  <div className="block-editor-color-section flex flex-col gap-2">
-    <span className="block-editor-color-label px-0.5 text-xs leading-none font-bold text-muted-foreground">
+  <div className="block-editor-color-section flex flex-col ec-block-editor-color-section">
+    <span className="block-editor-color-label ec-block-editor-color-label">
       {title}
     </span>
     <div className={className}>{children}</div>
@@ -161,7 +161,7 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
         onClick={() => setOpen(!open)}
         title="Text color"
       >
-        <span className="block-editor-color-icon flex size-4 items-center justify-center [&_svg]:size-full">
+        <span className="block-editor-color-icon flex ec-block-editor-color-icon items-center justify-center">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
@@ -184,11 +184,11 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
             onClick={() => setOpen(false)}
             onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
           />
-          <Dropdown className="block-editor-bubble-dropdown--color min-w-auto p-2 [&_.block-editor-bubble-dropdown-divider]:mx-0 [&_.block-editor-bubble-dropdown-divider]:mt-2 [&_.block-editor-bubble-dropdown-divider]:mb-1.5">
+          <Dropdown className="block-editor-bubble-dropdown--color ec-block-editor-bubble-dropdown-color">
             {recent.length > 0 && (
               <ColorGroup
                 title="Recently Used"
-                className="block-editor-color-recent flex flex-wrap justify-center gap-1.5"
+                className="block-editor-color-recent flex flex-wrap justify-center ec-block-editor-color-recent"
               >
                 {recent.map((item) => (
                   <ColorSwatch
@@ -214,7 +214,7 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
                 {recent.length > 0 && <DropdownSeparator />}
                 <ColorGroup
                   title="Text Color"
-                  className="block-editor-color-grid grid grid-cols-[repeat(5,1.5rem)] justify-center gap-1.5"
+                  className="block-editor-color-grid grid ec-block-editor-color-grid justify-center"
                 >
                   {TEXT_COLORS.map((item) => (
                     <ColorSwatch
@@ -237,7 +237,7 @@ export const ColorSelector = ({ editor }: { editor: Editor }) => {
                 {(recent.length > 0 || hasColor) && <DropdownSeparator />}
                 <ColorGroup
                   title="Highlight Color"
-                  className="block-editor-color-grid grid grid-cols-[repeat(5,1.5rem)] justify-center gap-1.5"
+                  className="block-editor-color-grid grid ec-block-editor-color-grid justify-center"
                 >
                   {HIGHLIGHT_COLORS.map((item) => (
                     <ColorSwatch
