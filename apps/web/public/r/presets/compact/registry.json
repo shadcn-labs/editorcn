@@ -1292,6 +1292,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/file/document-preview.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/file/markdown.ts",
           "type": "registry:component"
         },

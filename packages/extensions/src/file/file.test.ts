@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { File as FileExtension } from ".";
 import { fileSlashCommandItem } from "./slash-command-item";
 import type { FileStorage } from "./types";
+import { getPreviewKind } from "./utils";
 
 const HeadlessFile = FileExtension.extend({ addNodeView: () => null });
 
@@ -31,6 +32,9 @@ const create = (content: string) => {
   });
   return editor;
 };
+
+const kind = (mime: string | null, name = "file") =>
+  getPreviewKind({ mime, name });
 
 describe("file", () => {
   afterEach(() => {
@@ -162,6 +166,7 @@ describe("file", () => {
         id: "file_1",
         mime: "image/png",
         name: 'a "b" <c> & d.png',
+        preview: false,
         size: 2048,
         width: 320,
       },
@@ -175,5 +180,25 @@ describe("file", () => {
       type: "doc",
     });
     expect(manager.parse(markdown).content?.[1]).toMatchObject(file);
+  });
+
+  it("keeps the card choice in HTML", () => {
+    const target = create(
+      '<div data-type="file" data-id="a.pdf" data-preview="false"></div>'
+    );
+    expect(target.getJSON().content?.[0]?.attrs?.preview).toBeFalsy();
+    expect(target.getHTML()).toContain('data-preview="false"');
+  });
+
+  it("picks a preview from the MIME type, then the file name", () => {
+    expect(kind("application/pdf")).toBe("pdf");
+    expect(kind("", "report.PDF")).toBe("pdf");
+    expect(kind("text/csv; charset=utf-8")).toBe("text");
+    expect(kind("application/ld+json")).toBe("text");
+    expect(kind("", "notes.md")).toBe("text");
+    expect(kind("video/mp2t", "index.ts")).toBe("text");
+    expect(kind("video/mp4", "clip.mp4")).toBe("video");
+    expect(kind("application/zip", "a.zip")).toBeNull();
+    expect(kind(null)).toBeNull();
   });
 });

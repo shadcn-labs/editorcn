@@ -6,6 +6,8 @@ import {
   AlignRight,
   Copy,
   Download,
+  Eye,
+  EyeOff,
   Link,
   Maximize2,
   MoreHorizontal,
@@ -38,7 +40,7 @@ import type {
   FileOptions,
   UploadFile,
 } from "./types";
-import { fileDataAttributes, getMediaKind } from "./utils";
+import { fileDataAttributes, getPreviewKind, isDocumentKind } from "./utils";
 
 const ALIGNS: {
   align: FileAlign;
@@ -50,7 +52,18 @@ const ALIGNS: {
   { Icon: AlignRight, align: "right", label: "alignRight" },
 ];
 
-const MIN_WIDTH = { audio: 240, image: 120, video: 200 };
+const MIN_WIDTH = { audio: 240, image: 120, pdf: 280, text: 240, video: 200 };
+
+const getLayout = (attrs: FileAttributes, url: string | undefined) => {
+  const kind = url && attrs.preview ? getPreviewKind(attrs) : null;
+  return {
+    kind,
+    minWidth: kind ? MIN_WIDTH[kind] : 0,
+    width: kind
+      ? (attrs.width ?? (isDocumentKind(kind) ? "100%" : null))
+      : null,
+  };
+};
 
 const downloadFile = (url: string, name: string | null) => {
   const link = document.createElement("a");
@@ -118,6 +131,7 @@ const FileActions = ({
   const { labels } = useToolbar();
   const [renameOpen, setRenameOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const canPreview = Boolean(url && getPreviewKind(attrs));
 
   const copyLink = async () => {
     setMoreOpen(false);
@@ -207,6 +221,17 @@ const FileActions = ({
             <Copy />
             {labels.duplicate}
           </DropdownMenuItem>
+          {canPreview ? (
+            <DropdownMenuItem
+              onClick={() => {
+                setMoreOpen(false);
+                updateAttributes({ preview: !attrs.preview });
+              }}
+            >
+              {attrs.preview ? <EyeOff /> : <Eye />}
+              {attrs.preview ? labels.fileShowCard : labels.fileShowPreview}
+            </DropdownMenuItem>
+          ) : null}
           {canResize ? (
             <DropdownMenuItem
               onClick={() => {
@@ -255,7 +280,7 @@ export const FileBlock = ({
   const attrs = node.attrs as FileAttributes;
   const options = extension.options as FileOptions;
   const url = options.getUrl(attrs);
-  const kind = url ? getMediaKind(attrs.mime) : null;
+  const { kind, minWidth, width: savedWidth } = getLayout(attrs, url);
   const blockRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -263,10 +288,10 @@ export const FileBlock = ({
   const resize = useBlockResize({
     blockRef,
     centered: attrs.align === "center",
-    minWidth: kind ? MIN_WIDTH[kind] : 0,
+    minWidth,
     onResize: (width) => updateAttributes({ width }),
   });
-  const width = kind ? (resize.dragWidth ?? attrs.width) : null;
+  const width = resize.dragWidth ?? savedWidth;
   const active = editable && selected;
   const showActions = active && resize.dragWidth === null;
 

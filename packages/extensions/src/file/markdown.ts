@@ -1,7 +1,7 @@
 import type { FileAttributes } from "./types";
 
 const FILE_LINE = /^ {0,3}<div data-type="file"([^>]*)><\/div>[ \t]*(?:\n|$)/;
-const ATTRIBUTE = /data-(id|name|size|mime|width|align)="([^"]*)"/g;
+const ATTRIBUTE = /data-(id|name|size|mime|width|align|preview)="([^"]*)"/g;
 
 const escapeAttribute = (value: string) =>
   value
@@ -26,12 +26,13 @@ export const parseWidth = (value: string | undefined) => {
 };
 
 export const renderFileMarkdown = (attrs: Partial<FileAttributes>) => {
-  const { align, id, mime, name, size, width } = attrs;
+  const { align, id, mime, name, preview, size, width } = attrs;
   const data = Object.entries({
     align: align === "left" ? null : align,
     id,
     mime,
     name,
+    preview: preview === false ? false : null,
     size,
     width,
   })
@@ -51,6 +52,8 @@ export const parseFileMarkdown = (src: string) => {
     const text = unescapeAttribute(value);
     if (key === "size") {
       attrs.size = Number(text);
+    } else if (key === "preview") {
+      attrs.preview = text !== "false";
     } else {
       attrs[key] = key === "width" ? parseWidth(text) : text;
     }

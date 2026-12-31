@@ -115,7 +115,7 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   },
   file: {
     content:
-      '<p>Click the File button in the toolbar, drop files into the editor, or type <code>/file</code> in the block editor. Select a file below to align, download, rename or replace it; images, audio and video can also be resized from either edge.</p><div data-type="file" data-id="/site.webmanifest" data-name="site.webmanifest" data-size="453" data-mime="application/manifest+json"></div><div data-type="file" data-id="/og.png" data-name="cover.png" data-size="200839" data-mime="image/png" data-width="360"></div><p></p>',
+      '<p>Click the File button in the toolbar, drop files into the editor, or type <code>/file</code> in the block editor. Select a file below to align, download, rename or replace it, or to switch between a preview and a card. Previews resize from either edge.</p><div data-type="file" data-id="/sample.pdf" data-name="sample.pdf" data-size="1104" data-mime="application/pdf"></div><div data-type="file" data-id="/og.png" data-name="cover.png" data-size="200839" data-mime="image/png" data-width="360"></div><p></p>',
     extensions: [
       StarterKit,
       File.configure({ getUrl: getDemoFileUrl, onSubmit: submitDemoFile }),

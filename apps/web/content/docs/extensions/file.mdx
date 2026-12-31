@@ -9,8 +9,8 @@ The File extension adds an attachment block. Dropping or selecting a file starts
 - Click **File** in the toolbar or type `/file` in the block editor to insert an empty block, then pick a file.
 - Drag a file straight into the editor to insert a new attachment block at the drop position.
 - The upload card shows progress and a cancel button. A failed upload shows the error with **Try again** and **Remove**.
-- Images, audio and video show in place; other files show as a card with a download link.
-- Select a file to align, download, rename or replace it. The **More** menu copies its link, duplicates it or deletes it. Images, audio and video resize from either edge.
+- Images, audio, video, PDFs and text files (Markdown, CSV, JSON, code) show in place. Other files, such as Word documents and archives, show as a card with a download link.
+- Select a file to align, download, rename or replace it. The **More** menu copies its link, duplicates it, deletes it, or switches between the preview and a compact card. Previews resize from either edge.
 - `accept`, `minFileSize` and `maxFileSize` validate files before upload; invalid files are rejected with a message.
 - Files survive [Markdown](/docs/extensions/markdown) export and import.
 - No upload library is bundled: you supply `onSubmit` and `getUrl`, so the block works with your own storage and auth.
@@ -188,6 +188,8 @@ Size limits in bytes. Defaults to `0` and `Infinity`.
 
 `(attrs) => string | undefined`. Resolves the download URL for a saved attachment. Returning `undefined` shows the attachment without a link.
 
+PDF and text previews load this URL with `fetch`, so a file on another domain needs CORS headers. Without them, a PDF is framed directly and a text file shows as a card. If a framed PDF downloads instead of showing, serve it with `Content-Disposition: inline`. PDFs use the browser's built-in viewer; browsers without one, such as Chrome on Android, show the card.
+
 ### `onError`
 
 `(file, error) => void`. Called for validation and upload failures. Defaults to `console.error`.
@@ -208,4 +210,4 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
 ></div>
 ```
 
-`data-align` and `data-width` are added when they differ from the defaults (left aligned, natural width).
+`data-align`, `data-width` and `data-preview` are added when they differ from the defaults (left aligned, automatic width, preview shown).

@@ -77,6 +77,8 @@ export interface ExtensionLabels {
   fileOptions: string;
   fileRename: string;
   fileReplace: string;
+  fileShowCard: string;
+  fileShowPreview: string;
   formatCode: string;
   fullWidth: string;
   headerRow: string;
@@ -195,6 +197,8 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   fileOptions: "File options",
   fileRename: "Rename",
   fileReplace: "Replace file",
+  fileShowCard: "Show as card",
+  fileShowPreview: "Show preview",
   formatCode: "Format code",
   fullWidth: "Full width",
   headerRow: "Header row",

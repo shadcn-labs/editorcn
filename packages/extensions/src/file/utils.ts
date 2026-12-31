@@ -1,19 +1,40 @@
 import type { FileAttributes, FileOptions, UploadFile } from "./types";
 
-export type FileMediaKind = "audio" | "image" | "video";
+export type FilePreviewKind = "audio" | "image" | "pdf" | "text" | "video";
 
-export const getMediaKind = (
-  mime: string | null | undefined
-): FileMediaKind | null => {
-  const [type] = (mime ?? "").split("/");
-  return type === "audio" || type === "image" || type === "video" ? type : null;
+const TEXT_MIME =
+  /^(?:text\/.+|application\/(?:.+\+)?(?:json|xml|yaml|x-yaml|javascript|typescript|sql|toml))$/;
+const TEXT_NAME =
+  /\.(?:c|cpp|cs|css|csv|go|h|html|ini|java|js|json|jsx|log|md|mdx|php|py|rb|rs|sh|sql|svelte|toml|ts|tsv|tsx|txt|vue|xml|ya?ml)$/i;
+
+export const getPreviewKind = (
+  file: Pick<Partial<FileAttributes>, "mime" | "name">
+): FilePreviewKind | null => {
+  const mime = file.mime?.split(";")[0]?.trim() ?? "";
+  const name = file.name ?? "";
+  const [type] = mime.split("/");
+  if (type === "audio" || type === "image") {
+    return type;
+  }
+  // Browsers report .ts files as MPEG transport streams.
+  if (type === "video" && !/\.tsx?$/i.test(name)) {
+    return "video";
+  }
+  if (mime === "application/pdf" || (!mime && /\.pdf$/i.test(name))) {
+    return "pdf";
+  }
+  return TEXT_MIME.test(mime) || TEXT_NAME.test(name) ? "text" : null;
 };
+
+export const isDocumentKind = (kind: FilePreviewKind | null) =>
+  kind === "pdf" || kind === "text";
 
 export const fileDataAttributes = (attrs: FileAttributes) => ({
   "data-align": attrs.align,
   "data-id": attrs.id,
   "data-mime": attrs.mime,
   "data-name": attrs.name,
+  "data-preview": attrs.preview ? undefined : "false",
   "data-size": attrs.size,
   "data-type": "file",
 });

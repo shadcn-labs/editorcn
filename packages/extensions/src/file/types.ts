@@ -9,6 +9,8 @@ export interface FileAttributes {
   name: string | null;
   size: number | null;
   mime: string | null;
+  /** Shows supported files in place. `false` shows the compact card. */
+  preview: boolean;
   uuid: string | null;
   width: number | string | null;
 }

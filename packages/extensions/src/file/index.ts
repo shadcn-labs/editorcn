@@ -69,6 +69,12 @@ export const File = Node.create<FileOptions>({
           "data-name": name,
         }),
       },
+      preview: {
+        default: true,
+        parseHTML: (element) => element.dataset.preview !== "false",
+        renderHTML: ({ preview }) =>
+          preview === false ? { "data-preview": "false" } : {},
+      },
       size: {
         default: null,
         isRequired: false,

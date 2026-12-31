@@ -14,7 +14,8 @@ npx shadcn@latest add @editorcn/file
 
 - **Upload UI**: drop a file into the editor or pick one from the block. The upload card shows progress, cancel, and a retry action on failure; the finished block is an attachment with its name, size and download link.
 - **Your own storage**: supply `onSubmit` for the upload and `getUrl` for downloads. Validation (`accept`, `minFileSize`, `maxFileSize`) happens before an upload starts.
-- **Controls**: select a file to align, download, rename or replace it, copy its link, duplicate or delete it. Images, audio and video play in place and resize from either edge.
+- **Controls**: select a file to align, download, rename or replace it, copy its link, duplicate or delete it. Previews resize from either edge.
+- **Previews**: images, audio, video, PDFs and text files show in place, with a compact card as an option. PDFs use the browser's built-in viewer, so there is no extra package.
 - **Markdown**: files survive Markdown export and import.
 - **One new dependency**: `@tiptap/extension-file-handler`, for drop and paste. Uploads use browser APIs only.
 - **Full editors**: `FullEditor` and `FullBlockEditor` turn files on when you pass `onFileSubmit`.
