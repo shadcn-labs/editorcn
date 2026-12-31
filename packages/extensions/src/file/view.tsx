@@ -8,7 +8,13 @@ import {
   RotateCwIcon,
   UploadCloudIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ChangeEvent, DragEvent } from "react";
 
 import { useEditable } from "../core/editor-state";
@@ -343,7 +349,10 @@ export const FileView = (props: ReactNodeViewProps) => {
   const controller = useRef<AbortController | null>(null);
   const uploadUuid = useRef<string | null>(null);
   const currentUuid = useRef(attrs.uuid);
-  currentUuid.current = attrs.uuid;
+
+  useLayoutEffect(() => {
+    currentUuid.current = attrs.uuid;
+  }, [attrs.uuid]);
 
   const isEmpty = attrs.id === null || attrs.id.trim().length === 0;
 

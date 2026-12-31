@@ -20,6 +20,9 @@ const loadDocument = async (
   kind: "pdf" | "text",
   signal: AbortSignal
 ): Promise<DocumentSource> => {
+  if (kind === "pdf" && navigator.pdfViewerEnabled === false) {
+    throw new Error("This browser has no PDF viewer");
+  }
   const target = new URL(url, window.location.href);
   try {
     const response = await fetch(target, { signal });
@@ -80,10 +83,6 @@ export const DocumentPreview = ({
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (kind === "pdf" && navigator.pdfViewerEnabled === false) {
-      setFailed(true);
-      return;
-    }
     if (!frame) {
       return;
     }
