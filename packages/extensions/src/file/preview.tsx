@@ -10,7 +10,7 @@ import {
 import { cn } from "../ui/utils";
 import { DocumentPreview } from "./document-preview";
 import type { FileAttributes } from "./types";
-import { formatBytes, getPreviewKind } from "./utils";
+import { getFileDetails, getPreviewKind, safeFileUrl } from "./utils";
 
 export type FilePreviewProps = Partial<FileAttributes> & {
   getUrl: string | undefined;
@@ -29,10 +29,7 @@ const FileCard = ({
   name,
   size,
 }: FileCardProps) => {
-  const details = [
-    mime,
-    typeof size === "number" ? formatBytes(size) : null,
-  ].filter(Boolean);
+  const details = getFileDetails({ mime, size });
 
   return (
     <Attachment>
@@ -54,8 +51,8 @@ const FileCard = ({
             <span className="truncate">{label}</span>
           )}
         </AttachmentTitle>
-        {details.length > 0 ? (
-          <AttachmentDescription>{details.join(" · ")}</AttachmentDescription>
+        {details ? (
+          <AttachmentDescription>{details}</AttachmentDescription>
         ) : null}
       </AttachmentContent>
     </Attachment>
@@ -63,7 +60,7 @@ const FileCard = ({
 };
 
 export const FilePreview = ({
-  getUrl: url,
+  getUrl,
   id,
   mime,
   name,
@@ -71,6 +68,7 @@ export const FilePreview = ({
   size,
   width,
 }: FilePreviewProps) => {
+  const url = safeFileUrl(getUrl);
   const label = name || id || "Download file";
   const kind = url && preview ? getPreviewKind({ mime, name }) : null;
   const fill = width ? "w-full" : "max-w-full";

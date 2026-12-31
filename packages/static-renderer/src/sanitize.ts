@@ -48,6 +48,14 @@ const EMBED_ATTRS = [
   "data-uri",
 ];
 
+const FILE_ATTRS = [
+  "data-id",
+  "data-name",
+  "data-size",
+  "data-mime",
+  "data-preview",
+];
+
 const TASK_LIST_CLASS = "rte-task-list";
 
 const filter = new FilterXSS({
@@ -95,7 +103,7 @@ const filter = new FilterXSS({
   stripIgnoreTag: true,
   stripIgnoreTagBody: ["script", "style"],
   whiteList: {
-    a: ["href", "target", "rel"],
+    a: ["href", "target", "rel", "download"],
     audio: ["src", "controls", "preload"],
     blockquote: [],
     br: [],
@@ -103,7 +111,14 @@ const filter = new FilterXSS({
     col: ["span", "style"],
     colgroup: [],
     details: ["open"],
-    div: ["data-type", ...EMBED_ATTRS, "data-variant", "data-emoji", "style"],
+    div: [
+      "data-type",
+      ...EMBED_ATTRS,
+      ...FILE_ATTRS,
+      "data-variant",
+      "data-emoji",
+      "style",
+    ],
     em: [],
     h1: ["style"],
     h2: ["style"],

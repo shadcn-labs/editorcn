@@ -1308,6 +1308,10 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/file/static.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/file/toolbar.tsx",
           "type": "registry:component"
         },

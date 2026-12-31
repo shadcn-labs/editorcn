@@ -10,10 +10,17 @@ import type {
   FileStorage,
   UploadFile,
 } from "./types";
-import { validateFile } from "./utils";
+import {
+  getFileLayout,
+  isMediaKind,
+  renderFileContent,
+  safeFileUrl,
+  validateFile,
+} from "./utils";
 import { FileView } from "./view";
 
 export { FilePreview } from "./preview";
+export { FileStatic } from "./static";
 export { fileSlashCommandItem } from "./slash-command-item";
 export type {
   FileAlign,
@@ -214,12 +221,18 @@ export const File = Node.create<FileOptions>({
   },
   parseMarkdown: (token, helpers) =>
     helpers.createNode("file", token.attrs as Record<string, unknown>),
-  renderHTML({ HTMLAttributes }) {
+  renderHTML({ HTMLAttributes, node }) {
+    const attrs = node.attrs as FileAttributes;
+    const url = safeFileUrl(this.options.getUrl(attrs));
+    const { kind, width } = getFileLayout(attrs, url);
+    const size = typeof width === "number" ? `${width}px` : width;
     return [
       "div",
       mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
         "data-type": "file",
+        style: size && isMediaKind(kind) ? `width: ${size}` : undefined,
       }),
+      ...renderFileContent(attrs, url),
     ];
   },
   renderMarkdown: (node) =>

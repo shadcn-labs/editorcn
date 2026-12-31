@@ -200,6 +200,8 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
 
 ## Output
 
+`editor.getHTML()` writes images, video and audio as real media, and every other file as a download link, using the URL from `getUrl`:
+
 ```html
 <div
   data-type="file"
@@ -207,7 +209,43 @@ Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
   data-name="report.pdf"
   data-size="248320"
   data-mime="application/pdf"
-></div>
+>
+  <a download="report.pdf" href="/api/files/report.pdf">report.pdf</a>
+  <span>application/pdf · 242.5 KB</span>
+</div>
 ```
 
 `data-align`, `data-width` and `data-preview` are added when they differ from the defaults (left aligned, automatic width, preview shown).
+
+The URL is saved in the HTML, so return a stable one. If your storage only gives out signed links that expire, save JSON instead: it stores the `id`, and `getUrl` runs again each time the document renders.
+
+## Static Renderer
+
+The [Static Renderer](/docs/static-renderer) shows saved HTML without any setup: images, video and audio in place, and a card with a download link for the rest.
+
+In JSON mode, pass `File` with the same `getUrl`. To show PDFs and text files in place as well, map the node to `FileStatic`:
+
+```tsx
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { File, FileStatic } from "@/components/extensions/file";
+import type { FileAttributes } from "@/components/extensions/file";
+import { StaticRenderer } from "@/components/static-renderer";
+
+const getUrl = ({ id }: FileAttributes) =>
+  id ? `/api/files/${id}` : undefined;
+
+const extensions = [StarterKit, File.configure({ getUrl })];
+
+export const PostView = ({ json }) => (
+  <StaticRenderer
+    content={json}
+    extensions={extensions}
+    options={{
+      nodeMapping: {
+        file: ({ node }) => <FileStatic getUrl={getUrl} node={node} />,
+      },
+    }}
+  />
+);
+```

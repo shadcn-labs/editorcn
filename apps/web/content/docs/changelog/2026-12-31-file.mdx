@@ -18,5 +18,6 @@ npx shadcn@latest add @editorcn/file
 - **Previews**: images, audio, video, PDFs and text files show in place, with a compact card as an option. PDFs use the browser's built-in viewer, so there is no extra package.
 - **Markdown**: files survive Markdown export and import.
 - **One new dependency**: `@tiptap/extension-file-handler`, for drop and paste. Uploads use browser APIs only.
+- **Portable output**: `getHTML()` writes the media or a download link inside the file block, and the [Static Renderer](/docs/static-renderer) shows it. Map the node to `FileStatic` to show PDFs and text files there too.
 - **Full editors**: `FullEditor` and `FullBlockEditor` turn files on when you pass `onFileSubmit`.
 - **Toolbar and slash command**: a `FileToolbar` button and a **File** slash item.

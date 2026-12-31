@@ -40,7 +40,12 @@ import type {
   FileOptions,
   UploadFile,
 } from "./types";
-import { fileDataAttributes, getPreviewKind, isDocumentKind } from "./utils";
+import {
+  fileDataAttributes,
+  getFileLayout,
+  getPreviewKind,
+  safeFileUrl,
+} from "./utils";
 
 const ALIGNS: {
   align: FileAlign;
@@ -51,19 +56,6 @@ const ALIGNS: {
   { Icon: AlignCenter, align: "center", label: "alignCenter" },
   { Icon: AlignRight, align: "right", label: "alignRight" },
 ];
-
-const MIN_WIDTH = { audio: 240, image: 120, pdf: 280, text: 240, video: 200 };
-
-const getLayout = (attrs: FileAttributes, url: string | undefined) => {
-  const kind = url && attrs.preview ? getPreviewKind(attrs) : null;
-  return {
-    kind,
-    minWidth: kind ? MIN_WIDTH[kind] : 0,
-    width: kind
-      ? (attrs.width ?? (isDocumentKind(kind) ? "100%" : null))
-      : null,
-  };
-};
 
 const downloadFile = (url: string, name: string | null) => {
   const link = document.createElement("a");
@@ -279,8 +271,8 @@ export const FileBlock = ({
   const { labels } = useToolbar();
   const attrs = node.attrs as FileAttributes;
   const options = extension.options as FileOptions;
-  const url = options.getUrl(attrs);
-  const { kind, minWidth, width: savedWidth } = getLayout(attrs, url);
+  const url = safeFileUrl(options.getUrl(attrs));
+  const { kind, minWidth, width: savedWidth } = getFileLayout(attrs, url);
   const blockRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);

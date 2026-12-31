@@ -201,4 +201,32 @@ describe("file", () => {
     expect(kind("application/zip", "a.zip")).toBeNull();
     expect(kind(null)).toBeNull();
   });
+
+  it("writes the file into the HTML and reads it back once", () => {
+    editor = new Editor({
+      content: {
+        content: [
+          {
+            attrs: { id: "a", mime: "image/png", name: "a.png" },
+            type: "file",
+          },
+          {
+            attrs: { id: "b", mime: "text/plain", name: "b.txt" },
+            type: "file",
+          },
+        ],
+        type: "doc",
+      },
+      extensions: [
+        StarterKit.configure({ trailingNode: false }),
+        HeadlessFile.configure({ getUrl: ({ id }) => `/files/${id}` }),
+      ],
+    });
+    const html = editor.getHTML();
+    expect(html).toContain('<img alt="a.png" src="/files/a">');
+    expect(html).toContain('href="/files/b"');
+    const before = editor.getJSON();
+    editor.commands.setContent(html);
+    expect(editor.getJSON()).toStrictEqual(before);
+  });
 });

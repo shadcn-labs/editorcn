@@ -124,7 +124,7 @@ The built-in sanitizer works on the server and in the browser (it doesn't need
 `window`), so it is safe in React Server Components. It:
 
 - keeps only the tags and attributes the editors produce (headings, lists,
-  marks, links, images, tables, task lists, code blocks, and embeds)
+  marks, links, images, tables, task lists, code blocks, embeds, and files)
 - removes `<script>`, `<style>`, SVG, forms, event handlers like `onerror`, and
   any other unknown markup
 - strips `javascript:` and `data:` URLs from `href` and `src`, except raster
@@ -361,6 +361,7 @@ The renderer's element gets the `rte-static-renderer` and `editorcn-content` cla
 | Toggles                                                                                                                   | `.rte-static-renderer details`                                               |
 | Mermaid diagrams (source card; draw them with `MermaidDiagrams`, see [Mermaid](/docs/extensions/mermaid#static-renderer)) | `.rte-static-renderer div[data-type="mermaid"]`                              |
 | Embeds (toolbar)                                                                                                          | `.rte-static-renderer div[data-type="youtube" / "twitter"]`                  |
+| Files (media or a download card; show PDFs and text with `FileStatic`, see [File](/docs/extensions/file#static-renderer)) | `.rte-static-renderer div[data-type="file"]`                                 |
 
 YouTube and Twitter embeds are serialized as empty `<div>`s carrying
 `data-type`, `data-src` / `data-tweet-id` attributes, which render as 16:9
