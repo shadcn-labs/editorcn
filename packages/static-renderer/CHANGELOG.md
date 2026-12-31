@@ -1,6 +1,8 @@
 # @editorcn/static-renderer
 
-## Unreleased
+## 0.8.0
+
+Files saved by the new File extension show up outside the editor.
 
 ### Changes
 
