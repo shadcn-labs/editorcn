@@ -7,37 +7,65 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "../ui/attachment";
+import { cn } from "../ui/utils";
 import type { FileAttributes } from "./types";
+import { formatBytes, getMediaKind } from "./utils";
 
-export const FilePreview = (
-  attrs: FileAttributes & { getUrl: string | undefined }
-) => {
-  const label = attrs.name || attrs.id || "Download file";
+export type FilePreviewProps = Partial<FileAttributes> & {
+  getUrl: string | undefined;
+};
 
-  if (attrs.mime?.startsWith("audio/")) {
-    return <audio controls src={attrs.getUrl} about={label} />;
+export const FilePreview = ({
+  getUrl: url,
+  id,
+  mime,
+  name,
+  size,
+  width,
+}: FilePreviewProps) => {
+  const label = name || id || "Download file";
+  const kind = url ? getMediaKind(mime) : null;
+  const fill = width ? "w-full" : "max-w-full";
+
+  if (kind === "audio") {
+    return (
+      <audio
+        aria-label={label}
+        className={cn("block", fill)}
+        controls
+        preload="metadata"
+        src={url}
+      />
+    );
   }
 
-  if (attrs.mime?.startsWith("image/")) {
+  if (kind === "image") {
     return (
       <img
-        className="rounded-0 border-0 object-contain outline-custom!"
         alt={label}
-        src={attrs.getUrl}
+        className={cn("m-0! block h-auto rounded-lg", fill)}
+        draggable={false}
+        src={url}
       />
     );
   }
 
-  if (attrs.mime?.startsWith("video/")) {
+  if (kind === "video") {
     return (
       <video
-        className="aspect-video border border-[rgba(0,0,0,0.1)] dark:border-[rgba(255,255,255,0.1)]"
-        about={label}
+        aria-label={label}
+        className={cn("block aspect-video rounded-lg bg-black", fill)}
         controls
-        src={attrs.getUrl}
+        preload="metadata"
+        src={url}
       />
     );
   }
+
+  const details = [
+    mime,
+    typeof size === "number" ? formatBytes(size) : null,
+  ].filter(Boolean);
 
   return (
     <Attachment>
@@ -46,12 +74,12 @@ export const FilePreview = (
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>
-          {attrs.getUrl ? (
+          {url ? (
             <a
               aria-label={`Download ${label}`}
               className="truncate hover:underline"
-              download={attrs.name || attrs.id || undefined}
-              href={attrs.getUrl}
+              download={name || id || undefined}
+              href={url}
             >
               {label}
             </a>
@@ -59,9 +87,9 @@ export const FilePreview = (
             <span className="truncate">{label}</span>
           )}
         </AttachmentTitle>
-        <AttachmentDescription>
-          {attrs.mime} / {attrs.size}
-        </AttachmentDescription>
+        {details.length > 0 ? (
+          <AttachmentDescription>{details.join(" · ")}</AttachmentDescription>
+        ) : null}
       </AttachmentContent>
     </Attachment>
   );

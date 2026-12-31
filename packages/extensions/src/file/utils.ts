@@ -1,4 +1,22 @@
-import type { FileOptions, UploadFile } from "./types";
+import type { FileAttributes, FileOptions, UploadFile } from "./types";
+
+export type FileMediaKind = "audio" | "image" | "video";
+
+export const getMediaKind = (
+  mime: string | null | undefined
+): FileMediaKind | null => {
+  const [type] = (mime ?? "").split("/");
+  return type === "audio" || type === "image" || type === "video" ? type : null;
+};
+
+export const fileDataAttributes = (attrs: FileAttributes) => ({
+  "data-align": attrs.align,
+  "data-id": attrs.id,
+  "data-mime": attrs.mime,
+  "data-name": attrs.name,
+  "data-size": attrs.size,
+  "data-type": "file",
+});
 
 const matchesMime = (pattern: string, mime: string): boolean => {
   if (pattern.endsWith("/*")) {

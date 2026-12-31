@@ -39,16 +39,7 @@ export const FileToolbar = ({
       tooltip={label}
       onClick={() => {
         if (editor && !editor.isDestroyed && !disabled) {
-          editor
-            .chain()
-            .focus()
-            .setFile({
-              id: null,
-              mime: "application/pdf",
-              name: "file.pdf",
-              size: 0,
-            })
-            .run();
+          editor.chain().focus().setFile({ id: null }).run();
         }
       }}
     >

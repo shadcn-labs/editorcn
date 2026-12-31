@@ -1,12 +1,16 @@
 /** The browser File object passed to the upload callback. */
 export type UploadFile = File;
 
+export type FileAlign = "left" | "center" | "right";
+
 export interface FileAttributes {
+  align: FileAlign;
   id: string | null;
   name: string | null;
   size: number | null;
   mime: string | null;
   uuid: string | null;
+  width: number | string | null;
 }
 
 export interface FileOptions {
@@ -27,7 +31,7 @@ export interface FileOptions {
      * from 0 to 100
      */
     onProgress: (percent: number) => void
-  ) => Promise<Omit<FileAttributes, "uuid">>;
+  ) => Promise<Pick<FileAttributes, "id" | "mime" | "name" | "size">>;
 }
 
 export interface FileStorage {

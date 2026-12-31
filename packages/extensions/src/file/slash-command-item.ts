@@ -6,17 +6,7 @@ export const fileSlashCommandItem: SlashCommandItem = {
     if (!editor.can().setFile({ id: null })) {
       return;
     }
-    editor
-      .chain()
-      .focus()
-      .deleteRange(range)
-      .setFile({
-        id: null,
-        mime: "application/pdf",
-        name: "file.pdf",
-        size: 0,
-      })
-      .run();
+    editor.chain().focus().deleteRange(range).setFile({ id: null }).run();
   },
   description: "Attach a file with upload progress and metadata.",
   id: "file",

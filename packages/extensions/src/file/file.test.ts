@@ -1,8 +1,10 @@
 import { Editor } from "@tiptap/core";
+import { MarkdownManager } from "@tiptap/markdown";
 import { StarterKit } from "@tiptap/starter-kit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { File as FileExtension } from ".";
+import { fileSlashCommandItem } from "./slash-command-item";
 import type { FileStorage } from "./types";
 
 const HeadlessFile = FileExtension.extend({ addNodeView: () => null });
@@ -121,5 +123,57 @@ describe("file", () => {
     const file = new File(["x"], "report.pdf", { type: "application/pdf" });
     expect(editor.commands.insertFile(file)).toBeFalsy();
     expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it("round-trips width and alignment in HTML", () => {
+    const target = create(
+      '<div data-type="file" data-id="a.png" data-mime="image/png" data-width="320" data-align="right"></div>'
+    );
+    expect(target.getJSON().content?.[0]?.attrs).toMatchObject({
+      align: "right",
+      width: 320,
+    });
+    expect(target.getHTML()).toContain('data-width="320"');
+    expect(target.getHTML()).toContain('data-align="right"');
+  });
+
+  it("inserts an empty block without placeholder metadata", () => {
+    const target = create("<p>/file</p>");
+    fileSlashCommandItem.command({
+      editor: target,
+      range: { from: 1, to: 6 },
+    });
+    const file = target.getJSON().content?.find((node) => node.type === "file");
+    expect(file?.attrs).toMatchObject({
+      id: null,
+      mime: null,
+      name: null,
+      size: null,
+    });
+  });
+
+  it("round-trips through Markdown", () => {
+    const manager = new MarkdownManager({
+      extensions: [StarterKit, HeadlessFile],
+    });
+    const file = {
+      attrs: {
+        align: "center",
+        id: "file_1",
+        mime: "image/png",
+        name: 'a "b" <c> & d.png',
+        size: 2048,
+        width: 320,
+      },
+      type: "file",
+    };
+    const markdown = manager.serialize({
+      content: [
+        { content: [{ text: "Intro", type: "text" }], type: "paragraph" },
+        file,
+      ],
+      type: "doc",
+    });
+    expect(manager.parse(markdown).content?.[1]).toMatchObject(file);
   });
 });

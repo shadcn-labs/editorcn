@@ -2,6 +2,7 @@
 
 import { FullBlockEditor } from "@/components/templates/full-block-editor";
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 import { cn } from "@/lib/utils";
 
@@ -90,7 +91,9 @@ export const BlockEditorPreview = ({ className }: { className?: string }) => (
     )}
     content={DEMO_CONTENT}
     contentClassName="mx-auto max-w-[56rem]"
+    getFileUrl={getDemoFileUrl}
     markdownFilename="editorcn.md"
+    onFileSubmit={submitDemoFile}
     searchUsers={searchPeople}
   />
 );

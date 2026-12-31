@@ -17,13 +17,14 @@ import {
   Video,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
-import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
-import { createPortal } from "react-dom";
+import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 import { useToolbar } from "../core/context";
 import { useEditable } from "../core/editor-state";
 import type { ExtensionLabelKey } from "../core/labels";
+import { BlockActions } from "../ui/block-actions";
+import { BlockResizeHandles, useBlockResize } from "../ui/block-resize";
 import { Button } from "../ui/button";
 import { DropdownMenuContent } from "../ui/dropdown-content";
 import { DropdownMenuItem } from "../ui/dropdown-item";
@@ -217,34 +218,6 @@ const EmbedMedia = ({ interactive, kind, uri }: EmbedMediaProps) => {
   }
 };
 
-const useAnchorRect = (
-  ref: React.RefObject<HTMLElement | null>,
-  active: boolean
-) => {
-  const [rect, setRect] = useState<DOMRect | null>(null);
-
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!active || !el) {
-      setRect(null);
-      return;
-    }
-    const update = () => setRect(el.getBoundingClientRect());
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
-  }, [active, ref]);
-
-  return rect;
-};
-
 const resolveKind = (value: unknown): EmbedKind =>
   typeof value === "string" && value in KINDS
     ? (value as EmbedKind)
@@ -333,18 +306,18 @@ const EmbedBlock = ({
   const attrs = node.attrs as EmbedAttributes;
   const kind = resolveKind(attrs.node);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
-  const dragRef = useRef<{
-    side: number;
-    startWidth: number;
-    startX: number;
-  } | null>(null);
-  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const resize = useBlockResize({
+    blockRef: wrapperRef,
+    centered: attrs.align === "center",
+    minWidth: MIN_WIDTH[kind],
+    onResize: (next) => updateAttributes({ width: next }),
+  });
+  const { dragWidth } = resize;
   const [formOpen, setFormOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
 
   const showActions =
     editable && selected && Boolean(attrs.uri) && dragWidth === null;
-  const anchor = useAnchorRect(wrapperRef, showActions);
 
   const submit = (uri: string, next: EmbedKind) => {
     setFormOpen(false);
@@ -362,44 +335,6 @@ const EmbedBlock = ({
       .focus()
       .insertContentAt(pos + node.nodeSize, node.toJSON())
       .run();
-  };
-
-  const startResize =
-    (side: number) => (event: ReactPointerEvent<HTMLDivElement>) => {
-      const el = wrapperRef.current;
-      if (!el) {
-        return;
-      }
-      event.preventDefault();
-      event.currentTarget.setPointerCapture(event.pointerId);
-      dragRef.current = {
-        side: attrs.align === "center" ? side * 2 : side,
-        startWidth: el.offsetWidth,
-        startX: event.clientX,
-      };
-      setDragWidth(el.offsetWidth);
-    };
-
-  const moveResize = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    const parent = wrapperRef.current?.parentElement;
-    if (!drag || !parent) {
-      return;
-    }
-    const next = drag.startWidth + (event.clientX - drag.startX) * drag.side;
-    setDragWidth(Math.min(Math.max(next, MIN_WIDTH[kind]), parent.clientWidth));
-  };
-
-  const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const parent = wrapperRef.current?.parentElement;
-    event.currentTarget.releasePointerCapture(event.pointerId);
-    if (dragRef.current && dragWidth !== null && parent) {
-      updateAttributes({
-        width: dragWidth >= parent.clientWidth ? "100%" : Math.round(dragWidth),
-      });
-    }
-    dragRef.current = null;
-    setDragWidth(null);
   };
 
   const width = dragWidth ?? attrs.width;
@@ -433,112 +368,79 @@ const EmbedBlock = ({
             />
           </div>
         </div>
-        {editable
-          ? [-1, 1].map((side) => (
-              <div
-                aria-hidden
-                className={cn(
-                  "ext-embed-resize absolute inset-y-0 z-10 flex ec-ext-embed-resize cursor-col-resize touch-none items-center",
-                  side < 0 ? "left-0 justify-start" : "right-0 justify-end",
-                  dragWidth !== null && "ext-embed-resize--active"
-                )}
-                key={side}
-                onPointerCancel={endResize}
-                onPointerDown={startResize(side)}
-                onPointerMove={moveResize}
-                onPointerUp={endResize}
-              >
-                <div
-                  className={cn(
-                    "ext-embed-resize-bar ec-ext-embed-resize-bar",
-                    (selected || dragWidth !== null) &&
-                      "ext-embed-resize-bar--visible ec-ext-embed-resize-bar-visible"
-                  )}
-                />
-              </div>
-            ))
-          : null}
+        {editable ? (
+          <BlockResizeHandles resize={resize} selected={selected} />
+        ) : null}
       </NodeViewWrapper>
 
-      {showActions && anchor
-        ? createPortal(
-            <div
-              className="ext-embed-actions fixed z-60 flex ec-ext-embed-actions items-center"
-              style={{
-                right: window.innerWidth - anchor.right,
-                top: anchor.bottom + 8,
+      <BlockActions anchorRef={wrapperRef} open={showActions}>
+        {ALIGNS.map(({ Icon, align, label }) => (
+          <Button
+            active={attrs.align === align}
+            key={align}
+            onClick={() => updateAttributes({ align })}
+            size="icon-sm"
+            tooltip={labels[label]}
+          >
+            <Icon />
+          </Button>
+        ))}
+        <Separator orientation="vertical" />
+        <Popover
+          align="end"
+          onOpenChange={setFormOpen}
+          open={formOpen}
+          trigger={
+            <Button size="icon-sm" tooltip={labels.replaceLink}>
+              <Link />
+            </Button>
+          }
+        >
+          <PopoverContent className="ext-embed-popover ec-ext-embed-popover">
+            <EmbedForm
+              initialKind={kind}
+              initialUrl={attrs.uri ?? undefined}
+              onSubmit={submit}
+            />
+          </PopoverContent>
+        </Popover>
+        <DropdownMenu
+          onOpenChange={setMoreOpen}
+          open={moreOpen}
+          trigger={
+            <Button size="icon-sm" tooltip={labels.embedOptions}>
+              <MoreHorizontal />
+            </Button>
+          }
+        >
+          <DropdownMenuContent>
+            <DropdownMenuItem onClick={duplicate}>
+              <Copy />
+              {labels.duplicate}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => {
+                setMoreOpen(false);
+                updateAttributes({ width: "100%" });
               }}
             >
-              {ALIGNS.map(({ Icon, align, label }) => (
-                <Button
-                  active={attrs.align === align}
-                  key={align}
-                  onClick={() => updateAttributes({ align })}
-                  size="icon-sm"
-                  tooltip={labels[label]}
-                >
-                  <Icon />
-                </Button>
-              ))}
-              <Separator orientation="vertical" />
-              <Popover
-                align="end"
-                onOpenChange={setFormOpen}
-                open={formOpen}
-                trigger={
-                  <Button size="icon-sm" tooltip={labels.replaceLink}>
-                    <Link />
-                  </Button>
-                }
-              >
-                <PopoverContent className="ext-embed-popover ec-ext-embed-popover">
-                  <EmbedForm
-                    initialKind={kind}
-                    initialUrl={attrs.uri ?? undefined}
-                    onSubmit={submit}
-                  />
-                </PopoverContent>
-              </Popover>
-              <DropdownMenu
-                onOpenChange={setMoreOpen}
-                open={moreOpen}
-                trigger={
-                  <Button size="icon-sm" tooltip={labels.embedOptions}>
-                    <MoreHorizontal />
-                  </Button>
-                }
-              >
-                <DropdownMenuContent>
-                  <DropdownMenuItem onClick={duplicate}>
-                    <Copy />
-                    {labels.duplicate}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => {
-                      setMoreOpen(false);
-                      updateAttributes({ width: "100%" });
-                    }}
-                  >
-                    <Maximize2 />
-                    {labels.fullWidth}
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    danger
-                    onClick={() => {
-                      setMoreOpen(false);
-                      deleteNode();
-                    }}
-                  >
-                    <Trash2 />
-                    {labels.deleteEmbed}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>,
-            document.body
-          )
-        : null}
+              <Maximize2 />
+              {labels.fullWidth}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              danger
+              onClick={() => {
+                setMoreOpen(false);
+                deleteNode();
+              }}
+            >
+              <Trash2 />
+              {labels.deleteEmbed}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </BlockActions>
     </>
   );
 };

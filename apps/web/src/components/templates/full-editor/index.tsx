@@ -52,17 +52,6 @@ import "@editorcn/extensions/image-placeholder/style.css";
 import "@editorcn/extensions/mention/style.css";
 import "@editorcn/extensions/table/style.css";
 
-const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
-  getUrl: (attrs) => attrs.id ?? undefined,
-  onSubmit: (file) =>
-    Promise.resolve({
-      id: URL.createObjectURL(file),
-      mime: file.type,
-      name: file.name,
-      size: file.size,
-    }),
-};
-
 export interface FullEditorProps {
   aiTransport?: AiTransport;
   className?: string;
@@ -80,10 +69,10 @@ const FullEditorInner = ({
   aiTransport,
   className,
   content,
-  getFileUrl = demoFileOptions.getUrl,
+  getFileUrl,
   markdownFilename = "document.md",
   onChange,
-  onFileSubmit = demoFileOptions.onSubmit,
+  onFileSubmit,
   placeholder = "Start typing...",
   searchUsers = () => [],
   variant = "default",
@@ -111,10 +100,9 @@ const FullEditorInner = ({
       CharacterCount,
       CodeBlock,
       Embed,
-      File.configure({
-        getUrl: getFileUrl,
-        onSubmit: onFileSubmit,
-      }),
+      ...(onFileSubmit
+        ? [File.configure({ getUrl: getFileUrl, onSubmit: onFileSubmit })]
+        : []),
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),
@@ -140,6 +128,7 @@ const FullEditorInner = ({
         <FullEditorToolbar
           ai={Boolean(aiTransport)}
           editor={editor}
+          files={Boolean(onFileSubmit)}
           markdownFilename={markdownFilename}
         />
         <RichTextEditor.BubbleMenu editor={editor}>

@@ -4,6 +4,7 @@ import type { RichTextEditorVariant } from "@editorcn/editor";
 
 import { FullEditor } from "@/components/templates/full-editor";
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 
 const DEMO_CONTENT = `
@@ -107,7 +108,9 @@ export const EditorPreview = ({
     aiTransport={aiDemoTransport}
     className="font-inter [&_.ProseMirror]:text-[15px]"
     content={DEMO_CONTENT}
+    getFileUrl={getDemoFileUrl}
     markdownFilename="editorcn.md"
+    onFileSubmit={submitDemoFile}
     searchUsers={searchPeople}
     variant={variant}
   />

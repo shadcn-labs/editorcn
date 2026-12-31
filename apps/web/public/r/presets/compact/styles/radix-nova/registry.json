@@ -1062,6 +1062,14 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/block-actions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/block-resize.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/button.tsx",
           "type": "registry:component"
         },
@@ -1239,14 +1247,13 @@
       "dependencies": [
         "@tiptap/core@>=3.30.5 <4",
         "@tiptap/extension-file-handler@>=3.30.5 <4",
-        "@tiptap/extension-text-style@>=3.30.5 <4",
         "@tiptap/pm@>=3.0.0 <4",
         "@tiptap/react@>=3.0.0 <4",
         "clsx@^2.1.1",
         "lucide-react@>=0.400.0 <2.0.0",
         "tailwind-merge@^3.0.0"
       ],
-      "description": "A file attachment block with upload progress, metadata and download. Insert one from the slash menu.",
+      "description": "A file attachment block with upload progress, media previews, and controls to align, resize, rename, replace and download. Insert one from the slash menu.",
       "files": [
         {
           "path": "extensions/core/index.ts",
@@ -1285,6 +1292,14 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/file/block.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/file/markdown.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/file/preview.tsx",
           "type": "registry:component"
         },
@@ -1313,7 +1328,47 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/block-actions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/block-resize.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/button.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-item.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-menu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-pill.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/dropdown-separator.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/input.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/popover-content.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/popover.tsx",
           "type": "registry:component"
         },
         {
@@ -1321,7 +1376,15 @@
           "type": "registry:component"
         },
         {
+          "path": "extensions/ui/separator.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "extensions/ui/tooltip.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "extensions/ui/use-floating.tsx",
           "type": "registry:component"
         },
         {

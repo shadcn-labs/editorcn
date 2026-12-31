@@ -42,6 +42,7 @@ export interface ExtensionLabels {
   deleteColumn: string;
   deleteDiagram: string;
   deleteEmbed: string;
+  deleteFile: string;
   deleteImage: string;
   deleteRow: string;
   deleteTable: string;
@@ -70,6 +71,12 @@ export interface ExtensionLabels {
   emoji: string;
   emptyDiagram: string;
   exportMarkdown: string;
+  fileCopyLink: string;
+  fileDownload: string;
+  fileName: string;
+  fileOptions: string;
+  fileRename: string;
+  fileReplace: string;
   formatCode: string;
   fullWidth: string;
   headerRow: string;
@@ -153,6 +160,7 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   deleteColumn: "Delete column",
   deleteDiagram: "Delete",
   deleteEmbed: "Delete embed",
+  deleteFile: "Delete file",
   deleteImage: "Delete image",
   deleteRow: "Delete row",
   deleteTable: "Delete table",
@@ -181,6 +189,12 @@ export const DEFAULT_EXTENSION_LABELS: ExtensionLabels = {
   emoji: "Emoji",
   emptyDiagram: "Empty diagram",
   exportMarkdown: "Export Markdown",
+  fileCopyLink: "Copy link",
+  fileDownload: "Download",
+  fileName: "File name",
+  fileOptions: "File options",
+  fileRename: "Rename",
+  fileReplace: "Replace file",
   formatCode: "Format code",
   fullWidth: "Full width",
   headerRow: "Header row",

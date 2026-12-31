@@ -3,6 +3,7 @@ import type { Range } from "@tiptap/core";
 import { FileHandler } from "@tiptap/extension-file-handler";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 
+import { parseFileMarkdown, parseWidth, renderFileMarkdown } from "./markdown";
 import type {
   FileAttributes,
   FileOptions,
@@ -15,6 +16,7 @@ import { FileView } from "./view";
 export { FilePreview } from "./preview";
 export { fileSlashCommandItem } from "./slash-command-item";
 export type {
+  FileAlign,
   FileAttributes,
   FileOptions,
   FileStorage,
@@ -37,6 +39,12 @@ declare module "@tiptap/core" {
 export const File = Node.create<FileOptions>({
   addAttributes() {
     return {
+      align: {
+        default: "left",
+        parseHTML: (element) => element.dataset.align || "left",
+        renderHTML: ({ align }) =>
+          align && align !== "left" ? { "data-align": align } : {},
+      },
       id: {
         default: null,
         isRequired: true,
@@ -74,6 +82,12 @@ export const File = Node.create<FileOptions>({
         }),
       },
       uuid: { default: null, rendered: false },
+      width: {
+        default: null,
+        parseHTML: (element) => parseWidth(element.dataset.width),
+        renderHTML: ({ width }) =>
+          width ? { "data-width": String(width) } : {},
+      },
     };
   },
   addCommands() {
@@ -175,6 +189,15 @@ export const File = Node.create<FileOptions>({
   },
   atom: true,
   group: "block",
+  markdownTokenizer: {
+    level: "block",
+    name: "file",
+    start: (src: string) => src.indexOf('<div data-type="file"'),
+    tokenize: (src: string) => {
+      const match = parseFileMarkdown(src);
+      return match ? { ...match, type: "file" } : undefined;
+    },
+  },
   name: "file",
   parseHTML() {
     return [
@@ -183,6 +206,8 @@ export const File = Node.create<FileOptions>({
       },
     ];
   },
+  parseMarkdown: (token, helpers) =>
+    helpers.createNode("file", token.attrs as Record<string, unknown>),
   renderHTML({ HTMLAttributes }) {
     return [
       "div",
@@ -191,4 +216,6 @@ export const File = Node.create<FileOptions>({
       }),
     ];
   },
+  renderMarkdown: (node) =>
+    renderFileMarkdown(node.attrs as Partial<FileAttributes>),
 });

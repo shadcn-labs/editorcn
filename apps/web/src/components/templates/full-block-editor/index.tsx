@@ -54,17 +54,6 @@ import "@editorcn/extensions/mention/style.css";
 import "@editorcn/extensions/table/style.css";
 import "@editorcn/extensions/toggle/style.css";
 
-const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
-  getUrl: (attrs) => attrs.id ?? undefined,
-  onSubmit: (file) =>
-    Promise.resolve({
-      id: URL.createObjectURL(file),
-      mime: file.type,
-      name: file.name,
-      size: file.size,
-    }),
-};
-
 export interface FullBlockEditorProps {
   aiTransport?: AiTransport;
   className?: string;
@@ -91,10 +80,10 @@ const FullBlockEditorInner = ({
   className,
   content,
   contentClassName,
-  getFileUrl = demoFileOptions.getUrl,
+  getFileUrl,
   markdownFilename = "document.md",
   onChange,
-  onFileSubmit = demoFileOptions.onSubmit,
+  onFileSubmit,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
   showOutline = true,
@@ -118,16 +107,18 @@ const FullBlockEditorInner = ({
       TaskItem.configure({ nested: true }),
       CodeBlock,
       Embed,
-      File.configure({
-        getUrl: getFileUrl,
-        onSubmit: onFileSubmit,
-      }),
+      ...(onFileSubmit
+        ? [File.configure({ getUrl: getFileUrl, onSubmit: onFileSubmit })]
+        : []),
       Callout,
       Toggle,
       Mermaid,
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion(
-          createSlashItems(markdownFilename, Boolean(aiTransport))
+          createSlashItems(markdownFilename, {
+            ai: Boolean(aiTransport),
+            files: Boolean(onFileSubmit),
+          })
         ),
       }),
       ...(aiTransport ? [Ai.configure({ transport: aiTransport })] : []),

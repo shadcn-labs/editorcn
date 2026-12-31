@@ -14,10 +14,12 @@ import type { Editor } from "@tiptap/react";
 export const FullEditorToolbar = ({
   ai = false,
   editor,
+  files = false,
   markdownFilename,
 }: {
   ai?: boolean;
   editor: Editor | null;
+  files?: boolean;
   markdownFilename: string;
 }) => (
   <RichTextEditor.Toolbar>
@@ -71,7 +73,7 @@ export const FullEditorToolbar = ({
     <RichTextEditor.ControlsGroup>
       <CalloutToolbar editor={editor} />
       <EmbedToolbar editor={editor} />
-      <FileToolbar editor={editor} />
+      {files && <FileToolbar editor={editor} />}
       <ImagePlaceholderToolbar editor={editor} />
       <TableToolbar editor={editor} />
       <MermaidToolbar editor={editor} />

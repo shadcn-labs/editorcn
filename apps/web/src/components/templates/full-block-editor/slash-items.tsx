@@ -12,15 +12,15 @@ import { toggleSlashCommandItem } from "@editorcn/extensions/toggle";
 
 export const createSlashItems = (
   markdownFilename: string,
-  withAi = false
+  { ai = false, files = false }: { ai?: boolean; files?: boolean } = {}
 ): SlashCommandSuggestionItem[] => [
-  ...(withAi ? [aiSlashCommandItem] : []),
+  ...(ai ? [aiSlashCommandItem] : []),
   ...defaultSlashCommandItems,
   imagePlaceholderSlashCommandItem,
   tableSlashCommandItem,
   calloutSlashCommandItem,
   embedSlashCommandItem,
-  fileSlashCommandItem,
+  ...(files ? [fileSlashCommandItem] : []),
   toggleSlashCommandItem,
   mermaidSlashCommandItem,
   ...getMarkdownSlashCommandItems(markdownFilename),

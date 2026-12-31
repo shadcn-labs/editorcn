@@ -20,7 +20,6 @@ import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
 import { Emoji, emojiSlashCommandItem } from "@editorcn/extensions/emoji";
 import { EmojiToolbar } from "@editorcn/extensions/emoji-toolbar";
 import { File, fileSlashCommandItem } from "@editorcn/extensions/file";
-import type { FileOptions } from "@editorcn/extensions/file";
 import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import {
   ImagePlaceholder,
@@ -44,6 +43,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import type { ReactNode } from "react";
 
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 
 import { OutlinePreview } from "./outline-preview";
@@ -60,17 +60,6 @@ import "@editorcn/extensions/toggle/style.css";
 
 /* Table alignment + resize handle styling ships with
    @editorcn/extensions/table/style.css (see .ProseMirror.resize-cursor). */
-
-const demoFileOptions: Pick<FileOptions, "getUrl" | "onSubmit"> = {
-  getUrl: (attrs) => attrs.id ?? undefined,
-  onSubmit: (file) =>
-    Promise.resolve({
-      id: URL.createObjectURL(file),
-      mime: file.type,
-      name: file.name,
-      size: file.size,
-    }),
-};
 
 interface PreviewConfig {
   aiMenu?: boolean;
@@ -126,8 +115,11 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
   },
   file: {
     content:
-      '<p>Click the File button in the toolbar, drop a file into the editor, or type <code>/file</code> in the block editor. Pick a file to preview it locally; it then shows an attachment card you can download.</p><div data-type="file" data-id="report.pdf" data-name="report.pdf" data-size="248320" data-mime="application/pdf"></div><p></p>',
-    extensions: [StarterKit, File.configure(demoFileOptions)],
+      '<p>Click the File button in the toolbar, drop files into the editor, or type <code>/file</code> in the block editor. Select a file below to align, download, rename or replace it; images, audio and video can also be resized from either edge.</p><div data-type="file" data-id="/site.webmanifest" data-name="site.webmanifest" data-size="453" data-mime="application/manifest+json"></div><div data-type="file" data-id="/og.png" data-name="cover.png" data-size="200839" data-mime="image/png" data-width="360"></div><p></p>',
+    extensions: [
+      StarterKit,
+      File.configure({ getUrl: getDemoFileUrl, onSubmit: submitDemoFile }),
+    ],
     slashItems: [fileSlashCommandItem],
     toolbar: <FileToolbar />,
   },

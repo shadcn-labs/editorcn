@@ -6,29 +6,29 @@ import {
   RotateCwIcon,
   UploadCloudIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
 
 import { useEditable } from "../core/editor-state";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import { cn } from "../ui/utils";
-import { FilePreview } from "./preview";
+import { FileBlock } from "./block";
 import type {
   FileAttributes,
   FileOptions,
   FileStorage,
   UploadFile,
 } from "./types";
-import { formatBytes, validateFile } from "./utils";
+import { fileDataAttributes, formatBytes, validateFile } from "./utils";
 
 interface UploadCardProps {
-  attrs: FileAttributes;
   editable: boolean;
   file: UploadFile;
   onRemove: () => void;
   onRetry: () => void;
   progress: number;
+  replacing: boolean;
   uploadError?: Error;
   uploadIsError: boolean;
   uploadIsPending: boolean;
@@ -51,230 +51,212 @@ const getUploadStatusMessage = (
 };
 
 const UploadCard = ({
-  attrs,
   editable,
   file,
   onRemove,
   onRetry,
   progress,
+  replacing,
   uploadError,
   uploadIsError,
   uploadIsPending,
-}: UploadCardProps) => {
-  const size = attrs.size ?? file.size;
-
-  return (
-    <div
-      className={cn(
-        "relative flex flex-col gap-3 rounded-xl border p-4 shadow-xs transition-all",
-        uploadIsError
-          ? "border-destructive/40 bg-destructive/5"
-          : "border-border bg-card"
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div
-            className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-lg",
-              uploadIsError
-                ? "bg-destructive/10 text-destructive"
-                : "bg-muted text-foreground"
-            )}
-          >
-            {uploadIsError ? (
-              <AlertCircleIcon className="size-5" />
-            ) : (
-              <FileIcon className="size-5" />
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm leading-none font-medium text-foreground">
-              {attrs.name ?? file.name}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {formatBytes(size)}
-              {uploadIsPending &&
-                !uploadIsError &&
-                ` • ${Math.round(progress)}%`}
-              {uploadIsError && " • Upload failed"}
-            </p>
-          </div>
+}: UploadCardProps) => (
+  <div
+    className={cn(
+      "relative flex flex-col gap-3 rounded-xl border p-4 shadow-xs transition-all",
+      uploadIsError
+        ? "border-destructive/40 bg-destructive/5"
+        : "border-border bg-card"
+    )}
+  >
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <div
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center rounded-lg",
+            uploadIsError
+              ? "bg-destructive/10 text-destructive"
+              : "bg-muted text-foreground"
+          )}
+        >
+          {uploadIsError ? (
+            <AlertCircleIcon className="size-5" />
+          ) : (
+            <FileIcon className="size-5" />
+          )}
         </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm leading-none font-medium text-foreground">
+            {file.name}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {formatBytes(file.size)}
+            {uploadIsPending && !uploadIsError && ` • ${Math.round(progress)}%`}
+            {uploadIsError && " • Upload failed"}
+          </p>
+        </div>
+      </div>
 
-        {editable ? (
-          <div className="flex shrink-0 items-center gap-1.5">
-            {uploadIsError ? (
-              <Button
-                className="gap-1.5"
-                onClick={onRetry}
-                size="default"
-                type="button"
-              >
-                <RotateCwIcon className="size-3.5" />
-                Try again
-              </Button>
-            ) : null}
-
+      {editable ? (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {uploadIsError ? (
             <Button
-              className={
-                uploadIsError
-                  ? "text-destructive hover:bg-destructive/10"
-                  : "text-muted-foreground hover:text-foreground"
-              }
-              onClick={onRemove}
+              className="gap-1.5"
+              onClick={onRetry}
               size="default"
               type="button"
             >
-              {uploadIsError ? "Remove" : "Cancel"}
+              <RotateCwIcon className="size-3.5" />
+              Try again
             </Button>
-          </div>
-        ) : null}
-      </div>
+          ) : null}
 
-      {uploadIsError ? null : (
-        <div className="space-y-1">
-          <Progress
-            aria-label={`Uploading ${attrs.name ?? file.name}`}
-            className="h-1.5 w-full"
-            value={progress}
-          />
-          <div className="flex justify-between text-[11px] text-muted-foreground">
-            <span>Uploading file...</span>
-            <span className="font-medium tabular-nums">
-              {Math.round(progress)}%
-            </span>
-          </div>
+          <Button
+            className={
+              uploadIsError
+                ? "text-destructive hover:bg-destructive/10"
+                : "text-muted-foreground hover:text-foreground"
+            }
+            onClick={onRemove}
+            size="default"
+            type="button"
+          >
+            {uploadIsError && !replacing ? "Remove" : "Cancel"}
+          </Button>
         </div>
-      )}
-
-      {uploadIsError && uploadError instanceof Error ? (
-        <p className="text-xs text-destructive">
-          {uploadError.message || "An error occurred while uploading the file."}
-        </p>
       ) : null}
-
-      <div aria-live="polite" className="sr-only" role="status">
-        {getUploadStatusMessage(
-          attrs.name ?? file.name,
-          uploadIsError,
-          uploadIsPending
-        )}
-      </div>
     </div>
-  );
-};
+
+    {uploadIsError ? null : (
+      <div className="space-y-1">
+        <Progress
+          aria-label={`Uploading ${file.name}`}
+          className="h-1.5 w-full"
+          value={progress}
+        />
+        <div className="flex justify-between text-[11px] text-muted-foreground">
+          <span>Uploading file...</span>
+          <span className="font-medium tabular-nums">
+            {Math.round(progress)}%
+          </span>
+        </div>
+      </div>
+    )}
+
+    {uploadIsError && uploadError instanceof Error ? (
+      <p className="text-xs text-destructive">
+        {uploadError.message || "An error occurred while uploading the file."}
+      </p>
+    ) : null}
+
+    <div aria-live="polite" className="sr-only" role="status">
+      {getUploadStatusMessage(file.name, uploadIsError, uploadIsPending)}
+    </div>
+  </div>
+);
 
 interface EmptyDropzoneProps {
   accept: string[];
-  editable: boolean;
   maxFileSize: number;
   minFileSize: number;
   onCancel: () => void;
+  onError: FileOptions["onError"];
   onFiles: (files: UploadFile[]) => void;
 }
 
+const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+  if (event.dataTransfer.types.includes("Files")) {
+    event.preventDefault();
+  }
+};
+
 const EmptyDropzone = ({
   accept,
-  editable,
   maxFileSize,
   minFileSize,
   onCancel,
+  onError,
   onFiles,
 }: EmptyDropzoneProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const zoneRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState(false);
 
-  const validationOptions = useMemo(
-    () => ({ accept, maxFileSize, minFileSize }),
-    [accept, maxFileSize, minFileSize]
-  );
-
   const handleFiles = useCallback(
-    (files: FileList | null) => {
-      if (!editable) {
+    (files: UploadFile[]) => {
+      if (files.length === 0) {
         return;
       }
 
-      const [file] = [...(files ?? [])];
+      const valid: UploadFile[] = [];
 
-      if (!file) {
-        return;
+      for (const file of files) {
+        const error = validateFile(file, { accept, maxFileSize, minFileSize });
+
+        if (error) {
+          onError(file, error);
+        } else {
+          valid.push(file);
+        }
       }
 
-      const error = validateFile(file, validationOptions);
+      setRejected(valid.length === 0);
 
-      if (error) {
-        setRejected(true);
-
-        return;
+      if (valid.length > 0) {
+        onFiles(valid);
       }
-
-      setRejected(false);
-      onFiles([file]);
     },
-    [editable, onFiles, validationOptions]
+    [accept, maxFileSize, minFileSize, onError, onFiles]
   );
 
-  const handleDragEnter = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
-      if (!editable) {
-        return;
-      }
+  // React's delegated handler runs after ProseMirror's drop handler, which
+  // would insert a second block instead of filling this one.
+  useEffect(() => {
+    const zone = zoneRef.current;
 
+    if (!zone) {
+      return;
+    }
+
+    const handleDrop = (event: globalThis.DragEvent) => {
+      setDragging(false);
+
+      const files = [...(event.dataTransfer?.files ?? [])];
+
+      if (files.length > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        handleFiles(files);
+      }
+    };
+
+    zone.addEventListener("drop", handleDrop);
+
+    return () => zone.removeEventListener("drop", handleDrop);
+  }, [handleFiles]);
+
+  const handleDragEnter = (event: DragEvent<HTMLDivElement>) => {
+    if (event.dataTransfer.types.includes("Files")) {
       event.preventDefault();
       setDragging(true);
+      setRejected(false);
+    }
+  };
 
-      const [file] = [...(event.dataTransfer.files ?? [])];
-
-      setRejected(Boolean(file && validateFile(file, validationOptions)));
-    },
-    [editable, validationOptions]
-  );
-
-  const handleDragOver = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
-      if (editable) {
-        event.preventDefault();
-      }
-    },
-    [editable]
-  );
-
-  const handleDragLeave = useCallback((event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setDragging(false);
-    setRejected(false);
-  }, []);
-
-  const handleDrop = useCallback(
-    (event: DragEvent<HTMLDivElement>) => {
-      if (!editable) {
-        return;
-      }
-
-      // ProseMirror may already have consumed this drop by inserting file nodes.
-      if (event.nativeEvent.defaultPrevented) {
-        return;
-      }
-
-      event.preventDefault();
+  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Element | null)) {
       setDragging(false);
-      handleFiles(event.dataTransfer.files);
-    },
-    [editable, handleFiles]
-  );
+    }
+  };
 
-  const handleChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      handleFiles(event.target.files);
-      event.target.value = "";
-    },
-    [handleFiles]
-  );
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = [...(event.target.files ?? [])];
+    event.target.value = "";
+    handleFiles(files);
+  };
 
-  let label = "Drag and drop the file here, or click to select";
+  let label = "Drag and drop a file here, or select one";
 
   if (rejected) {
     label = "File type or size not supported";
@@ -285,7 +267,7 @@ const EmptyDropzone = ({
   return (
     <div
       className={cn(
-        "group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-all select-none",
+        "group relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-all select-none",
         "border-muted-foreground/25 bg-muted/15 hover:border-primary/50 hover:bg-muted/30",
         dragging &&
           !rejected &&
@@ -296,12 +278,11 @@ const EmptyDropzone = ({
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
-      onDrop={handleDrop}
+      ref={zoneRef}
     >
       <input
         accept={accept.join(",")}
         className="sr-only"
-        disabled={!editable}
         onChange={handleChange}
         ref={inputRef}
         type="file"
@@ -331,39 +312,22 @@ const EmptyDropzone = ({
         </p>
       </div>
 
-      {editable ? (
-        <div className="flex items-center gap-2 pt-1">
-          <Button
-            onClick={() => inputRef.current?.click()}
-            size="default"
-            type="button"
-          >
-            Select file
-          </Button>
-
-          <Button
-            className="text-muted-foreground hover:text-destructive"
-            onClick={onCancel}
-            size="default"
-            type="button"
-          >
-            Cancel
-          </Button>
-        </div>
-      ) : (
-        <p className="text-xs text-muted-foreground">File attachment</p>
-      )}
+      <div className="flex items-center gap-2 pt-1">
+        <Button onClick={() => inputRef.current?.click()}>Select file</Button>
+        <Button
+          className="text-muted-foreground hover:text-destructive"
+          onClick={onCancel}
+        >
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 };
 
-export const FileView = ({
-  editor,
-  extension,
-  node,
-  updateAttributes,
-  deleteNode,
-}: ReactNodeViewProps<FileAttributes>) => {
+export const FileView = (props: ReactNodeViewProps) => {
+  const { deleteNode, editor, extension, getPos, node, updateAttributes } =
+    props;
   const attrs = node.attrs as FileAttributes;
   const editable = useEditable(editor);
   const options = extension.options as FileOptions;
@@ -379,46 +343,58 @@ export const FileView = ({
   const currentUuid = useRef(attrs.uuid);
   currentUuid.current = attrs.uuid;
 
-  const handleFile = useCallback(
-    (targetFile: UploadFile) => {
-      if (!editable) {
-        return;
+  const isEmpty = attrs.id === null || attrs.id.trim().length === 0;
+
+  const queueFile = useCallback(
+    (target: UploadFile): Error | null => {
+      if (!editor.isEditable) {
+        return null;
       }
 
-      const error = validateFile(targetFile, {
-        accept: options.accept,
-        maxFileSize: options.maxFileSize,
-        minFileSize: options.minFileSize,
-      });
+      const error = validateFile(target, options);
 
       if (error) {
-        options.onError(targetFile, error);
+        options.onError(target, error);
 
-        return;
+        return error;
       }
 
       const uuid = crypto.randomUUID();
 
-      storage.queue.set(uuid, targetFile);
-      updateAttributes({
-        mime: targetFile.type,
-        name: targetFile.name,
-        size: targetFile.size,
-        uuid,
-      });
+      storage.queue.set(uuid, target);
+      updateAttributes(
+        isEmpty
+          ? {
+              mime: target.type,
+              name: target.name,
+              size: target.size,
+              uuid,
+            }
+          : { uuid }
+      );
+
+      return null;
     },
-    [editable, options, storage.queue, updateAttributes]
+    [editor, isEmpty, options, storage.queue, updateAttributes]
   );
 
   const handleFiles = useCallback(
-    (files: UploadFile[]) => {
-      const [file] = files;
+    ([first, ...rest]: UploadFile[]) => {
+      if (!first || queueFile(first)) {
+        return;
+      }
 
-      if (file) {
-        handleFile(file);
+      const pos = getPos();
+
+      if (typeof pos !== "number") {
+        return;
+      }
+
+      for (const [index, file] of rest.entries()) {
+        editor.commands.insertFile(file, pos + index + 1);
       }
     },
-    [handleFile]
+    [editor, getPos, queueFile]
   );
 
   const uploadMutate = useCallback(
@@ -481,21 +457,25 @@ export const FileView = ({
       storage.queue.delete(attrs.uuid);
     }
 
-    deleteNode();
-  }, [attrs.uuid, deleteNode, storage.queue]);
+    if (isEmpty) {
+      deleteNode();
+    } else {
+      setUploadState({ status: "idle" });
+      updateAttributes({ uuid: null });
+    }
+  }, [attrs.uuid, deleteNode, isEmpty, storage.queue, updateAttributes]);
 
   const file = attrs.uuid === null ? undefined : storage.queue.get(attrs.uuid);
-  const isEmpty = attrs.id === null || attrs.id.trim().length === 0;
 
   // A retry keeps the same UUID, so track started uploads by UUID rather than
   // by component lifetime.
   const started = useRef<string | null>(null);
   useEffect(() => {
-    if (isEmpty && file && attrs.uuid && started.current !== attrs.uuid) {
+    if (file && attrs.uuid && started.current !== attrs.uuid) {
       started.current = attrs.uuid;
       uploadMutate(file);
     }
-  }, [attrs.uuid, file, isEmpty, uploadMutate]);
+  }, [attrs.uuid, file, uploadMutate]);
 
   // Abandon an in-flight upload when the node is removed, while tolerating
   // StrictMode's simulated unmount/remount cycle.
@@ -527,61 +507,42 @@ export const FileView = ({
     };
   }, [storage.queue]);
 
-  const children = useMemo(() => {
-    if (file) {
-      return (
-        <UploadCard
-          attrs={attrs}
-          editable={editable}
-          file={file}
-          onRemove={remove}
-          onRetry={() => uploadMutate(file)}
-          progress={progress}
-          uploadError={uploadState.error}
-          uploadIsError={uploadIsError}
-          uploadIsPending={uploadIsPending}
-        />
-      );
-    }
+  if (file) {
+    return (
+      <NodeViewWrapper {...fileDataAttributes(attrs)}>
+        <div className="p-px">
+          <UploadCard
+            editable={editable}
+            file={file}
+            onRemove={remove}
+            onRetry={() => uploadMutate(file)}
+            progress={progress}
+            replacing={!isEmpty}
+            uploadError={uploadState.error}
+            uploadIsError={uploadIsError}
+            uploadIsPending={uploadIsPending}
+          />
+        </div>
+      </NodeViewWrapper>
+    );
+  }
 
-    if (isEmpty) {
-      return (
+  if (!isEmpty) {
+    return <FileBlock {...props} editable={editable} onReplace={queueFile} />;
+  }
+
+  return editable ? (
+    <NodeViewWrapper {...fileDataAttributes(attrs)}>
+      <div className="p-px">
         <EmptyDropzone
           accept={options.accept}
-          editable={editable}
           maxFileSize={options.maxFileSize}
           minFileSize={options.minFileSize}
           onCancel={remove}
+          onError={options.onError}
           onFiles={handleFiles}
         />
-      );
-    }
-
-    return <FilePreview {...attrs} getUrl={options.getUrl(attrs)} />;
-  }, [
-    attrs,
-    editable,
-    file,
-    handleFiles,
-    isEmpty,
-    options,
-    progress,
-    remove,
-    uploadIsError,
-    uploadIsPending,
-    uploadMutate,
-    uploadState.error,
-  ]);
-
-  return (
-    <NodeViewWrapper
-      data-id={attrs.id}
-      data-mime={attrs.mime}
-      data-name={attrs.name}
-      data-size={attrs.size}
-      data-type="file"
-    >
-      <div className="p-px">{children}</div>
+      </div>
     </NodeViewWrapper>
-  );
+  ) : null;
 };
