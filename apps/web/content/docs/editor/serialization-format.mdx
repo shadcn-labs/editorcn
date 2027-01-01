@@ -6,6 +6,14 @@ description: How editor content is serialized and how to handle it.
 
 Both editors use [Tiptap](https://tiptap.dev/) under the hood, which manages content as a [ProseMirror document](https://prosemirror.net/docs/guide/#doc). You can retrieve the content in multiple formats depending on your storage and rendering needs.
 
+<ProTemplateCard
+  path="/docs/blocks/version-history"
+  title="Version history for Tiptap"
+>
+  The Version History block compares saved versions of a document with a
+  word-level diff, and restores any of them.
+</ProTemplateCard>
+
 ## HTML
 
 HTML is the default output format. Use `editor.getHTML()` to retrieve the content as an HTML string:
