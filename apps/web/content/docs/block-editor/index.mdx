@@ -94,6 +94,8 @@ export const Page = ({ doc }) => (
 | `placeholder`      | `string`   | Placeholder for an empty document                                                                               |
 | `markdownFilename` | `string`   | File name for Markdown export, default `document.md`                                                            |
 | `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport                                                          |
+| `onFileSubmit`     | `function` | Turns on [File](/docs/extensions/file) uploads with this handler                                                |
+| `getFileUrl`       | `function` | Gets a saved file's attributes, returns its URL                                                                 |
 | `className`        | `string`   | Outer container classes                                                                                         |
 | `showOutline`      | `boolean`  | Heading outline at the left edge, on by default. Hidden when the editor is under 36rem wide                     |
 | `contentClassName` | `string`   | Classes for the editor column, such as `mx-auto max-w-[56rem]` to center it while the outline stays at the edge |

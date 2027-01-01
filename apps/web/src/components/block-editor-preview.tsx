@@ -2,6 +2,7 @@
 
 import { FullBlockEditor } from "@/components/templates/full-block-editor";
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 import { cn } from "@/lib/utils";
 
@@ -68,6 +69,8 @@ function MyEditor() {
   D --&gt; B</code></pre></div>
 <h2>Media Embed</h2>
 <p>Type <code>/embed</code> to insert a media placeholder, then paste a URL to embed audio, an image, a video or YouTube.</p>
+<h2>File Attachment</h2>
+<p>Type <code>/file</code> to insert a file block, then pick a file to upload it. Progress, cancel and retry are built into the block.</p>
 <h2>Callout</h2>
 <div data-type="callout" data-variant="info"><p>Type <code>/callout</code> to insert a callout, or <code>&gt; [!WARNING]</code> and a space. Click the icon to switch between info, tip, warning, danger, and note.</p></div>
 <h2>Blockquote</h2>
@@ -88,7 +91,9 @@ export const BlockEditorPreview = ({ className }: { className?: string }) => (
     )}
     content={DEMO_CONTENT}
     contentClassName="mx-auto max-w-[56rem]"
+    getFileUrl={getDemoFileUrl}
     markdownFilename="editorcn.md"
+    onFileSubmit={submitDemoFile}
     searchUsers={searchPeople}
   />
 );

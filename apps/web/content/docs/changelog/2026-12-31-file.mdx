@@ -1,0 +1,27 @@
+---
+title: "December 31, 2026 - File attachments"
+description: "A new File extension adds attachment blocks with drag-and-drop upload, progress and retry actions, validation and download URLs."
+date: "2026-12-31"
+---
+
+The new [File extension](/docs/extensions/file) adds file attachment blocks to the toolbar editor and block editor. Thanks to [Santos Vilanculos](https://github.com/SantosVilanculos) for contributing it.
+
+```bash
+npx shadcn@latest add @editorcn/file
+```
+
+## Highlights
+
+- **Upload UI**: drop a file into the editor or pick one from the block. The upload card shows progress, cancel, and a retry action on failure; the finished block is an attachment with its name, size and download link.
+- **Your own storage**: supply `onSubmit` for the upload and `getUrl` for downloads. Validation (`accept`, `minFileSize`, `maxFileSize`) happens before an upload starts.
+- **Controls**: select a file to align, download, rename or replace it, copy its link, duplicate or delete it. Previews resize from either edge.
+- **Previews**: images, audio, video, PDFs and text files show in place, with a compact card as an option. PDFs use the browser's built-in viewer, so there is no extra package.
+- **Markdown**: files survive Markdown export and import.
+- **One new dependency**: `@tiptap/extension-file-handler`, for drop and paste. Uploads use browser APIs only.
+- **Portable output**: `getHTML()` writes the media or a download link inside the file block, and the [Static Renderer](/docs/static-renderer) shows it. Map the node to `FileStatic` to show PDFs and text files there too.
+- **Full editors**: `FullEditor` and `FullBlockEditor` turn files on when you pass `onFileSubmit`.
+- **Toolbar and slash command**: a `FileToolbar` button and a **File** slash item.
+
+## Upgrading
+
+Update to `@editorcn/static-renderer@0.8.0` to render files outside the editor. See its [changelog](https://github.com/shadcn-labs/editorcn/blob/main/packages/static-renderer/CHANGELOG.md).

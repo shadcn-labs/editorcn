@@ -4,6 +4,7 @@ import { RichTextEditor } from "@editorcn/editor";
 import { AiToolbar } from "@editorcn/extensions/ai-toolbar";
 import { CalloutToolbar } from "@editorcn/extensions/callout-toolbar";
 import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
+import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import { ImagePlaceholderToolbar } from "@editorcn/extensions/image-placeholder-toolbar";
 import { MarkdownToolbar } from "@editorcn/extensions/markdown-toolbar";
 import { MermaidToolbar } from "@editorcn/extensions/mermaid-toolbar";
@@ -13,10 +14,12 @@ import type { Editor } from "@tiptap/react";
 export const FullEditorToolbar = ({
   ai = false,
   editor,
+  files = false,
   markdownFilename,
 }: {
   ai?: boolean;
   editor: Editor | null;
+  files?: boolean;
   markdownFilename: string;
 }) => (
   <RichTextEditor.Toolbar>
@@ -70,6 +73,7 @@ export const FullEditorToolbar = ({
     <RichTextEditor.ControlsGroup>
       <CalloutToolbar editor={editor} />
       <EmbedToolbar editor={editor} />
+      {files && <FileToolbar editor={editor} />}
       <ImagePlaceholderToolbar editor={editor} />
       <TableToolbar editor={editor} />
       <MermaidToolbar editor={editor} />

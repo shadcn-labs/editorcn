@@ -25,3 +25,11 @@ export type {
   TabsTriggerProps,
   TabsContentProps,
 } from "./tabs";
+export {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "./attachment";
+export { Progress } from "./progress";

@@ -3,6 +3,7 @@ import type { SlashCommandSuggestionItem } from "@editorcn/block-editor";
 import { aiSlashCommandItem } from "@editorcn/extensions/ai";
 import { calloutSlashCommandItem } from "@editorcn/extensions/callout";
 import { embedSlashCommandItem } from "@editorcn/extensions/embed";
+import { fileSlashCommandItem } from "@editorcn/extensions/file";
 import { imagePlaceholderSlashCommandItem } from "@editorcn/extensions/image-placeholder";
 import { getMarkdownSlashCommandItems } from "@editorcn/extensions/markdown";
 import { mermaidSlashCommandItem } from "@editorcn/extensions/mermaid";
@@ -11,14 +12,15 @@ import { toggleSlashCommandItem } from "@editorcn/extensions/toggle";
 
 export const createSlashItems = (
   markdownFilename: string,
-  withAi = false
+  { ai = false, files = false }: { ai?: boolean; files?: boolean } = {}
 ): SlashCommandSuggestionItem[] => [
-  ...(withAi ? [aiSlashCommandItem] : []),
+  ...(ai ? [aiSlashCommandItem] : []),
   ...defaultSlashCommandItems,
   imagePlaceholderSlashCommandItem,
   tableSlashCommandItem,
   calloutSlashCommandItem,
   embedSlashCommandItem,
+  ...(files ? [fileSlashCommandItem] : []),
   toggleSlashCommandItem,
   mermaidSlashCommandItem,
   ...getMarkdownSlashCommandItems(markdownFilename),

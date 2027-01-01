@@ -23,6 +23,8 @@
     "./emoji": "./src/emoji/index.ts",
     "./emoji-picker": "./src/emoji/picker.tsx",
     "./emoji-toolbar": "./src/emoji/toolbar.tsx",
+    "./file": "./src/file/index.ts",
+    "./file-toolbar": "./src/file/toolbar.tsx",
     "./image-placeholder": "./src/image-placeholder/index.ts",
     "./image-placeholder-toolbar": "./src/image-placeholder/toolbar.tsx",
     "./image-placeholder/style.css": "./src/image-placeholder/style.css",
@@ -53,6 +55,7 @@
   },
   "dependencies": {
     "@tiptap/extension-details": "^3.33.0",
+    "@tiptap/extension-file-handler": "3.30.5",
     "clsx": "^2.1.1",
     "lucide-react": "catalog:",
     "tailwind-merge": "^3.0.0"

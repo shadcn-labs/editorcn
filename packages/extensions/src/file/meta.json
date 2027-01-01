@@ -1,0 +1,7 @@
+{
+  "name": "file",
+  "type": "registry:component",
+  "title": "File",
+  "description": "A file attachment block with upload progress, media previews, and controls to align, resize, rename, replace and download. Insert one from the slash menu.",
+  "dependencies": ["@tiptap/extension-file-handler@>=3.30.5 <4"]
+}

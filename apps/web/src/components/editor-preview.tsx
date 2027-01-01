@@ -4,6 +4,7 @@ import type { RichTextEditorVariant } from "@editorcn/editor";
 
 import { FullEditor } from "@/components/templates/full-editor";
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 
 const DEMO_CONTENT = `
@@ -61,6 +62,8 @@ const DEMO_CONTENT = `
 <p style="text-align: center;">Center aligned — great for headings or callouts.</p>
 <p style="text-align: right;">Right aligned — useful for captions or annotations.</p>
 <p style="text-align: justify;">Justified text stretches each line to fill the container width, creating clean edges on both sides. This works best for longer paragraphs where readability matters.</p>
+<h2>File Attachments</h2>
+<p>Use the <strong>File</strong> button in the toolbar, or drop a file into the editor, to upload it with progress. Once uploaded it becomes an attachment card with its name and size.</p>
 <h2>Embeds</h2>
 <p>Use the <strong>Embed</strong> button to add a media placeholder, then paste a URL to turn it into a YouTube, video, audio or image embed.</p>
 <p>Use the <strong>YouTube</strong> and <strong>Twitter</strong> buttons in the toolbar to paste a URL and embed content. Select an embed to see the resize handles — drag to resize. Embeds maintain their dimensions in the document and can be aligned left, center, or right.</p>
@@ -105,7 +108,9 @@ export const EditorPreview = ({
     aiTransport={aiDemoTransport}
     className="font-inter [&_.ProseMirror]:text-[15px]"
     content={DEMO_CONTENT}
+    getFileUrl={getDemoFileUrl}
     markdownFilename="editorcn.md"
+    onFileSubmit={submitDemoFile}
     searchUsers={searchPeople}
     variant={variant}
   />

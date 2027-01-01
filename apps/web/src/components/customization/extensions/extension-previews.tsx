@@ -19,6 +19,8 @@ import { Embed, embedSlashCommandItem } from "@editorcn/extensions/embed";
 import { EmbedToolbar } from "@editorcn/extensions/embed-toolbar";
 import { Emoji, emojiSlashCommandItem } from "@editorcn/extensions/emoji";
 import { EmojiToolbar } from "@editorcn/extensions/emoji-toolbar";
+import { File, fileSlashCommandItem } from "@editorcn/extensions/file";
+import { FileToolbar } from "@editorcn/extensions/file-toolbar";
 import {
   ImagePlaceholder,
   imagePlaceholderSlashCommandItem,
@@ -41,6 +43,7 @@ import { StarterKit } from "@tiptap/starter-kit";
 import type { ReactNode } from "react";
 
 import { aiDemoTransport } from "@/lib/ai-demo-transport";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 import { searchPeople } from "@/lib/mention-people";
 
 import { OutlinePreview } from "./outline-preview";
@@ -109,6 +112,16 @@ const PREVIEW_CONFIGS: Record<string, PreviewConfig> = {
     extensions: [StarterKit, Emoji],
     slashItems: [emojiSlashCommandItem],
     toolbar: <EmojiToolbar />,
+  },
+  file: {
+    content:
+      '<p>Click the File button in the toolbar, drop files into the editor, or type <code>/file</code> in the block editor. Select a file below to align, download, rename or replace it, or to switch between a preview and a card. Previews resize from either edge.</p><div data-type="file" data-id="/sample.pdf" data-name="sample.pdf" data-size="1104" data-mime="application/pdf"></div><div data-type="file" data-id="/og.png" data-name="cover.png" data-size="200839" data-mime="image/png" data-width="360"></div><p></p>',
+    extensions: [
+      StarterKit,
+      File.configure({ getUrl: getDemoFileUrl, onSubmit: submitDemoFile }),
+    ],
+    slashItems: [fileSlashCommandItem],
+    toolbar: <FileToolbar />,
   },
   "image-placeholder": {
     content:

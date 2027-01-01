@@ -13,6 +13,8 @@ import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { Embed } from "@editorcn/extensions/embed";
+import { File } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -54,8 +56,10 @@ export interface FullEditorProps {
   aiTransport?: AiTransport;
   className?: string;
   content?: Content;
+  getFileUrl?: FileOptions["getUrl"];
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
+  onFileSubmit?: FileOptions["onSubmit"];
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
   variant?: RichTextEditorVariant;
@@ -65,8 +69,10 @@ const FullEditorInner = ({
   aiTransport,
   className,
   content,
+  getFileUrl,
   markdownFilename = "document.md",
   onChange,
+  onFileSubmit,
   placeholder = "Start typing...",
   searchUsers = () => [],
   variant = "default",
@@ -94,6 +100,9 @@ const FullEditorInner = ({
       CharacterCount,
       CodeBlock,
       Embed,
+      ...(onFileSubmit
+        ? [File.configure({ getUrl: getFileUrl, onSubmit: onFileSubmit })]
+        : []),
       Callout,
       Mermaid,
       Table.configure({ resizable: true }),
@@ -119,6 +128,7 @@ const FullEditorInner = ({
         <FullEditorToolbar
           ai={Boolean(aiTransport)}
           editor={editor}
+          files={Boolean(onFileSubmit)}
           markdownFilename={markdownFilename}
         />
         <RichTextEditor.BubbleMenu editor={editor}>

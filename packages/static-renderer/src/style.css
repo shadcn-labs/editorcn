@@ -382,6 +382,99 @@
   background: #000;
 }
 
+.rte-static-renderer div[data-type="file"] {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.5em 0;
+}
+
+.rte-static-renderer div[data-type="file"][data-align="center"] {
+  margin-inline: auto;
+}
+
+.rte-static-renderer div[data-type="file"][data-align="right"] {
+  margin-left: auto;
+}
+
+.rte-static-renderer div[data-type="file"]:empty {
+  display: none;
+}
+
+.rte-static-renderer div[data-type="file"] > :is(img, video, audio) {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  border-radius: 8px;
+}
+
+.rte-static-renderer
+  div[data-type="file"][data-width]
+  > :is(img, video, audio) {
+  width: 100%;
+}
+
+.rte-static-renderer div[data-type="file"] > img {
+  height: auto;
+}
+
+.rte-static-renderer div[data-type="file"] > video {
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.rte-static-renderer div[data-type="file"]:has(> :is(a, span)) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 0.625rem;
+  align-items: center;
+  padding: 0.5rem 0.625rem 0.5rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--card-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+.rte-static-renderer div[data-type="file"]:has(> :is(a, span))::before,
+.rte-static-renderer div[data-type="file"]:has(> :is(a, span))::after {
+  grid-area: 1 / 1 / span 2;
+  content: "";
+}
+
+.rte-static-renderer div[data-type="file"]:has(> :is(a, span))::before {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: var(--muted);
+}
+
+.rte-static-renderer div[data-type="file"]:has(> :is(a, span))::after {
+  width: 16px;
+  height: 16px;
+  justify-self: center;
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.rte-static-renderer div[data-type="file"] > :is(a, span) {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rte-static-renderer div[data-type="file"] > :is(a, span):first-child {
+  color: inherit;
+  font-weight: 500;
+}
+
+.rte-static-renderer div[data-type="file"] > span:nth-child(2) {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rte-static-renderer details > summary::before {
     transition: none;

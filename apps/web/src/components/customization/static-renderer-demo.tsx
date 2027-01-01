@@ -1,6 +1,7 @@
 "use client";
 
 import { Link, RichTextEditor } from "@editorcn/editor";
+import { File, FileStatic } from "@editorcn/extensions/file";
 import {
   Mermaid,
   MermaidDiagrams,
@@ -21,6 +22,7 @@ import { Image as ImageIcon, Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { showImagePrompt } from "@/components/image-prompt";
+import { getDemoFileUrl, submitDemoFile } from "@/lib/file-demo-upload";
 
 import "@editorcn/editor/style.css";
 import "@editorcn/static-renderer/style.css";
@@ -77,6 +79,11 @@ const CONTENT = `
 <div data-type="mermaid"><pre><code class="language-mermaid">graph LR
   A[Editor] --&gt; B[Saved HTML or JSON]
   B --&gt; C[StaticRenderer]</code></pre></div>
+<p>
+  Files keep a download link in the HTML. The JSON pane maps the node to
+  <code>FileStatic</code>, which previews PDFs and text files in place.
+</p>
+<div data-type="file" data-id="/sample.pdf" data-name="sample.pdf" data-size="1104" data-mime="application/pdf"></div>
 <pre><code class="language-typescript">export const isOnboardingV2 = (team: Team) =&gt;
   flags.enabled("onboarding-v2", { teamId: team.id });</code></pre>
 `.trim();
@@ -87,6 +94,7 @@ const extensions = [
     link: false,
     underline: false,
   }),
+  File.configure({ getUrl: getDemoFileUrl, onSubmit: submitDemoFile }),
   Image,
   Mermaid,
   Underline,
@@ -135,7 +143,10 @@ export const StaticRendererDemo = () => {
     content: CONTENT,
     extensions,
     immediatelyRender: false,
-    onCreate: ({ editor: ed }) => setJson(ed.getJSON()),
+    onCreate: ({ editor: ed }) => {
+      setDoc(ed.getHTML());
+      setJson(ed.getJSON());
+    },
     onUpdate: ({ editor: ed }) => {
       setDoc(ed.getHTML());
       setJson(ed.getJSON());
@@ -231,6 +242,9 @@ export const StaticRendererDemo = () => {
                 highlighter={highlighter}
                 options={{
                   nodeMapping: {
+                    file: ({ node }) => (
+                      <FileStatic getUrl={getDemoFileUrl} node={node} />
+                    ),
                     image: ({ node }) => <DemoImage node={node} />,
                     mermaid: ({ node }) => (
                       <div data-type="mermaid">

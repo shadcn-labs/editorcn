@@ -1,0 +1,251 @@
+---
+title: File
+seoTitle: "Tiptap File Extension: Uploads and Attachments for shadcn/ui"
+description: "A file attachment block for shadcn/ui and Tiptap with drag-and-drop upload, progress and retry actions, validation, download URLs, a toolbar button and a slash command."
+---
+
+The File extension adds an attachment block. Dropping or selecting a file starts an upload with a progress card; when the upload finishes, the block becomes an attachment with the file name, size and a download link.
+
+- Click **File** in the toolbar or type `/file` in the block editor to insert an empty block, then pick a file.
+- Drag a file straight into the editor to insert a new attachment block at the drop position.
+- The upload card shows progress and a cancel button. A failed upload shows the error with **Try again** and **Remove**.
+- Images, audio, video, PDFs and text files (Markdown, CSV, JSON, code) show in place. Other files, such as Word documents and archives, show as a card with a download link.
+- Select a file to align, download, rename or replace it. The **More** menu copies its link, duplicates it, deletes it, or switches between the preview and a compact card. Previews resize from either edge.
+- `accept`, `minFileSize` and `maxFileSize` validate files before upload; invalid files are rejected with a message.
+- Files survive [Markdown](/docs/extensions/markdown) export and import.
+- No upload library is bundled: you supply `onSubmit` and `getUrl`, so the block works with your own storage and auth.
+
+<ExtensionPreview slug="file" editor="toolbar" />
+
+## File or Embed?
+
+Use **File** when the content comes from the reader's computer and lives in your storage. Use [Embed](/docs/extensions/embed) when it is already online and you only have a link.
+
+|                | File                                      | Embed                        |
+| -------------- | ----------------------------------------- | ---------------------------- |
+| Source         | Picked, dropped or pasted file            | Pasted URL                   |
+| Backend        | Needs `onSubmit` and `getUrl`             | None                         |
+| Accepts        | Any file type                             | Audio, image, video, YouTube |
+| Stored in JSON | `id`, `name`, `size`, `mime`              | `uri`                        |
+| Extra controls | Download, rename, replace file, copy link | Replace link, media type     |
+
+## Installation
+
+```bash
+npx shadcn@latest add "https://www.rtecn.space/r/file.json"
+```
+
+This installs `extensions/file`, `extensions/core/` and `extensions/ui/`, plus `@tiptap/extension-file-handler` for editor drop and paste handling. Uploads themselves use browser APIs and the `onSubmit` / `getUrl` callbacks you supply.
+
+To install the files manually instead, copy the `file`, `core` and `ui` folders from the [package source](https://github.com/shadcn-labs/editorcn/tree/main/packages/extensions/src) into `extensions/`:
+
+```bash
+npm install @tiptap/core @tiptap/react @tiptap/pm @tiptap/extension-file-handler lucide-react clsx tailwind-merge
+```
+
+## Usage
+
+Add `File` to the extensions and `FileToolbar` to the toolbar. `onSubmit` receives the browser `File`, an abort signal and a progress callback, and resolves with the saved attributes. `getUrl` turns those attributes into a download URL.
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { RichTextEditor } from "@/components/editor";
+import { File } from "@/components/extensions/file";
+import { FileToolbar } from "@/components/extensions/file/toolbar";
+
+import "@/components/editor/style.css";
+
+export function MyEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      File.configure({
+        accept: ["image/*", "application/pdf"],
+        maxFileSize: 10 * 1024 * 1024,
+        getUrl: (attrs) => (attrs.id ? `/api/files/${attrs.id}` : undefined),
+        onSubmit: async (file, signal, onProgress) => {
+          const body = new FormData();
+          body.append("file", file);
+          const response = await fetch("/api/files", {
+            body,
+            method: "POST",
+            signal,
+          });
+          if (!response.ok) {
+            throw new Error("Upload failed");
+          }
+          onProgress(100);
+          return (await response.json()) as {
+            id: string;
+            name: string;
+            size: number;
+            mime: string;
+          };
+        },
+      }),
+    ],
+  });
+
+  return (
+    <RichTextEditor editor={editor}>
+      <RichTextEditor.Toolbar>
+        <RichTextEditor.ControlsGroup>
+          <RichTextEditor.Bold />
+          <FileToolbar editor={editor} />
+        </RichTextEditor.ControlsGroup>
+      </RichTextEditor.Toolbar>
+      <RichTextEditor.Content />
+    </RichTextEditor>
+  );
+}
+```
+
+### With `@editorcn/block-editor`
+
+Add the **File** item to the slash commands:
+
+```tsx
+"use client";
+
+import { useEditor } from "@tiptap/react";
+import { StarterKit } from "@tiptap/starter-kit";
+
+import {
+  BlockEditor,
+  SlashCommand,
+  getSlashCommandSuggestion,
+} from "@/components/block-editor";
+import { File, fileSlashCommandItem } from "@/components/extensions/file";
+
+import "@/components/block-editor/style.css";
+
+export function MyBlockEditor() {
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit,
+      File.configure({
+        getUrl: (attrs) => attrs.id ?? undefined,
+        onSubmit: async (file) => ({
+          id: URL.createObjectURL(file),
+          mime: file.type,
+          name: file.name,
+          size: file.size,
+        }),
+      }),
+      SlashCommand.configure({
+        suggestion: getSlashCommandSuggestion([fileSlashCommandItem]),
+      }),
+    ],
+  });
+
+  return <BlockEditor editor={editor} />;
+}
+```
+
+<ExtensionPreview slug="file" editor="block" />
+
+## Commands
+
+```tsx
+editor.commands.setFile({
+  id: "file_123",
+  mime: "application/pdf",
+  name: "report.pdf",
+  size: 248320,
+});
+
+editor.commands.setFile({ id: null });
+
+editor.commands.insertFile(file, position);
+```
+
+| Command      | Description                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| `setFile`    | Inserts an attachment from known attributes; `id: null` inserts the empty dropzone.                 |
+| `insertFile` | Validates a browser `File`, queues it for upload and inserts a new block, optionally at `position`. |
+
+## Settings
+
+### `accept`
+
+MIME types accepted by the picker and drop handler. An empty list accepts everything; `["image/*"]` works. Defaults to `[]`.
+
+### `minFileSize` / `maxFileSize`
+
+Size limits in bytes. Defaults to `0` and `Infinity`.
+
+### `onSubmit`
+
+`(file, signal, onProgress) => Promise<{ id, name, size, mime }>`. Called when a file is selected. Use `signal` to cancel the upload and call `onProgress(0–100)` to update the card. Throwing shows the error with a retry action.
+
+### `getUrl`
+
+`(attrs) => string | undefined`. Resolves the download URL for a saved attachment. Returning `undefined` shows the attachment without a link.
+
+PDF and text previews load this URL with `fetch`, so a file on another domain needs CORS headers. Without them, a PDF is framed directly and a text file shows as a card. If a framed PDF downloads instead of showing, serve it with `Content-Disposition: inline`. PDFs use the browser's built-in viewer; browsers without one, such as Chrome on Android, show the card.
+
+### `onError`
+
+`(file, error) => void`. Called for validation and upload failures. Defaults to `console.error`.
+
+### `HTMLAttributes`
+
+Attributes applied to the outer `<div>` of the rendered node. Defaults to `{}`.
+
+## Output
+
+`editor.getHTML()` writes images, video and audio as real media, and every other file as a download link, using the URL from `getUrl`:
+
+```html
+<div
+  data-type="file"
+  data-id="report.pdf"
+  data-name="report.pdf"
+  data-size="248320"
+  data-mime="application/pdf"
+>
+  <a download="report.pdf" href="/api/files/report.pdf">report.pdf</a>
+  <span>application/pdf · 242.5 KB</span>
+</div>
+```
+
+`data-align`, `data-width` and `data-preview` are added when they differ from the defaults (left aligned, automatic width, preview shown).
+
+The URL is saved in the HTML, so return a stable one. If your storage only gives out signed links that expire, save JSON instead: it stores the `id`, and `getUrl` runs again each time the document renders.
+
+## Static Renderer
+
+The [Static Renderer](/docs/static-renderer) shows saved HTML without any setup: images, video and audio in place, and a card with a download link for the rest.
+
+In JSON mode, pass `File` with the same `getUrl`. To show PDFs and text files in place as well, map the node to `FileStatic`:
+
+```tsx
+import { StarterKit } from "@tiptap/starter-kit";
+
+import { File, FileStatic } from "@/components/extensions/file";
+import type { FileAttributes } from "@/components/extensions/file";
+import { StaticRenderer } from "@/components/static-renderer";
+
+const getUrl = ({ id }: FileAttributes) =>
+  id ? `/api/files/${id}` : undefined;
+
+const extensions = [StarterKit, File.configure({ getUrl })];
+
+export const PostView = ({ json }) => (
+  <StaticRenderer
+    content={json}
+    extensions={extensions}
+    options={{
+      nodeMapping: {
+        file: ({ node }) => <FileStatic getUrl={getUrl} node={node} />,
+      },
+    }}
+  />
+);
+```

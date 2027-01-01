@@ -77,16 +77,18 @@ export const Editor = ({ doc }) => (
 );
 ```
 
-| Prop               | Type       | Description                                            |
-| ------------------ | ---------- | ------------------------------------------------------ |
-| `content`          | `Content`  | Tiptap JSON or HTML to start with                      |
-| `onChange`         | `function` | Gets the document as Tiptap JSON                       |
-| `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok) |
-| `placeholder`      | `string`   | Placeholder for an empty document                      |
-| `markdownFilename` | `string`   | File name for Markdown export, default `document.md`   |
-| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport |
-| `variant`          | `string`   | Editor variant, default `default`                      |
-| `className`        | `string`   | Outer container classes                                |
+| Prop               | Type       | Description                                                      |
+| ------------------ | ---------- | ---------------------------------------------------------------- |
+| `content`          | `Content`  | Tiptap JSON or HTML to start with                                |
+| `onChange`         | `function` | Gets the document as Tiptap JSON                                 |
+| `searchUsers`      | `function` | Gets the `@` query, returns `MentionItem[]` (async ok)           |
+| `placeholder`      | `string`   | Placeholder for an empty document                                |
+| `markdownFilename` | `string`   | File name for Markdown export, default `document.md`             |
+| `aiTransport`      | `function` | Turns on [AI](/docs/extensions/ai) with this transport           |
+| `onFileSubmit`     | `function` | Turns on [File](/docs/extensions/file) uploads with this handler |
+| `getFileUrl`       | `function` | Gets a saved file's attributes, returns its URL                  |
+| `variant`          | `string`   | Editor variant, default `default`                                |
+| `className`        | `string`   | Outer container classes                                          |
 
 ## Tiptap editor
 

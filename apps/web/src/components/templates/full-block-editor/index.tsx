@@ -12,6 +12,8 @@ import { AiBubbleButton, AiMenu } from "@editorcn/extensions/ai-menu";
 import { Callout } from "@editorcn/extensions/callout";
 import { CodeBlock } from "@editorcn/extensions/code-block";
 import { Embed } from "@editorcn/extensions/embed";
+import { File } from "@editorcn/extensions/file";
+import type { FileOptions } from "@editorcn/extensions/file";
 import {
   ImagePlaceholder,
   ResizableImage,
@@ -57,8 +59,10 @@ export interface FullBlockEditorProps {
   className?: string;
   content?: Content;
   contentClassName?: string;
+  getFileUrl?: FileOptions["getUrl"];
   markdownFilename?: string;
   onChange?: (content: JSONContent) => void;
+  onFileSubmit?: FileOptions["onSubmit"];
   placeholder?: string;
   searchUsers?: (query: string) => MentionItem[] | Promise<MentionItem[]>;
   showOutline?: boolean;
@@ -76,8 +80,10 @@ const FullBlockEditorInner = ({
   className,
   content,
   contentClassName,
+  getFileUrl,
   markdownFilename = "document.md",
   onChange,
+  onFileSubmit,
   placeholder = "Type / for commands...",
   searchUsers = () => [],
   showOutline = true,
@@ -101,12 +107,18 @@ const FullBlockEditorInner = ({
       TaskItem.configure({ nested: true }),
       CodeBlock,
       Embed,
+      ...(onFileSubmit
+        ? [File.configure({ getUrl: getFileUrl, onSubmit: onFileSubmit })]
+        : []),
       Callout,
       Toggle,
       Mermaid,
       SlashCommand.configure({
         suggestion: getSlashCommandSuggestion(
-          createSlashItems(markdownFilename, Boolean(aiTransport))
+          createSlashItems(markdownFilename, {
+            ai: Boolean(aiTransport),
+            files: Boolean(onFileSubmit),
+          })
         ),
       }),
       ...(aiTransport ? [Ai.configure({ transport: aiTransport })] : []),
